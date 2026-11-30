@@ -16,6 +16,12 @@ export function prefetchDidi() {
 
 const Welcome = page(() => import('./screens/onboarding/Welcome'));
 const ChooseLanguage = page(() => import('./screens/onboarding/ChooseLanguage'));
+const SignUp = page(() => import('./screens/onboarding/SignUp'));
+const SignUpOtp = page(() => import('./screens/onboarding/SignUpOtp'));
+const CreateUserId = page(() => import('./screens/onboarding/CreateUserId'));
+const CreatePassword = page(() => import('./screens/onboarding/CreatePassword'));
+const Setup = page(() => import('./screens/onboarding/Setup'));
+const Submitted = page(() => import('./screens/onboarding/Submitted'));
 const Login = page(() => import('./screens/onboarding/Login'));
 const LoginOtp = page(() => import('./screens/onboarding/LoginOtp'));
 const Forgot = page(() => import('./screens/onboarding/Forgot'));
@@ -71,6 +77,12 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="login" element={<Login />} />
         <Route path="login/otp" element={<LoginOtp />} />
         <Route path="login/forgot" element={<Forgot />} />
+        <Route path="signup" element={<SignUp />} />
+        <Route path="signup/otp" element={<SignUpOtp />} />
+        <Route path="signup/user-id" element={<CreateUserId />} />
+        <Route path="signup/password" element={<CreatePassword />} />
+        <Route path="setup/submitted" element={<Submitted />} />
+        <Route path="setup/:step" element={<Setup />} />
 
         <Route path="home" element={authed(<Home />)} />
         <Route path="notifications" element={authed(<Notifications />)} />

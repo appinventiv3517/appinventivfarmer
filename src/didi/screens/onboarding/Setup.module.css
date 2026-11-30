@@ -1,0 +1,328 @@
+/* Profile setup after sign-up: progress header, KYC scans, gender tiles, photo. */
+.page {
+  display: grid;
+  gap: 20px;
+  padding: 8px var(--fj3-gutter) 24px;
+}
+.head {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
+}
+.pct {
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}
+.pct strong {
+  margin-right: 4px;
+  font: var(--fj3-title);
+  color: var(--fj3-fg);
+}
+.headRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.headRow strong {
+  font: var(--fj3-sub);
+}
+.headRow small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.segs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.form {
+  display: grid;
+  gap: var(--fj3-field-gap);
+}
+.h {
+  font: var(--fj3-heading);
+}
+.req {
+  color: var(--fj3-danger-fg);
+}
+.sub {
+  margin-top: 4px;
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}
+.fi {
+  width: 20px;
+  height: 20px;
+  color: var(--fj3-fg-2);
+}
+.label {
+  margin-bottom: 8px;
+  font: var(--fj3-label);
+}
+.group {
+  display: grid;
+  gap: var(--fj3-field-gap);
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+}
+.group h3 {
+  font: var(--fj3-kicker);
+  letter-spacing: var(--fj3-track-kicker);
+  text-transform: uppercase;
+  color: var(--fj3-hl-ink);
+}
+
+/* KYC document sides */
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.side {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 128px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-success-bg);
+  box-shadow: inset 0 0 0 1px rgba(61, 106, 58, 0.2);
+  text-align: center;
+  overflow: hidden;
+}
+.sideDone {
+  align-content: end;
+  justify-items: start;
+  text-align: left;
+}
+.sideErr {
+  background: var(--fj3-danger-bg);
+  box-shadow: inset 0 0 0 1.5px var(--fj3-danger-fg);
+}
+.sideTag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 10px;
+  border-bottom-right-radius: var(--r-sm);
+  background: var(--fj3-surface);
+  font: var(--fj3-kicker);
+  letter-spacing: var(--fj3-track-kicker);
+  text-transform: uppercase;
+  color: var(--fj3-success-fg);
+}
+.sideErr .sideTag {
+  color: var(--fj3-danger-fg);
+}
+.sideBtn {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 18px;
+  color: var(--fj3-fg);
+}
+.sideBtn strong {
+  font: var(--fj3-label);
+}
+.sideBtn small,
+.sideText small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.sideIcon {
+  width: 28px;
+  height: 28px;
+  color: var(--fj3-success-fg);
+}
+.sideErr .sideIcon {
+  color: var(--fj3-danger-fg);
+}
+.sideImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+}
+.sideDone .sideIcon {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sideText {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+.sideText strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--fj3-label);
+  color: var(--fj3-success-fg);
+}
+.sideText svg {
+  width: 16px;
+  height: 16px;
+}
+.sideDel {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--fj3-surface);
+  color: var(--fj3-danger-fg);
+}
+.sideDel svg {
+  width: 18px;
+  height: 18px;
+}
+.demo {
+  justify-self: start;
+  min-height: 40px;
+  font: var(--fj3-label);
+  color: var(--fj3-link);
+}
+
+/* Gender */
+.genders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.gender {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 0 0 0 16px;
+  border-radius: var(--r-md);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1.5px var(--fj3-line-strong);
+  overflow: hidden;
+  font: var(--fj3-label);
+  color: var(--fj3-fg);
+}
+.genderOn {
+  box-shadow: inset 0 0 0 2px var(--fj3-primary);
+  background: var(--fj3-clay-100);
+}
+.genderArt {
+  align-self: end;
+  display: grid;
+  place-items: end center;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px 0 0 0;
+  background: var(--fj3-apricot);
+  color: var(--fj3-espresso);
+}
+.genderArt svg {
+  width: 36px;
+  height: 36px;
+  margin-bottom: -4px;
+}
+.genderF {
+  background: var(--fj3-success-bg);
+  color: var(--fj3-success-fg);
+}
+
+/* Profile photo */
+.photoCard {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+  font: var(--fj3-label);
+  color: var(--fj3-fg-2);
+}
+.photoBtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--fj3-surface-2);
+  color: var(--fj3-fg-3);
+}
+.photoBtn > svg {
+  width: 44px;
+  height: 44px;
+}
+.photoBtn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cam {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--fj3-primary);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--fj3-surface);
+}
+.cam svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Father / spouse */
+.radios {
+  display: flex;
+  gap: 20px;
+}
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: var(--fj3-label);
+  color: var(--fj3-fg-2);
+}
+.dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--fj3-line-strong);
+}
+.radioOn {
+  color: var(--fj3-fg);
+}
+.radioOn .dot {
+  box-shadow: inset 0 0 0 2px var(--fj3-primary), inset 0 0 0 6px var(--fj3-surface), inset 0 0 0 12px var(--fj3-primary);
+}
+
+/* Submitted */
+.foot {
+  max-width: 300px;
+  margin: 0 auto;
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+  text-align: center;
+}

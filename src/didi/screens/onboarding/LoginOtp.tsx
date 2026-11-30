@@ -2,7 +2,7 @@ import { Navigate } from 'react-router-dom';
 import { maskPhone } from '@/lib/password';
 import { OtpForm } from '@/d3/screens/onboarding/OtpForm';
 import s from '@/d3/screens/onboarding/Onboarding.module.css';
-import { didi } from '../../store';
+import { didi, getDidi } from '../../store';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
@@ -14,7 +14,7 @@ export default function LoginOtp() {
   if (!flow) return <Navigate to={to('/login')} replace />;
   const reset = flow.purpose === 'reset';
   return (
-    <AuthShell title="Enter the OTP" back={reset ? '/login/forgot' : '/login?with=otp'}>
+    <AuthShell title="Enter the OTP" back={reset ? '/login/forgot' : '/login'}>
       <p className={s.otpLead}>
         Sent to <strong>{maskPhone(flow.phone)}</strong>
       </p>
@@ -24,6 +24,8 @@ export default function LoginOtp() {
         onVerified={() => {
           if (reset) nav('/login/forgot?step=new', { replace: true });
           else {
+            const acc = getDidi().newAccount;
+            if (acc && acc.phone === flow.phone) return nav(acc.step === 'submitted' ? '/setup/submitted' : `/setup/${acc.step}`, { replace: true });
             didi.signIn();
             nav('/home', { replace: true });
           }

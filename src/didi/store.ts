@@ -32,6 +32,20 @@ export interface Verification {
   submittedAt?: string;
 }
 
+/** A Kisani Didi who signed up on this device (not the demo account). */
+export interface NewAccount {
+  userId: string;
+  phone: string;
+  passwordHash: string;
+  createdAt: string;
+  /** Next profile setup step (1–3), or 'submitted' once sent for review. */
+  step: 1 | 2 | 3 | 'submitted';
+  basic?: { doc: string; idNumber: string; fullName: string; gender: string; dob: string; front?: string; back?: string };
+  address?: { line: string; pincode: string; state: string; district: string; mandal: string; village: string };
+  personal?: { photo?: string; relation: 'father' | 'spouse'; relativeName: string; altPhone: string; email: string; education: string };
+  submittedAt?: string;
+}
+
 export interface DidiState {
   session: { onboarded: boolean; signedIn: boolean; language: string };
   profile: DidiProfile;
@@ -44,6 +58,7 @@ export interface DidiState {
   prefs: { text: TextSize };
   /** Verification records changed on this device (farmer ID → record). */
   farmerVerify: Record<string, FarmerVerification>;
+  newAccount?: NewAccount;
   /** Farmer data collection form cycles. */
   collection: Cycle[];
   /** Prototype controls: show loading, error and empty states on demand. */
@@ -153,6 +168,10 @@ export const didi = {
       subs[i] = { ...subs[i], outcome, score, adminComment, reviewedAt: new Date().toISOString() };
       return { ...t, status: outcome, submissions: subs };
     }),
+
+  /* ---------- Sign-up and profile setup ---------- */
+  createAccount: (a: Pick<NewAccount, 'userId' | 'phone' | 'passwordHash'>) => set((s) => ({ ...s, session: { ...s.session, onboarded: true }, newAccount: { ...a, createdAt: new Date().toISOString(), step: 1 } })),
+  saveSetup: (patch: Partial<NewAccount>) => set((s) => (s.newAccount ? { ...s, newAccount: { ...s.newAccount, ...patch } } : s)),
 
   /* ---------- Farmer data collection ---------- */
   /** Starts a new cycle with its first step. Returns the new cycle's ID. */

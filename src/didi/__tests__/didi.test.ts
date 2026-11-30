@@ -228,3 +228,24 @@ describe('even sizes (Kisani Didi build)', () => {
     expect(evenFont('720 1.625rem/1.15 var(--font)')).toBe('720 1.625rem/1.875rem var(--font)');
   });
 });
+
+describe('sign-up and profile setup', () => {
+  it('fills state and districts from the pincode, and lists mandals and villages with Other', async () => {
+    const { placeForPincode, mandalsOf, villagesOf, OTHER } = await import('../data/places');
+    expect(placeForPincode('443001')).toEqual({ state: 'Maharashtra', districts: ['Buldhana'] });
+    expect(placeForPincode('110001')).toBeNull();
+    expect(placeForPincode('4430')).toBeNull();
+    expect(mandalsOf('Buldhana')).toContain('Mehkar');
+    expect(mandalsOf('Buldhana').at(-1)).toBe(OTHER);
+    expect(villagesOf('Mehkar')).toContain('Mehkar');
+    expect(villagesOf('Mehkar').at(-1)).toBe(OTHER);
+  });
+  it('creates an account at step 1 and saves each setup step', () => {
+    didi.createAccount({ userId: 'RamPrasad', phone: '9876543210', passwordHash: 'h' });
+    expect(getDidi().newAccount).toMatchObject({ userId: 'RamPrasad', step: 1 });
+    didi.saveSetup({ step: 2 });
+    didi.saveSetup({ step: 'submitted', submittedAt: '2026-11-30T10:00:00Z' });
+    expect(getDidi().newAccount?.step).toBe('submitted');
+    expect(getDidi().session.signedIn).toBe(false);
+  });
+});
