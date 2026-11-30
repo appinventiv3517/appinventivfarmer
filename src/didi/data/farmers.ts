@@ -32,20 +32,20 @@ export interface Farmer {
   verification: FarmerVerification;
 }
 
-/** Identity verification of the farmer. Kisani Urjaa decides; the Didi submits the documents. */
-export type VerifyStatus = 'verified' | 'unverified' | 'pending' | 'failed';
+/** Farmer verification, done by the Kisani Didi in person or by phone. */
+export type VerifyStatus = 'verified' | 'unverified';
+export type VerifyMethod = 'Physical verification' | 'Telephonic verification';
+export const VERIFY_METHODS: VerifyMethod[] = ['Physical verification', 'Telephonic verification'];
 export interface FarmerVerification {
   status: VerifyStatus;
-  docType?: string;
-  idLast4?: string;
-  submittedOn?: string;
-  decidedOn?: string;
-  /** Why Kisani Urjaa could not verify the farmer. */
-  reason?: string;
+  method?: VerifyMethod;
+  remarks?: string;
+  verifiedOn?: string;
+  verifiedBy?: string;
 }
 
-export const VERIFY_LABEL: Record<VerifyStatus, string> = { verified: 'Verified', unverified: 'Not verified', pending: 'Verification pending', failed: 'Verification failed' };
-export const VERIFY_TONE: Record<VerifyStatus, 'success' | 'warning' | 'danger' | 'neutral'> = { verified: 'success', unverified: 'neutral', pending: 'warning', failed: 'danger' };
+export const VERIFY_LABEL: Record<VerifyStatus, string> = { verified: 'Verified', unverified: 'Unverified' };
+export const VERIFY_TONE: Record<VerifyStatus, 'success' | 'warning'> = { verified: 'success', unverified: 'warning' };
 
 export const PROFILE_STEPS: { key: keyof Farmer['steps']; label: string }[] = [
   { key: 'personal', label: 'Personal details' },
@@ -90,18 +90,16 @@ const SEEDS: Seed[] = [
   ['KU-F-10368', 'Lata Sudam Wagh', '9000010368', 'Female', 47, 'Chikhli', 'Chikhli', '443201', all, [land('l1', 'Main field', '402/1', 2.25, kharif('Paddy', '2026-06-26'), { lat: 20.3488, lng: 76.2601, taggedOn: '2026-06-20', points: 7 }, S1)], '2024-11-16'],
 ];
 
-/** Sample verification records (from Kisani Urjaa). Farmers not listed are not verified yet. */
+/** Sample verification records. Farmers not listed are unverified. */
 const VERIFIED: Record<string, FarmerVerification> = {
-  'KU-F-10231': { status: 'verified', docType: 'Aadhaar', idLast4: '4417', submittedOn: '2024-06-14', decidedOn: '2024-06-16' },
-  'KU-F-10244': { status: 'verified', docType: 'Aadhaar', idLast4: '0921', submittedOn: '2024-07-05', decidedOn: '2024-07-08' },
-  'KU-F-10262': { status: 'pending', docType: 'Voter ID', idLast4: '7730', submittedOn: '2026-11-25' },
-  'KU-F-10283': { status: 'verified', docType: 'Aadhaar', idLast4: '5562', submittedOn: '2024-09-02', decidedOn: '2024-09-04' },
-  'KU-F-10291': { status: 'verified', docType: 'PAN card', idLast4: '812K', submittedOn: '2024-09-16', decidedOn: '2024-09-19' },
-  'KU-F-10305': { status: 'failed', docType: 'Aadhaar', idLast4: '3308', submittedOn: '2026-11-18', decidedOn: '2026-11-20', reason: 'The Aadhaar photo is blurred and the name can’t be read. Upload a clear photo of the front and back.' },
-  'KU-F-10312': { status: 'verified', docType: 'Aadhaar', idLast4: '6190', submittedOn: '2024-10-07', decidedOn: '2024-10-09' },
-  'KU-F-10334': { status: 'verified', docType: 'Voter ID', idLast4: '2251', submittedOn: '2025-02-13', decidedOn: '2025-02-17' },
-  'KU-F-10347': { status: 'verified', docType: 'Aadhaar', idLast4: '9043', submittedOn: '2025-03-29', decidedOn: '2025-04-01' },
-  'KU-F-10368': { status: 'verified', docType: 'Aadhaar', idLast4: '1176', submittedOn: '2024-11-18', decidedOn: '2024-11-21' },
+  'KU-F-10231': { status: 'verified', method: 'Physical verification', verifiedOn: '2024-06-16', verifiedBy: 'Sumita Kumari (KD)', remarks: 'Met at home in Ratanpur. Details match his Aadhaar.' },
+  'KU-F-10244': { status: 'verified', method: 'Physical verification', verifiedOn: '2024-07-08', verifiedBy: 'Sumita Kumari (KD)' },
+  'KU-F-10283': { status: 'verified', method: 'Telephonic verification', verifiedOn: '2024-09-04', verifiedBy: 'Sumita Kumari (KD)', remarks: 'Confirmed name, village and land by phone.' },
+  'KU-F-10291': { status: 'verified', method: 'Physical verification', verifiedOn: '2024-09-19', verifiedBy: 'Sumita Kumari (KD)' },
+  'KU-F-10312': { status: 'verified', method: 'Physical verification', verifiedOn: '2024-10-09', verifiedBy: 'Sumita Kumari (KD)' },
+  'KU-F-10334': { status: 'verified', method: 'Telephonic verification', verifiedOn: '2025-02-17', verifiedBy: 'Sumita Kumari (KD)' },
+  'KU-F-10347': { status: 'verified', method: 'Physical verification', verifiedOn: '2025-04-01', verifiedBy: 'Sumita Kumari (KD)' },
+  'KU-F-10368': { status: 'verified', method: 'Physical verification', verifiedOn: '2024-11-21', verifiedBy: 'Sumita Kumari (KD)' },
 };
 
 export const FARMERS: Farmer[] = SEEDS.map(([id, name, phone, gender, age, village, mandal, pincode, steps, lands, registeredOn]) => ({

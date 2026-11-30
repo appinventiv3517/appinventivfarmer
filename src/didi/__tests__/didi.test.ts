@@ -151,15 +151,12 @@ describe('farmer verification', () => {
     expect(recent.every((f) => f.registeredOn >= '2026-01-01')).toBe(true);
     expect(filterFarmers(FARMERS, 'lonar', NO_FARMER_FILTERS).every((f) => f.village === 'Lonar')).toBe(true);
   });
-  it('goes from not verified to pending to verified or failed', () => {
+  it('a Didi verifies a farmer in person or by phone, with remarks', () => {
     const id = 'KU-F-10278';
-    didi.submitFarmerVerification(id, { docType: 'Aadhaar', idLast4: '1234' });
-    expect(getDidi().farmerVerify[id].status).toBe('pending');
-    didi.decideFarmerVerification(id, 'failed', 'Blurred photo');
-    expect(getDidi().farmerVerify[id]).toMatchObject({ status: 'failed', reason: 'Blurred photo' });
-    didi.submitFarmerVerification(id, { docType: 'Aadhaar', idLast4: '1234' });
-    didi.decideFarmerVerification(id, 'verified');
-    expect(getDidi().farmerVerify[id].status).toBe('verified');
+    expect(FARMERS.find((f) => f.id === id)!.verification.status).toBe('unverified');
+    didi.verifyFarmer(id, 'Telephonic verification', 'Confirmed by phone');
+    expect(getDidi().farmerVerify[id]).toMatchObject({ status: 'verified', method: 'Telephonic verification', remarks: 'Confirmed by phone' });
+    expect(getDidi().farmerVerify[id].verifiedBy).toContain('(KD)');
   });
 });
 

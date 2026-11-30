@@ -15,7 +15,7 @@ import { FARMERS, FARMER_FILTERS, NO_FARMER_FILTERS, VERIFY_LABEL, VERIFY_TONE, 
 import { to } from '../../paths';
 import s from './Farmers.module.css';
 
-const VERIFY_OPTIONS: VerifyStatus[] = ['verified', 'unverified', 'pending', 'failed'];
+const VERIFY_OPTIONS: VerifyStatus[] = ['verified', 'unverified'];
 
 export function FarmerCard({ f }: { f: Farmer }) {
   const pct = completion(f);

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { readJSON, writeJSON, removeKey } from '@/lib/storage';
 import { DIDI_PROFILE, type DidiProfile } from './data/didi';
 import { SAMPLE_TASKS, type Proof, type Task } from './data/tasks';
-import { FARMERS, type Farmer, type FarmerVerification } from './data/farmers';
+import { type Farmer, type FarmerVerification, type VerifyMethod } from './data/farmers';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
 import { INITIALLY_UNREAD } from './data/notifications';
 import { isoDay } from './data/dates';
@@ -68,7 +68,7 @@ export interface DidiState {
 }
 
 /** Bump when the sample tasks change shape, so returning visitors see the new ones. */
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 
 const KEY = 'kisani-urjaa:didi';
 
@@ -97,6 +97,7 @@ function load(): DidiState {
   if (saved.dataVersion !== DATA_VERSION) {
     delete saved.tasks;
     delete saved.unread;
+    delete saved.farmerVerify;
     saved.dataVersion = DATA_VERSION;
   }
   return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
@@ -197,15 +198,9 @@ export const didi = {
     })),
 
   /* ---------- Farmer verification ---------- */
-  submitFarmerVerification: (id: string, v: { docType: string; idLast4: string }) =>
-    set((s) => ({ ...s, farmerVerify: { ...s.farmerVerify, [id]: { status: 'pending', docType: v.docType, idLast4: v.idLast4, submittedOn: new Date().toISOString() } } })),
-  /** Prototype only: stands in for Kisani Urjaa's decision. */
-  decideFarmerVerification: (id: string, outcome: 'verified' | 'failed', reason?: string) =>
-    set((s) => {
-      const cur = s.farmerVerify[id] ?? FARMERS.find((f) => f.id === id)?.verification;
-      if (!cur || cur.status !== 'pending') return s;
-      return { ...s, farmerVerify: { ...s.farmerVerify, [id]: { ...cur, status: outcome, decidedOn: new Date().toISOString(), reason: outcome === 'failed' ? reason : undefined } } };
-    }),
+  /** The Didi verifies a farmer herself, in person or by phone. */
+  verifyFarmer: (id: string, method: VerifyMethod, remarks: string) =>
+    set((s) => ({ ...s, farmerVerify: { ...s.farmerVerify, [id]: { status: 'verified', method, remarks: remarks || undefined, verifiedOn: new Date().toISOString(), verifiedBy: `${s.profile.name} (KD)` } } })),
 
   /* ---------- Attendance ---------- */
   checkIn: (place: string, proof: CheckProof) =>

@@ -30,7 +30,6 @@ const Tasks = page(() => import('./screens/tasks/Tasks'));
 const TaskDetail = page(() => import('./screens/tasks/TaskDetail'));
 const TaskHistory = page(() => import('./screens/tasks/TaskHistory'));
 const AddProgress = page(() => import('./screens/tasks/AddProgress'));
-const FarmerVerify = page(() => import('./screens/farmers/FarmerVerify'));
 const Cycles = page(() => import('./screens/collection/Cycles'));
 const CycleDetail = page(() => import('./screens/collection/CycleDetail'));
 const StepForm = page(() => import('./screens/collection/StepForm'));
@@ -92,7 +91,6 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="tasks/:id/progress" element={authed(<AddProgress />)} />
         <Route path="farmers" element={authed(<Farmers />)} />
         <Route path="farmers/:id" element={authed(<FarmerDetail />)} />
-        <Route path="farmers/:id/verify" element={authed(<FarmerVerify />)} />
         <Route path="farmers/:id/collection" element={authed(<Cycles />)} />
         <Route path="farmers/:id/collection/:cid" element={authed(<CycleDetail />)} />
         <Route path="farmers/:id/collection/:cid/:step" element={authed(<StepView />)} />
