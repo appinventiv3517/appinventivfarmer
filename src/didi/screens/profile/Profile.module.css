@@ -213,6 +213,8 @@
   color: var(--fj3-espresso);
 }
 .bigPhoto img {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
 }
 .cam {
