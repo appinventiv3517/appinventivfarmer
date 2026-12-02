@@ -122,15 +122,12 @@ export const FARMERS: Farmer[] = SEEDS.map(([id, name, phone, gender, age, villa
 
 export const farmerById = (id: string) => FARMERS.find((f) => f.id.toLowerCase() === id.toLowerCase());
 
-export type FarmerFilter = 'all' | 'incomplete' | 'complete' | 'geo';
+export type FarmerFilter = 'all' | 'incomplete' | 'complete';
 export const FARMER_FILTERS: { value: FarmerFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'incomplete', label: 'Profile incomplete' },
   { value: 'complete', label: 'Complete' },
-  { value: 'geo', label: 'Geo-tag pending' },
 ];
-
-export const geoPending = (f: Farmer) => f.lands.length === 0 || f.lands.some((l) => !l.geo);
 
 /** Filters from the Farmers filter sheet. */
 export interface FarmerFilters {
@@ -159,7 +156,6 @@ export function filterFarmers(list: Farmer[], query: string, filter: FarmerFilte
     const pf = opts.profile;
     if (pf === 'incomplete' && completion(f) === 100) return false;
     if (pf === 'complete' && completion(f) < 100) return false;
-    if (pf === 'geo' && !geoPending(f)) return false;
     if (!q) return true;
     return f.name.toLowerCase().includes(q) || f.id.toLowerCase().includes(q) || f.village.toLowerCase().includes(q) || (digits.length >= 3 && f.phone.includes(digits));
   });

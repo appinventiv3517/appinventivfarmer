@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FARMERS, NO_FARMER_FILTERS, completion, farmerById, filterFarmers } from '../data/farmers';
+import { FARMERS, FARMER_FILTERS, NO_FARMER_FILTERS, completion, farmerById, filterFarmers } from '../data/farmers';
 import { BOOKINGS, bookingById, filterBookings, slotRange } from '../data/bookings';
 import { validateBank } from '../data/bank';
 import { NOTIFICATIONS } from '../data/notifications';
@@ -51,10 +51,10 @@ describe('farmers', () => {
     expect(filterFarmers(FARMERS, 'lonar', 'all').every((f) => f.village === 'Lonar')).toBe(true);
     expect(filterFarmers(FARMERS, 'zzzz', 'all')).toHaveLength(0);
   });
-  it('filters by profile completion and geo-tag', () => {
+  it('filters by profile completion', () => {
     expect(filterFarmers(FARMERS, '', 'complete').every((f) => completion(f) === 100)).toBe(true);
     expect(filterFarmers(FARMERS, '', 'incomplete').every((f) => completion(f) < 100)).toBe(true);
-    expect(filterFarmers(FARMERS, '', 'geo').every((f) => f.lands.length === 0 || f.lands.some((l) => !l.geo))).toBe(true);
+    expect(FARMER_FILTERS.map((x) => x.value)).toEqual(['all', 'incomplete', 'complete']);
   });
 });
 
