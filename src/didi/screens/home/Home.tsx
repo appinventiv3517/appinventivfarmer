@@ -226,7 +226,6 @@ export default function Home() {
             </span>
             <span className={s.scanText}>
               <strong>My QR code</strong>
-              <small>Show your Kisani Didi ID · {profile.partnerId}</small>
             </span>
             <ChevronRight aria-hidden className={s.scanArrow} />
           </motion.button>
