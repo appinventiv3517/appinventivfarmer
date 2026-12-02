@@ -5,7 +5,7 @@ import { isTabRoot, to } from '../paths';
 import { SPRING } from '@/d3/motion/tokens';
 import s from '@/d3/layout/Dock.module.css';
 
-type GlyphName = 'home' | 'tasks' | 'farmers' | 'attendance' | 'profile';
+type GlyphName = 'home' | 'tasks' | 'farmers' | 'bookings' | 'profile';
 
 /* Same drawing rules as the Farmer App dock: one outline at rest and when
    selected; selection only adds the apricot fill and the darker ink. */
@@ -36,7 +36,7 @@ function Glyph({ name, active }: { name: GlyphName; active: boolean }) {
           <path d="M15.5 5.3a3.3 3.3 0 0 1 0 6.4M17.6 14.8c1.7.6 3 2.2 3.6 4.7" {...line} />
         </svg>
       );
-    case 'attendance':
+    case 'bookings':
       return (
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
           <rect x="3.5" y="5" width="17" height="15.5" rx="3" {...line} fill={fill} />
@@ -58,7 +58,7 @@ const TABS: { path: string; label: string; glyph: GlyphName }[] = [
   { path: '/home', label: 'Home', glyph: 'home' },
   { path: '/tasks', label: 'Tasks', glyph: 'tasks' },
   { path: '/farmers', label: 'Farmers', glyph: 'farmers' },
-  { path: '/attendance', label: 'Attendance', glyph: 'attendance' },
+  { path: '/bookings', label: 'Bookings', glyph: 'bookings' },
   { path: '/profile', label: 'Profile', glyph: 'profile' },
 ];
 

@@ -6,7 +6,7 @@ import { formatDate } from '@/lib/format';
 import { SearchBox } from '@/d3/ui/SearchBox';
 import { Chip, ChipRow } from '@/d3/ui/Controls';
 import { TAP } from '@/d3/motion/tokens';
-import { Screen, PageTitle } from '../../layout/Screen';
+import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, Note, SkelList, StatusTag } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
@@ -62,8 +62,7 @@ export default function Bookings() {
   const clear = () => (setQ(''), setFilters(NONE));
 
   return (
-    <Screen title="Bookings" backTo="/home">
-      <PageTitle kicker="Straw clearing" title="Bookings" deck="Baler bookings for farmers in your cluster. Decisions come from Kisani Urjaa." />
+    <Screen title="Bookings" variant="masthead" tabRoot kicker="Straw clearing" deck="Baler bookings for farmers in your cluster. Decisions come from Kisani Urjaa.">
       <div className={s.page}>
         <div className={s.tools}>
           <SearchRow>

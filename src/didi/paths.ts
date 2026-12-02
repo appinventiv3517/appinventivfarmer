@@ -14,7 +14,7 @@ export function to(path: string): string {
   return `${DIDI}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-export const TAB_ROOTS = ['/home', '/tasks', '/farmers', '/attendance', '/profile'].map(to);
+export const TAB_ROOTS = ['/home', '/tasks', '/farmers', '/bookings', '/profile'].map(to);
 
 export function isTabRoot(pathname: string): boolean {
   return TAB_ROOTS.includes(pathname);

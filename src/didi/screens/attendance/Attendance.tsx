@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { LogIn, LogOut, MapPin } from 'lucide-react';
 import { formatDate, formatTime } from '@/lib/format';
 import { SWAP } from '@/d3/motion/tokens';
-import { Screen } from '../../layout/Screen';
+import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { ErrorState, Skel, StatusTag } from '../../ui/Blocks';
 import { Section, useLoad } from '../../ui/Kit';
@@ -42,7 +42,8 @@ export default function Attendance() {
   const state = !today?.in ? 'none' : today.out ? 'done' : 'working';
 
   return (
-    <Screen title="Attendance" variant="masthead" tabRoot kicker={formatDate(now, 'weekday')} deck="Check in with a selfie and your location when you start field work, and check out when you finish.">
+    <Screen title="Attendance" backTo="/home">
+      <PageTitle kicker={formatDate(now, 'weekday')} title="Attendance" deck="Check in with a selfie and your location when you start field work, and check out when you finish." />
       <div className={s.page}>
         <motion.div className={`${s.today} ${s[`today_${state}`]}`} layout>
           <div className={s.todayTop}>

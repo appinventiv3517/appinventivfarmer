@@ -103,6 +103,14 @@
   background: var(--fj3-success-solid);
   box-shadow: 0 0 0 4px var(--fj3-success-bg);
 }
+.attendArrow {
+  flex: none;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  color: var(--fj3-fg-3);
+}
 .attendText {
   display: grid;
   gap: 3px;

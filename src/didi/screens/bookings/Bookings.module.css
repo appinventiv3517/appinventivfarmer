@@ -2,7 +2,7 @@
 .page {
   display: grid;
   gap: 4px;
-  padding-bottom: 40px;
+  padding-bottom: 0;
 }
 .gutter {
   padding: 16px var(--fj3-gutter) 0;

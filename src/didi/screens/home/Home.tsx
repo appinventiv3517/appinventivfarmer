@@ -99,13 +99,14 @@ function AttendanceCard() {
   const state = !today?.in ? 'none' : today.out ? 'done' : 'working';
   return (
     <div className={s.attend}>
-      <button type="button" className={s.attendInfo} onClick={() => nav('/attendance')} aria-label="Open attendance">
+      <button type="button" className={s.attendInfo} onClick={() => nav('/attendance')} aria-label="Open attendance details">
         <span className={`${s.attendDot} ${s[`dot_${state}`]}`} aria-hidden />
         <span className={s.attendText}>
           <span className={s.kicker}>Attendance</span>
           <strong>{state === 'none' ? 'Not checked in yet' : state === 'working' ? `Checked in at ${formatTime(today!.in!)}` : 'Day complete'}</strong>
           <small>{state === 'none' ? 'Take a selfie and share your location to check in.' : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
         </span>
+        <ChevronRight aria-hidden className={s.attendArrow} />
       </button>
       {state === 'none' && (
         <Button className={s.attendBtn} icon={<LogIn aria-hidden />} onClick={() => setSheet('in')}>

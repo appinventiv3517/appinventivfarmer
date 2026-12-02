@@ -15,7 +15,7 @@ It reuses Ver 3's design system and leaves the Farmer App (`src/d3`) untouched.
 | Motion | Page rise and recede, tab cross-fade, `SWAP`, `stepMotion`, springs, `Cascade` and `Rise` reveals | Same tokens and variants |
 | Splash | The same logo, loading bar and ivory glow | Footer reads "For Kisani Didis across India" |
 | Onboarding | The full-screen photo welcome, language step, log-in frame, OTP boxes, password fields | Copy rewritten for the Didi role |
-| Navigation | The floating dock: same pill, glyph style and selection | Five tabs |
+| Navigation | The floating dock: same pill, glyph style and selection | Five tabs: Home, Tasks, Farmers, Bookings, Profile. Attendance opens from the Home attendance card only |
 | Hero | The Home photo hero with greeting and dateline, plus a card overlapping it | Attendance replaces the weather card |
 | Weather | Live Open-Meteo weather with a labelled sample fallback and the spray advice | Shown as a farming tip for her farmers |
 
