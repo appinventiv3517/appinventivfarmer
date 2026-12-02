@@ -9,6 +9,7 @@ import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, SkelList, StatusTag } from '../../ui/Blocks';
 import { Ring, useLoad } from '../../ui/Kit';
+import { PickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
 import { useDidi, useFarmerVerification } from '../../store';
 import { FARMERS, FARMER_FILTERS, NO_FARMER_FILTERS, VERIFY_LABEL, VERIFY_TONE, activeFarmerFilters, completion, filterFarmers, type Farmer, type FarmerFilters, type VerifyStatus } from '../../data/farmers';
@@ -120,15 +121,17 @@ export default function Farmers() {
                 </FilterChip>
               ))}
             </FilterGroup>
-            <FilterGroup label="Village">
-              <FilterChip on={d.village === 'all'} onClick={() => set({ ...d, village: 'all' })}>
-                All villages
-              </FilterChip>
-              {villages.map((v) => (
-                <FilterChip key={v} on={d.village === v} onClick={() => set({ ...d, village: v })}>
-                  {v}
-                </FilterChip>
-              ))}
+            <FilterGroup label="Village" block>
+              <PickField
+                label="Village"
+                hideLabel
+                searchable
+                value={d.village === 'all' ? '' : d.village}
+                onChange={(v) => set({ ...d, village: v || 'all' })}
+                options={[{ value: '', label: 'All villages' }, ...villages.map((v) => ({ value: v, label: v, meta: `${FARMERS.filter((f) => f.village === v).length} farmers · ${FARMERS.find((f) => f.village === v)?.mandal ?? ''}` }))]}
+                placeholder="All villages"
+                emptyText="No village found"
+              />
             </FilterGroup>
             <DateRangeGroup label="Registered" value={{ from: d.from, to: d.to }} onChange={(r) => set({ ...d, from: r.from, to: r.to })} />
           </>
