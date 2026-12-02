@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { BadgeCheck, Bell, CircleHelp, FileText, FlaskConical, Info, KeyRound, Languages, LogOut, Phone, ScanFace, ShieldAlert, ShieldCheck, Trophy, Type, UserRound, Wallet, Clock, Tractor } from 'lucide-react';
+import { Bell, BellRing, CircleHelp, FileText, FlaskConical, Info, KeyRound, Languages, LogOut, Phone, Trophy, Type, UserRound, Wallet, Tractor } from 'lucide-react';
 import { LANGUAGE_CATALOG } from '@/services/store';
 import { initials } from '@/lib/format';
 import { Sheet } from '@/d3/ui/Sheet';
-import { Toggle } from '@/d3/ui/Controls';
+import { Switch, Toggle } from '@/d3/ui/Controls';
+import { useToast } from '@/d3/ui/Toast';
 import { SPRING_SOFT } from '@/d3/motion/tokens';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
-import { Row, RowGroup, StatusTag } from '../../ui/Blocks';
+import { Row, RowGroup } from '../../ui/Blocks';
 import { Ring } from '../../ui/Kit';
 import { TEXT_SIZES, didi, useDidi, type TextSize } from '../../store';
 import { useNav } from '../../nav';
@@ -22,6 +23,8 @@ export default function Profile() {
   const nav = useNav();
   const p = useDidi((st) => st.profile);
   const v = useDidi((st) => st.verification);
+  const notify = useDidi((st) => st.prefs.notifications);
+  const toast = useToast();
   const lang = useDidi((st) => st.session.language);
   const unread = useDidi((st) => st.unread.length);
   const text = useDidi((st) => st.prefs.text);
@@ -40,29 +43,17 @@ export default function Profile() {
             <span>
               {p.role} · {p.partnerId}
             </span>
-            <StatusTag tone={VERIFY_TONE[v.status]} icon={v.status === 'verified' ? <BadgeCheck aria-hidden /> : v.status === 'submitted' ? <Clock aria-hidden /> : <ShieldAlert aria-hidden />}>
-              {VERIFY_LABEL[v.status]}
-            </StatusTag>
+            <span className={s.manager}>
+              <small>Farm manager</small>
+              {p.farmManager.name}
+            </span>
           </span>
           <Ring value={pct} size={56} stroke={5} label={`Profile ${pct}% complete`} tone={pct === 100 ? 'green' : 'clay'} />
         </motion.button>
 
-        {v.status === 'none' && (
-          <div className={s.banner}>
-            <ScanFace aria-hidden />
-            <span>
-              <strong>Verify your identity</strong>
-              <small>Scan an ID document to complete your profile.</small>
-            </span>
-            <Button size="sm" to="/profile/verify">
-              Start
-            </Button>
-          </div>
-        )}
-
         <RowGroup title="Account">
           <Row icon={<UserRound aria-hidden />} title="My profile" subtitle={`${pct}% complete`} to="/profile/me" />
-          <Row icon={<ShieldCheck aria-hidden />} title="Profile verification" value={VERIFY_LABEL[v.status]} to="/profile/verify" />
+          <Row icon={<BellRing aria-hidden />} title="Notifications" subtitle={notify ? 'Tasks, bookings, payments' : 'Off'} trailing={<Switch checked={notify} onChange={(on) => (didi.setNotifications(on), toast({ message: on ? 'Notifications turned on' : 'Notifications turned off', tone: 'info' }))} label="Notifications" />} />
           <Row icon={<Languages aria-hidden />} title="Change language" value={langName} to="/profile/language" />
           <Row icon={<KeyRound aria-hidden />} title="Change password" to="/profile/password" />
           <Row icon={<Type aria-hidden />} title="Text size" value={TEXT_SIZES.find((t) => t.value === text)?.label} onClick={() => setTextOpen(true)} />
@@ -71,7 +62,7 @@ export default function Profile() {
           <Row icon={<Tractor aria-hidden />} title="Bookings" to="/bookings" />
           <Row icon={<Wallet aria-hidden />} title="My transactions" to="/transactions" />
           <Row icon={<Trophy aria-hidden />} title="Leaderboard" to="/leaderboard" />
-          <Row icon={<Bell aria-hidden />} title="Notifications" value={unread ? `${unread} new` : undefined} to="/notifications" />
+          <Row icon={<Bell aria-hidden />} title="Notification inbox" value={unread ? `${unread} new` : undefined} to="/notifications" />
         </RowGroup>
         <RowGroup title="Help">
           <Row icon={<CircleHelp aria-hidden />} title="FAQs" to="/profile/faqs" />

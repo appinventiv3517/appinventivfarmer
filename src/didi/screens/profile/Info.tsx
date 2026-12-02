@@ -1,4 +1,11 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { Trash2 } from 'lucide-react';
+import { Sheet } from '@/d3/ui/Sheet';
+import { useToast } from '@/d3/ui/Toast';
+import { Button } from '../../ui/Button';
+import { didi } from '../../store';
+import { useNav } from '../../nav';
 import { PartnerLogo } from '../../ui/PartnerLogo';
 import { Photo } from '@/d3/photo/Photo';
 import { Screen, PageTitle } from '../../layout/Screen';
@@ -34,6 +41,49 @@ const DOCS: Record<string, { title: string; kicker: string; sections: { h: strin
     ],
   },
 };
+
+/** Delete account, from the privacy policy. Asks first; then clears this device and returns to the welcome screens. */
+function DeleteAccount() {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  const nav = useNav();
+  const confirm = async () => {
+    setBusy(true);
+    await new Promise((r) => setTimeout(r, 900));
+    didi.resetAll();
+    toast({ message: 'Your account has been deleted', tone: 'info' });
+    nav('/welcome', { replace: true });
+  };
+  return (
+    <div className={`${s.gutter} ${s.deleteBox}`}>
+      <h2>Delete account</h2>
+      <p>Your Kisani Partner account, profile and bank accounts will be deleted, and you will be logged out. This can’t be undone.</p>
+      <Button block variant="danger" icon={<Trash2 aria-hidden />} onClick={() => setOpen(true)}>
+        Delete account
+      </Button>
+      <Sheet
+        open={open}
+        onClose={() => !busy && setOpen(false)}
+        variant="dialog"
+        tone="danger"
+        icon={<Trash2 aria-hidden />}
+        title="Delete your account?"
+        description="Your profile, bank accounts and settings will be deleted and you will be logged out. This can’t be undone."
+        footer={
+          <div className="fj3-stack" style={{ ['--gap' as string]: '8px' }}>
+            <Button block variant="danger" onClick={confirm} loading={busy}>
+              Delete account
+            </Button>
+            <Button block variant="ghost" onClick={() => setOpen(false)} disabled={busy}>
+              Cancel
+            </Button>
+          </div>
+        }
+      />
+    </div>
+  );
+}
 
 export default function Info() {
   const { doc = '' } = useParams();
@@ -74,6 +124,7 @@ export default function Info() {
             <Note tone="warning">Placeholder summary for the prototype. Kisani Urjaa will provide the final, reviewed text.</Note>
           </div>
         )}
+        {doc === 'privacy' && <DeleteAccount />}
       </div>
     </Screen>
   );

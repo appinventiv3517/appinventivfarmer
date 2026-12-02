@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, Check, Circle, Pencil } from 'lucide-react';
+import { Camera, Check, Circle, GraduationCap, Mail, Pencil, Phone, UserCog, UserRound, Users } from 'lucide-react';
 import { formatDate, formatPhone, initials } from '@/lib/format';
-import { validateDob, validateEmail, validatePersonName, validatePincode, validatePlaceName } from '@/lib/validation';
+import { validateDob, validateEmail, validatePersonName, validatePhone, validatePincode, validatePlaceName } from '@/lib/validation';
 import { TextField } from '@/d3/ui/Field';
 import { Toggle } from '@/d3/ui/Controls';
 import { useToast } from '@/d3/ui/Toast';
@@ -16,6 +16,8 @@ import { profileItems, profilePct } from './profileCompletion';
 import s from './Profile.module.css';
 import { DateField } from '../../ui/DateField';
 import { isoDay } from '../../data/dates';
+import { PickField } from '../../ui/PickField';
+import { EDUCATION } from '../../data/places';
 
 type Errors = Partial<Record<keyof DidiProfile, string | null>>;
 
@@ -54,6 +56,9 @@ export default function MyProfile() {
     const next: Errors = {
       name: validatePersonName(form.name, 'full name'),
       email: form.email ? validateEmail(form.email) : null,
+      relativeName: validatePersonName(form.relativeName, form.relation === 'father' ? 'father’s name' : 'spouse’s name'),
+      altPhone: form.altPhone ? validatePhone(form.altPhone) : null,
+      education: form.education ? null : 'Select your highest education.',
       dob: validateDob(form.dob),
       village: validatePlaceName(form.village, 'village'),
       mandal: validatePlaceName(form.mandal, 'mandal'),
@@ -119,7 +124,6 @@ export default function MyProfile() {
             <motion.div key="edit" className={s.formEdit} {...SWAP}>
               <TextField label="Full name" required value={form.name} onChange={(e) => set('name', e.target.value)} error={err.name} autoComplete="name" />
               <TextField label="Mobile number" value={formatPhone(form.phone)} readOnly disabled hint="To change your number, contact support." />
-              <TextField label="Email" optional type="email" value={form.email} onChange={(e) => set('email', e.target.value)} error={err.email} autoComplete="email" />
               <div>
                 <p className={s.groupLabel}>Gender</p>
                 <Toggle label="Gender" value={form.gender || 'Female'} onChange={(g) => set('gender', g)} options={[{ value: 'Female', label: 'Female' }, { value: 'Male', label: 'Male' }, { value: 'Other', label: 'Other' }]} />
@@ -134,6 +138,15 @@ export default function MyProfile() {
                 <TextField label="State" value={form.state} readOnly disabled />
                 <TextField label="Pincode" required inputMode="numeric" maxLength={6} value={form.pincode} onChange={(e) => set('pincode', e.target.value.replace(/\D/g, ''))} error={err.pincode} />
               </div>
+              <h3 className={s.editHead}>Additional details</h3>
+              <div>
+                <p className={s.groupLabel}>Whose name will you add?</p>
+                <Toggle label="Whose name will you add?" value={form.relation} onChange={(r) => (setForm((f) => ({ ...f, relation: r })), setErr((e) => ({ ...e, relativeName: null })))} options={[{ value: 'father', label: 'Father' }, { value: 'spouse', label: 'Spouse' }]} />
+              </div>
+              <TextField label={form.relation === 'father' ? 'Father’s full name' : 'Spouse’s full name'} required value={form.relativeName} onChange={(e) => set('relativeName', e.target.value)} error={err.relativeName} />
+              <TextField label="Family member’s mobile number" optional inputMode="numeric" maxLength={10} value={form.altPhone} onChange={(e) => set('altPhone', e.target.value.replace(/\D/g, ''))} error={err.altPhone} />
+              <TextField label="Email address" optional type="email" value={form.email} onChange={(e) => set('email', e.target.value)} error={err.email} autoComplete="email" />
+              <PickField label="Highest education" required value={form.education} onChange={(v) => set('education', v)} options={EDUCATION.map((x) => ({ value: x, label: x }))} placeholder="Select education level" error={err.education} />
             </motion.div>
           ) : (
             <motion.div key="view" className={s.formView} {...SWAP}>
@@ -150,13 +163,39 @@ export default function MyProfile() {
                 />
               </Section>
               <Section title="Contact" id="pc">
-                <Facts
-                  items={[
-                    { label: 'Mobile', value: formatPhone(p.phone) },
-                    { label: 'Email', value: p.email },
-                    { label: 'Languages', value: p.languages.join(', ') },
-                  ]}
-                />
+                <Facts items={[{ label: 'Mobile', value: formatPhone(p.phone) }]} />
+              </Section>
+              <Section title="Additional details" id="pad">
+                <dl className={s.stacked}>
+                  {[
+                    { icon: <UserRound aria-hidden />, label: p.relation === 'father' ? 'Father’s name' : 'Spouse’s name', value: p.relativeName },
+                    { icon: <Users aria-hidden />, label: 'Family member’s mobile number', value: p.altPhone ? formatPhone(p.altPhone) : 'N/A' },
+                    { icon: <Mail aria-hidden />, label: 'Email address', value: p.email || 'N/A' },
+                    { icon: <GraduationCap aria-hidden />, label: 'Highest education', value: p.education || 'N/A' },
+                  ].map((i) => (
+                    <div key={i.label}>
+                      <dt>
+                        {i.icon}
+                        {i.label}
+                      </dt>
+                      <dd>{i.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Section>
+              <Section title="Farm manager" id="pfm">
+                <div className={s.managerCard}>
+                  <span className={s.managerIcon} aria-hidden>
+                    <UserCog />
+                  </span>
+                  <span className={s.managerText}>
+                    <strong>{p.farmManager.name}</strong>
+                    <small>{formatPhone(p.farmManager.phone)}</small>
+                  </span>
+                  <Button size="sm" variant="secondary" href={`tel:${p.farmManager.phone}`} icon={<Phone aria-hidden />}>
+                    Call
+                  </Button>
+                </div>
               </Section>
               <Section title="Work area" id="pa">
                 <Facts

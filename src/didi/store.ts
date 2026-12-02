@@ -56,7 +56,7 @@ export interface DidiState {
   attendance: AttendanceDay[];
   unread: string[];
   verification: Verification;
-  prefs: { text: TextSize };
+  prefs: { text: TextSize; notifications: boolean };
   /** Verification records changed on this device (farmer ID → record). */
   farmerVerify: Record<string, FarmerVerification>;
   newAccount?: NewAccount;
@@ -84,7 +84,7 @@ function initial(): DidiState {
     attendance: [],
     unread: INITIALLY_UNREAD,
     verification: { status: 'none', docType: '', idNumber: '', fullName: '', gender: '', dob: '' },
-    prefs: { text: 'default' },
+    prefs: { text: 'default', notifications: true },
     farmerVerify: {},
     collection: SAMPLE_CYCLES,
     bankAccounts: SAMPLE_ACCOUNTS,
@@ -149,6 +149,7 @@ export const didi = {
   setPasswordHash: (passwordHash: string) => set((s) => ({ ...s, passwordHash })),
   saveProfile: (p: Partial<DidiProfile>) => set((s) => ({ ...s, profile: { ...s.profile, ...p } })),
   setText: (text: TextSize) => set((s) => ({ ...s, prefs: { ...s.prefs, text } })),
+  setNotifications: (notifications: boolean) => set((s) => ({ ...s, prefs: { ...s.prefs, notifications } })),
   setDemo: (demo: Partial<DidiState['demo']>) => set((s) => ({ ...s, demo: { ...s.demo, ...demo } })),
 
   /* ---------- Tasks ---------- */

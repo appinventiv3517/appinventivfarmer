@@ -22,6 +22,13 @@ export interface DidiProfile {
   languages: string[];
   joined: string;
   photo?: string;
+  /** Additional details: father's or spouse's name, a family member's mobile, highest education. */
+  relation: 'father' | 'spouse';
+  relativeName: string;
+  altPhone: string;
+  education: string;
+  /** The Kisani Urjaa farm manager she reports to. Placeholder contact. */
+  farmManager: { name: string; phone: string };
 }
 
 export const DIDI_PROFILE: DidiProfile = {
@@ -40,6 +47,11 @@ export const DIDI_PROFILE: DidiProfile = {
   pincode: '443001',
   languages: KISANI_DIDI.languages,
   joined: '2023-11-02',
+  relation: 'spouse',
+  relativeName: 'Ramesh Kumar',
+  altPhone: '9000000021',
+  education: 'High school',
+  farmManager: { name: 'Rahul Deshmukh', phone: '9000000031' },
 };
 
 /** Demo sign-in for reviewers. */
