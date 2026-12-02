@@ -10,6 +10,7 @@ import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, Note, SkelList, StatusTag } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
+import { PickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
 import { useDidi } from '../../store';
 import { BOOKINGS, BOOKING_LABEL, BOOKING_TONE, filterBookings, type BookingFilter, type BookingStatus, type DidiBooking } from '../../data/bookings';
@@ -57,7 +58,9 @@ export default function Bookings() {
   const empty = useDidi((st) => st.demo.empty);
   const all = empty ? [] : BOOKINGS;
   const list = filterBookings(all, q, filters, farmerName);
-  const n = (filters.status !== 'all' ? 1 : 0) + (filters.from || filters.to ? 1 : 0);
+  const n = (filters.crop ? 1 : 0) + (filters.farmerId ? 1 : 0) + (filters.from || filters.to ? 1 : 0);
+  const crops = [...new Set(all.map((b) => b.crop))].sort();
+  const farmers = [...new Set(all.map((b) => b.farmerId))].map((id) => ({ value: id, label: farmerName(id), meta: `${id} · ${farmerById(id)?.village ?? ''}` })).sort((a, b) => a.label.localeCompare(b.label));
   const count = (st: BookingStatus) => all.filter((b) => b.status === st).length;
   const clear = () => (setQ(''), setFilters(NONE));
 
@@ -111,18 +114,21 @@ export default function Bookings() {
         </div>
       </div>
 
-      <FilterSheet open={open} onClose={() => setOpen(false)} title="Filter bookings" value={filters} empty={NONE} onApply={setFilters} resultCount={(d) => filterBookings(all, q, d, farmerName).length}>
+      <FilterSheet open={open} onClose={() => setOpen(false)} title="Filter bookings" value={filters} empty={{ ...NONE, status: filters.status }} onApply={setFilters} resultCount={(d) => filterBookings(all, q, d, farmerName).length}>
         {(d, set) => (
           <>
-            <FilterGroup label="Status">
-              <FilterChip on={d.status === 'all'} onClick={() => set({ ...d, status: 'all' })}>
-                All
+            <FilterGroup label="Crop">
+              <FilterChip on={!d.crop} onClick={() => set({ ...d, crop: undefined })}>
+                All crops
               </FilterChip>
-              {STATUSES.map((st) => (
-                <FilterChip key={st} on={d.status === st} onClick={() => set({ ...d, status: st })} count={count(st)}>
-                  {BOOKING_LABEL[st]}
+              {crops.map((c) => (
+                <FilterChip key={c} on={d.crop === c} onClick={() => set({ ...d, crop: c })} count={all.filter((b) => b.crop === c).length}>
+                  {c}
                 </FilterChip>
               ))}
+            </FilterGroup>
+            <FilterGroup label="Farmer" block>
+              <PickField label="Farmer" hideLabel searchable value={d.farmerId ?? ''} onChange={(v) => set({ ...d, farmerId: v || undefined })} options={[{ value: '', label: 'All farmers' }, ...farmers]} placeholder="All farmers" emptyText="No farmer found" />
             </FilterGroup>
             <DateRangeGroup label="Visit date" value={{ from: d.from, to: d.to }} onChange={(r) => set({ ...d, from: r.from, to: r.to })} presets="both" />
           </>

@@ -26,11 +26,11 @@ export function SearchRow({ children }: { children: ReactNode }) {
 }
 
 /** One group of choices in the filter sheet. Chips wrap instead of scrolling. */
-export function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
+export function FilterGroup({ label, children, block }: { label: string; children: ReactNode; block?: boolean }) {
   return (
     <fieldset className={s.group}>
       <legend>{label}</legend>
-      <div className={s.chips}>{children}</div>
+      {block ? children : <div className={s.chips}>{children}</div>}
     </fieldset>
   );
 }

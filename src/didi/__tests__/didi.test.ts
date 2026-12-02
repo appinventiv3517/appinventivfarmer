@@ -169,6 +169,8 @@ describe('bookings', () => {
     expect(filterBookings(BOOKINGS, '#4619', { status: 'all' }, name).map((b) => b.id)).toEqual(['4619']);
     expect(filterBookings(BOOKINGS, 'manisha', { status: 'all' }, name).every((b) => b.farmerId === 'KU-F-10283')).toBe(true);
     expect(filterBookings(BOOKINGS, '', { status: 'rejected' }, name).every((b) => b.status === 'rejected')).toBe(true);
+    expect(filterBookings(BOOKINGS, '', { status: 'all', crop: 'Paddy' }, name).every((b) => b.crop === 'Paddy')).toBe(true);
+    expect(filterBookings(BOOKINGS, '', { status: 'all', crop: 'Paddy', farmerId: 'KU-F-10283' }, name).map((b) => b.id)).toEqual(['4619']);
     const r = filterBookings(BOOKINGS, '', { status: 'all', from: '2000-01-01', to: '2000-01-02' }, name);
     expect(r).toEqual([]);
   });

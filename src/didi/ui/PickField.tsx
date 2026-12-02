@@ -15,7 +15,7 @@ export interface PickOption {
  * A select that opens a bottom sheet of choices, each with a Select button
  * (as in the data-collection design). `searchable` adds a search box.
  */
-export function PickField({ label, value, onChange, options, placeholder = 'Select', required, error, searchable, emptyText = 'Nothing to choose', disabled }: { label: string; value: string; onChange: (v: string) => void; options: PickOption[]; placeholder?: string; required?: boolean; error?: string | null; searchable?: boolean; emptyText?: string; disabled?: boolean }) {
+export function PickField({ label, value, onChange, options, placeholder = 'Select', required, error, searchable, emptyText = 'Nothing to choose', disabled, hideLabel }: { hideLabel?: boolean; label: string; value: string; onChange: (v: string) => void; options: PickOption[]; placeholder?: string; required?: boolean; error?: string | null; searchable?: boolean; emptyText?: string; disabled?: boolean }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -23,7 +23,7 @@ export function PickField({ label, value, onChange, options, placeholder = 'Sele
   const list = q ? options.filter((o) => `${o.label} ${o.meta ?? ''}`.toLowerCase().includes(q.toLowerCase())) : options;
   return (
     <div className={fs.field}>
-      <span className={fs.label} id={`${id}-l`}>
+      <span className={hideLabel ? 'sr-only' : fs.label} id={`${id}-l`}>
         <span>
           {label}
           {required && (
