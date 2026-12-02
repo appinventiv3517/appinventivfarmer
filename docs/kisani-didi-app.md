@@ -1,6 +1,8 @@
-# Kisani Didi App: what was kept, removed and added
+# Kisani Partner app: what was kept, removed and added
 
-The Kisani Didi App is a separate app in the same repository (`src/didi`, opened at `/#/didi`).
+Kisani Partner is the app for Kisani Urjaa's field partners; Kisani Didi is one of its users. It is a separate app in the same repository (`src/didi`, opened at `/#/didi`; code paths keep the `didi` name).
+
+Branding: the Kisani Partner logo (`src/didi/assets/kisani-partner-logo.webp`, client artwork with the background removed) on the splash, the native Android splash, About us and the desktop frame; the log-in header reads "Kisani Partner · by Kisani Urjaa". Android app name: Kisani Partner (package `com.kisaniurjaa.didi.test` kept so test builds install over earlier ones). Role labels ("Kisani Didi · KD00001", leaderboard, tasks) still say Kisani Didi.
 It reuses Ver 3's design system and leaves the Farmer App (`src/d3`) untouched.
 
 ## Kept from the Farmer App (Ver 3)

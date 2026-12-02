@@ -28,7 +28,7 @@ export default function Forgot() {
     e.preventDefault();
     if (step === 'phone') {
       const d = phone.replace(/\D/g, '');
-      const err = validatePhone(d) ?? (d !== DIDI_DEMO.phone ? 'This number isn’t registered as a Kisani Didi.' : null);
+      const err = validatePhone(d) ?? (d !== DIDI_DEMO.phone ? 'This number isn’t registered as a Kisani Partner.' : null);
       if (err) return setErrors({ phone: err });
       setBusy(true);
       await api.sendOtp(d).catch(() => undefined);

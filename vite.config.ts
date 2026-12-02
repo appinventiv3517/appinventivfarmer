@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => ({
     {
       name: 'direction-title',
       transformIndexHtml: (html) =>
-        mode === 'demo2' ? html.replace('<title>Kisani Urjaa</title>', '<title>Kisani Urjaa Field Journal</title>') : mode === 'demo3' ? html.replace('<title>Kisani Urjaa</title>', '<title>Kisani Urjaa Ver 3</title>') : DIDI ? html.replace('<title>Kisani Urjaa</title>', '<title>Kisani Urjaa – Kisani Didi App</title>') : html,
+        mode === 'demo2' ? html.replace('<title>Kisani Urjaa</title>', '<title>Kisani Urjaa Field Journal</title>') : mode === 'demo3' ? html.replace('<title>Kisani Urjaa</title>', '<title>Kisani Urjaa Ver 3</title>') : DIDI ? html.replace('<title>Kisani Urjaa</title>', '<title>Kisani Partner – Kisani Urjaa</title>') : html,
     },
   ],
   // Kisani Didi only: font sizes, line heights, spacing and corner radii become even whole pixels.

@@ -21,8 +21,8 @@ export function AuthShell({ title, text, photo = 'kisani-didi-meeting', back, on
             <img src={markUrl} alt="" />
           </span>
           <span className={s.brandName}>
-            Kisani Urjaa
-            <small>Kisani Didi App</small>
+            Kisani Partner
+            <small>by Kisani Urjaa</small>
           </span>
         </div>
       </div>

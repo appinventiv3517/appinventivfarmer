@@ -24,7 +24,7 @@
     "build:android-web": "tsc --noEmit && VITE_ONLY_D3=1 VITE_MOBILE=1 vite build --mode demo3 --outDir dist-android-web --emptyOutDir",
     "build:android": "npm run build:android-web && npx cap sync android && cd android && ./gradlew assembleDebug assembleRelease && cd .. && mkdir -p dist-mobile/android && cp android/app/build/outputs/apk/debug/app-debug.apk dist-mobile/android/kisani-urjaa-ver3-debug.apk && cp android/app/build/outputs/apk/release/app-release.apk dist-mobile/android/kisani-urjaa-ver3-test.apk",
     "build:android-didi-web": "tsc --noEmit && VITE_APP=didi VITE_MOBILE=1 vite build --mode demodidi --outDir dist-android-didi --emptyOutDir",
-    "build:android-didi": "npm run build:android-didi-web && CAP_APP=didi npx cap sync android && cd android-didi && ./gradlew assembleRelease && cd .. && mkdir -p dist-mobile/android-didi && cp android-didi/app/build/outputs/apk/release/app-release.apk dist-mobile/android-didi/kisani-didi-test.apk"
+    "build:android-didi": "npm run build:android-didi-web && CAP_APP=didi npx cap sync android && cd android-didi && ./gradlew assembleRelease && cd .. && mkdir -p dist-mobile/android-didi && cp android-didi/app/build/outputs/apk/release/app-release.apk dist-mobile/android-didi/kisani-partner-test.apk"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",

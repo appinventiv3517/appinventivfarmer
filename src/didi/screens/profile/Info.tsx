@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { Logo } from '@/components/brand/Logo';
+import { PartnerLogo } from '../../ui/PartnerLogo';
 import { Photo } from '@/d3/photo/Photo';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { EmptyState, Note } from '../../ui/Blocks';
@@ -12,7 +12,7 @@ const DOCS: Record<string, { title: string; kicker: string; sections: { h: strin
     sections: [
       { h: 'What we do', p: 'Kisani Urjaa helps farmers clear crop residue without burning it, and returns it to the soil as fermented organic manure (FOM).' },
       { h: 'Kisani Didis', p: 'Kisani Didis are women from farming villages who partner with Kisani Urjaa. They register farmers, record land and crops, run village meetings and are the first person a farmer calls.' },
-      { h: 'This app', p: 'The Kisani Didi App is where a Didi sees her tasks, her farmers, her attendance and her payments. The Farmer App is its companion for farmers.' },
+      { h: 'This app', p: 'Kisani Partner is the app for Kisani Urjaa’s field partners. Kisani Didis use it to see their tasks, their farmers, their attendance and their payments. The Farmer App is its companion for farmers.' },
     ],
   },
   privacy: {
@@ -51,7 +51,7 @@ export default function Info() {
         {doc === 'about' && (
           <>
             <div className={s.brandBox}>
-              <Logo height={110} />
+              <PartnerLogo height={110} />
             </div>
             <div className={s.gutter}>
               <Photo id="kisani-straw-field" ratio="16/9" className={s.infoPhoto} />

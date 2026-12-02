@@ -11,7 +11,7 @@ const DIDI = process.env.CAP_APP === 'didi';
 
 const config: CapacitorConfig = {
   appId: DIDI ? 'com.kisaniurjaa.didi.test' : 'com.kisaniurjaa.ver3demo',
-  appName: DIDI ? 'Kisani Didi' : 'Kisani Urjaa',
+  appName: DIDI ? 'Kisani Partner' : 'Kisani Urjaa',
   webDir: DIDI ? 'dist-android-didi' : 'dist-android-web',
   backgroundColor: '#fbf7f1',
   android: {

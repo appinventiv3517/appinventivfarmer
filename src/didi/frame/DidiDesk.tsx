@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
-import { Logo } from '@/components/brand/Logo';
+import { PartnerLogo } from '../ui/PartnerLogo';
 import { didi } from '../store';
 import { DIDI } from '../paths';
 import s from '@/app/DeskBrand.module.css';
@@ -21,11 +21,11 @@ export function DidiDesk() {
     navigate(DIDI, { replace: true });
   };
   return (
-    <aside className={s.aside} aria-label="Kisani Urjaa">
+    <aside className={s.aside} aria-label="Kisani Partner">
       <div className={s.bare}>
-        <Logo height={120} />
+        <PartnerLogo height={120} />
       </div>
-      <p className={s.name}>Kisani Didi App</p>
+      <p className={s.name}>Kisani Partner</p>
       {confirming ? (
         <div className={s.confirm} role="group" aria-label="Reset prototype">
           <p className={s.confirmText}>Clear every change and start again from the welcome screens?</p>

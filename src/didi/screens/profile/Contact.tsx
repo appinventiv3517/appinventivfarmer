@@ -27,7 +27,7 @@ export default function Contact() {
   };
   return (
     <Screen title="Contact us" backTo="/profile">
-      <PageTitle title="Contact us" deck="The Kisani Urjaa support team for Kisani Didis." />
+      <PageTitle title="Contact us" deck="The Kisani Urjaa support team for Kisani Partners." />
       <div className={s.sub}>
         <RowGroup>
           <Row icon={<Phone aria-hidden />} title="Call support" subtitle={SUPPORT.phoneLabel} onClick={() => (window.location.href = `tel:${SUPPORT.phone}`)} />

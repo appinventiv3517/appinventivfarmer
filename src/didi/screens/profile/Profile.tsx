@@ -86,7 +86,7 @@ export default function Profile() {
         <RowGroup>
           <Row icon={<LogOut aria-hidden />} title="Log out" danger onClick={() => setLogout(true)} chevron={false} />
         </RowGroup>
-        <p className={s.version}>Kisani Didi App · prototype</p>
+        <p className={s.version}>Kisani Partner · prototype</p>
       </div>
 
       <Sheet open={textOpen} onClose={() => setTextOpen(false)} kicker="Display" title="Text size">

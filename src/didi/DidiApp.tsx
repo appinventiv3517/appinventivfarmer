@@ -53,12 +53,12 @@ function Pages() {
   );
 }
 
-/** Kisani Urjaa · Kisani Didi App. Mounted for every path under /didi. */
+/** Kisani Urjaa · Kisani Partner app (Kisani Didi is one of its users). Mounted for every path under /didi. */
 export default function DidiApp() {
   useEffect(() => {
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
     idle(() => prefetchDidi());
-    document.title = 'Kisani Urjaa – Kisani Didi App';
+    document.title = 'Kisani Partner – Kisani Urjaa';
   }, []);
   return (
     <DidiFrame>

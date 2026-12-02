@@ -25,7 +25,7 @@ export default function Language() {
       <LanguageList value={lang} onChange={setLang} />
       <div className={s.gutter} style={{ paddingBottom: 24 }}>
         <Note tone="info" icon={<Info aria-hidden />}>
-          The Kisani Didi App is in English in this prototype. Your choice is saved, and screens will switch once translations are reviewed by native speakers.
+          The Kisani Partner app is in English in this prototype. Your choice is saved, and screens will switch once translations are reviewed by native speakers.
         </Note>
       </div>
     </Screen>
