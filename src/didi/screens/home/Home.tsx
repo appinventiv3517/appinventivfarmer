@@ -86,7 +86,7 @@ function Hero({ name, unread }: { name: string; unread: number }) {
           <span>Today</span> {date}
         </p>
         <RevealText text={`${greeting()}, ${first}`} className={`${hs.hello} ${s.hello} didi-reveal`} delay={0.25} />
-        <p className={s.role}>Kisani Didi · {useDidi((st) => st.profile.cluster)}</p>
+        <p className={s.role}>{useDidi((st) => st.profile.cluster)}</p>
       </motion.div>
     </header>
   );
