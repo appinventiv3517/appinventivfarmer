@@ -20,10 +20,7 @@ export function AuthShell({ title, text, photo = 'kisani-didi-meeting', back, on
           <span className={s.plate}>
             <img src={markUrl} alt="" />
           </span>
-          <span className={s.brandName}>
-            Kisani Partner
-            <small>by Kisani Urjaa</small>
-          </span>
+          <span className={s.brandName}>Kisani Partner</span>
         </div>
       </div>
       <Body className={s.splitPanel} {...(onSubmit ? { onSubmit, noValidate: true } : {})}>
