@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Camera, CheckCircle2, FileText, IdCard, Mail, Phone, ScanLine, Send, Trash2, UserRound } from 'lucide-react';
 import { validateDob, validateEmail, validateIdNumber, validatePersonName, validatePhone, validatePincode } from '@/lib/validation';
 import { TextArea, TextField } from '@/d3/ui/Field';
+import { Toggle } from '@/d3/ui/Controls';
 import { InfoTip } from '@/d3/screens/onboarding/fields';
 import { useToast } from '@/d3/ui/Toast';
 import { stepMotion } from '@/d3/motion/tokens';
@@ -309,15 +310,29 @@ export default function Setup() {
                 </div>
                 <section className={s.group}>
                   <h3>Additional details</h3>
-                  <div className={s.radios} role="radiogroup" aria-label="Relation">
-                    {(['father', 'spouse'] as const).map((r) => (
-                      <button key={r} type="button" role="radio" aria-checked={pers.relation === r} className={`${s.radio} ${pers.relation === r ? s.radioOn : ''}`} onClick={() => setPers({ ...pers, relation: r })}>
-                        <span className={s.dot} aria-hidden />
-                        {r === 'father' ? 'Father name' : 'Spouse name'}
-                      </button>
-                    ))}
+                  <div className={s.relation}>
+                    <p className={s.label} id="rel-q">
+                      Whose name will you add? <span className={s.req}>*</span>
+                    </p>
+                    <Toggle
+                      label="Whose name will you add?"
+                      value={pers.relation}
+                      onChange={(r) => (setPers({ ...pers, relation: r }), clear('relativeName'))}
+                      options={[
+                        { value: 'father', label: 'Father' },
+                        { value: 'spouse', label: 'Spouse' },
+                      ]}
+                    />
+                    <TextField
+                      label={pers.relation === 'father' ? 'Father’s full name' : 'Spouse’s full name'}
+                      required
+                      prefix={<UserRound aria-hidden className={s.fi} />}
+                      placeholder="As written on the ID"
+                      value={pers.relativeName}
+                      onChange={(e) => (setPers({ ...pers, relativeName: e.target.value }), clear('relativeName'))}
+                      error={err.relativeName}
+                    />
                   </div>
-                  <TextField label={pers.relation === 'father' ? 'Father’s name' : 'Spouse’s name'} required prefix={<UserRound aria-hidden className={s.fi} />} placeholder={pers.relation === 'father' ? 'Enter father’s name' : 'Enter spouse’s name'} value={pers.relativeName} onChange={(e) => (setPers({ ...pers, relativeName: e.target.value }), clear('relativeName'))} error={err.relativeName} />
                   <TextField label="Alternate mobile number" optional aside={<InfoTip label="About the alternate number" text="You can also add a family member’s mobile number" />} prefix={<Phone aria-hidden className={s.fi} />} inputMode="numeric" maxLength={10} placeholder="Enter mobile number" value={pers.altPhone} onChange={(e) => (setPers({ ...pers, altPhone: e.target.value.replace(/\D/g, '') }), clear('altPhone'))} error={err.altPhone} />
                   <TextField label="Email ID" optional type="email" prefix={<Mail aria-hidden className={s.fi} />} placeholder="Enter email ID" value={pers.email} onChange={(e) => (setPers({ ...pers, email: e.target.value }), clear('email'))} error={err.email} autoComplete="email" />
                   <h3>Educational details</h3>
