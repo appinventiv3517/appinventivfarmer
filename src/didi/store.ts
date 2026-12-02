@@ -3,6 +3,7 @@ import { readJSON, writeJSON, removeKey } from '@/lib/storage';
 import { DIDI_PROFILE, type DidiProfile } from './data/didi';
 import { SAMPLE_TASKS, type Proof, type Task } from './data/tasks';
 import { type Farmer, type FarmerVerification, type VerifyMethod } from './data/farmers';
+import { SAMPLE_ACCOUNTS, type BankAccount, type BankDraft } from './data/bank';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
 import { INITIALLY_UNREAD } from './data/notifications';
 import { isoDay } from './data/dates';
@@ -61,6 +62,8 @@ export interface DidiState {
   newAccount?: NewAccount;
   /** Farmer data collection form cycles. */
   collection: Cycle[];
+  /** Bank accounts for payouts; one is primary. */
+  bankAccounts: BankAccount[];
   /** Prototype controls: show loading, error and empty states on demand. */
   demo: { slow: boolean; fail: boolean; empty: boolean };
   /** Sample-data version: when it changes, sample tasks are refreshed. */
@@ -84,6 +87,7 @@ function initial(): DidiState {
     prefs: { text: 'default' },
     farmerVerify: {},
     collection: SAMPLE_CYCLES,
+    bankAccounts: SAMPLE_ACCOUNTS,
     demo: { slow: false, fail: false, empty: false },
     dataVersion: DATA_VERSION,
   };
@@ -173,6 +177,25 @@ export const didi = {
   /* ---------- Sign-up and profile setup ---------- */
   createAccount: (a: Pick<NewAccount, 'userId' | 'phone' | 'passwordHash'>) => set((s) => ({ ...s, session: { ...s.session, onboarded: true }, newAccount: { ...a, createdAt: new Date().toISOString(), step: 1 } })),
   saveSetup: (patch: Partial<NewAccount>) => set((s) => (s.newAccount ? { ...s, newAccount: { ...s.newAccount, ...patch } } : s)),
+
+  /* ---------- Bank accounts ---------- */
+  /** Adds an account; the first one, or one marked primary, becomes the primary account. Returns its ID. */
+  addBankAccount: (d: BankDraft, makePrimary: boolean) => {
+    const id = `BA-${Date.now().toString(36)}`;
+    set((s) => {
+      const primary = makePrimary || s.bankAccounts.length === 0;
+      const acc: BankAccount = { id, number: d.number.trim(), holder: d.holder.trim(), bank: d.bank.trim(), branch: d.branch.trim(), ifsc: d.ifsc.trim().toUpperCase(), primary, addedOn: new Date().toISOString() };
+      return { ...s, bankAccounts: [...s.bankAccounts.map((a) => (primary ? { ...a, primary: false } : a)), acc] };
+    });
+    return id;
+  },
+  setPrimaryAccount: (id: string) => set((s) => ({ ...s, bankAccounts: s.bankAccounts.map((a) => ({ ...a, primary: a.id === id })) })),
+  removeBankAccount: (id: string) =>
+    set((s) => {
+      const gone = s.bankAccounts.find((a) => a.id === id);
+      if (!gone || gone.primary) return s;
+      return { ...s, bankAccounts: s.bankAccounts.filter((a) => a.id !== id) };
+    }),
 
   /* ---------- Farmer data collection ---------- */
   /** Starts a new cycle with its first step. Returns the new cycle's ID. */

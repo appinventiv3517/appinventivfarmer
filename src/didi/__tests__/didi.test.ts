@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FARMERS, NO_FARMER_FILTERS, completion, farmerById, filterFarmers } from '../data/farmers';
-import { BOOKINGS, bookingById, filterBookings } from '../data/bookings';
+import { BOOKINGS, bookingById, filterBookings, slotRange } from '../data/bookings';
+import { validateBank } from '../data/bank';
 import { NOTIFICATIONS } from '../data/notifications';
 import { didi, getDidi } from '../store';
 import { SAMPLE_CYCLES, STEP_ORDER, isComplete, missing, nextStep, stepDef, submittedCount } from '../data/collection';
@@ -246,5 +247,37 @@ describe('sign-up and profile setup', () => {
     didi.saveSetup({ step: 'submitted', submittedAt: '2026-11-30T10:00:00Z' });
     expect(getDidi().newAccount?.step).toBe('submitted');
     expect(getDidi().session.signedIn).toBe(false);
+  });
+});
+
+describe('bank accounts', () => {
+  const draft = { number: '50100234567890', holder: 'Sumita Kumari', bank: 'HDFC Bank', branch: 'Mehkar', ifsc: 'hdfc0001234' };
+  it('checks each field and refuses a duplicate account', () => {
+    const e = validateBank({ number: '12', holder: '', bank: '', branch: '', ifsc: 'ABC' }, getDidi().bankAccounts);
+    expect(Object.keys(e).sort()).toEqual(['bank', 'branch', 'holder', 'ifsc', 'number']);
+    expect(validateBank({ ...draft, ifsc: 'HDFC0001234' }, getDidi().bankAccounts)).toEqual({});
+    expect(validateBank({ ...draft, number: getDidi().bankAccounts[0].number, ifsc: 'HDFC0001234' }, getDidi().bankAccounts).number).toMatch(/already/);
+  });
+  it('adds more than one account and keeps exactly one primary', () => {
+    const before = getDidi().bankAccounts.length;
+    const id = didi.addBankAccount(draft, false);
+    let list = getDidi().bankAccounts;
+    expect(list).toHaveLength(before + 1);
+    expect(list.find((a) => a.id === id)).toMatchObject({ primary: false, ifsc: 'HDFC0001234' });
+    didi.setPrimaryAccount(id);
+    list = getDidi().bankAccounts;
+    expect(list.filter((a) => a.primary).map((a) => a.id)).toEqual([id]);
+    didi.removeBankAccount(id);
+    expect(getDidi().bankAccounts).toHaveLength(before + 1);
+  });
+});
+
+describe('booking details', () => {
+  it('has a slot range, crop schedule and operator jobs', () => {
+    const b = bookingById('4619')!;
+    expect(slotRange(b)).toBe('9:00 AM – 12:00 PM');
+    expect(b.sowingDate < b.harvestDate && b.harvestDate <= b.date).toBe(true);
+    expect(b.services?.map((j) => j.name)).toEqual(['Slashing', 'Raking', 'Baling', 'Trolley']);
+    expect(bookingById('4575')!.status).toBe('expired');
   });
 });

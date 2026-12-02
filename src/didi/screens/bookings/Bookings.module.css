@@ -28,7 +28,7 @@
 }
 .card {
   display: grid;
-  gap: 6px;
+  gap: 14px;
   padding: 16px;
   border-radius: var(--r-xl);
   background: var(--fj3-surface);
@@ -36,65 +36,91 @@
   color: inherit;
   text-decoration: none;
 }
-.cardTop {
+.cardHead {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 2px;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--fj3-line);
 }
-.ref {
-  white-space: nowrap;
-  font: var(--fj3-kicker);
-  letter-spacing: var(--fj3-track-kicker);
-  text-transform: uppercase;
-  color: var(--fj3-hl-ink);
+.cardAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fj3-apricot);
+  color: var(--fj3-espresso);
+  font: 760 0.875rem/1 var(--font);
 }
-.farmer {
-  font: var(--fj3-heading);
+.cardWho {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
 }
-.meta {
+.cardWho strong {
+  font: var(--fj3-sub);
+}
+.cardWho small {
   font: var(--fj3-caption);
   font-weight: 500;
   color: var(--fj3-fg-2);
 }
-.line {
+.cardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 14px 16px;
+  margin: 0;
+}
+.cardGrid > div {
+  min-width: 0;
+}
+.cardGrid > div:last-child dd {
+  white-space: nowrap;
+}
+.cardGrid dt,
+.fact dt {
   display: flex;
   align-items: center;
   gap: 6px;
-  font: var(--fj3-small);
-  color: var(--fj3-fg-2);
-}
-.line svg {
-  width: 16px;
-  height: 16px;
-  color: var(--fj3-success-solid);
-}
-.foot {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--fj3-line);
   font: var(--fj3-caption);
   font-weight: 500;
   color: var(--fj3-fg-2);
 }
-.foot > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.cardGrid dt svg,
+.fact dt svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--fj3-fg-3);
 }
-.foot svg {
-  width: 15px;
-  height: 15px;
+.cardGrid dd,
+.fact dd {
+  margin: 4px 0 0;
+  font: var(--fj3-label);
+  color: var(--fj3-fg);
+  overflow-wrap: anywhere;
+}
+.cardFoot,
+.statusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.cardFoot {
+  padding-top: 12px;
+  border-top: 1px solid var(--fj3-line);
 }
 .chev {
-  margin-left: auto;
-  width: 18px !important;
-  height: 18px !important;
+  flex: none;
+  width: 20px;
+  height: 20px;
   color: var(--fj3-primary);
 }
 
@@ -121,10 +147,218 @@
   justify-content: space-between;
   gap: 10px;
 }
-.heroDate {
+.heroHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cropTile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+  background: var(--fj3-success-bg);
+  color: var(--fj3-success-fg);
+}
+.cropTile svg {
+  width: 26px;
+  height: 26px;
+}
+.heroTitle {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.heroTitle strong {
+  font: var(--fj3-heading);
+}
+.heroTitle small {
   font: var(--fj3-caption);
   font-weight: 600;
   color: var(--fj3-fg-2);
+}
+.statusRow {
+  padding-top: 14px;
+  border-top: 1px solid var(--fj3-line);
+}
+.factGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+  margin: 0;
+}
+.factWide {
+  grid-column: 1 / -1;
+}
+.fact {
+  min-width: 0;
+}
+.factRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--fj3-surface-2);
+}
+.factRow dd {
+  font: var(--fj3-caption);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+}
+.schedule {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tile,
+.due {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.tile {
+  padding: 14px 12px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+}
+.tile > span:last-child,
+.due > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tile small,
+.due small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.tile strong,
+.due strong {
+  font: var(--fj3-label);
+}
+.tileIcon,
+.dueIcon,
+.opIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.tileIcon svg,
+.dueIcon svg,
+.opIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.tileSow {
+  background: var(--fj3-success-bg);
+  color: var(--fj3-success-fg);
+}
+.tileHarvest {
+  background: var(--fj3-apricot);
+  color: var(--fj3-espresso);
+}
+.mapLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font: var(--fj3-label);
+  color: var(--fj3-link);
+  text-decoration: none;
+}
+.mapLink svg {
+  width: 16px;
+  height: 16px;
+}
+.opHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.opIcon {
+  width: 44px;
+  height: 44px;
+  background: var(--fj3-clay-100);
+  color: var(--fj3-clay-700);
+}
+.opCall {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fj3-primary);
+  color: #fff;
+}
+.opCall svg {
+  width: 18px;
+  height: 18px;
+}
+.farmerText small svg {
+  width: 14px;
+  height: 14px;
+}
+.farmerText small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.jobs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--fj3-line);
+}
+.jobs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--fj3-line);
+  font: var(--fj3-label);
+}
+.due {
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--fj3-surface-2);
+}
+.dueIcon {
+  background: var(--fj3-surface);
+  color: var(--fj3-primary);
+}
+.noOp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}
+.noOp svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--fj3-fg-3);
 }
 .heroExplain {
   font: var(--fj3-small);

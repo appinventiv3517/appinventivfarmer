@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarDays, ChevronRight, Info, Sprout } from 'lucide-react';
-import { formatDate } from '@/lib/format';
+import { CalendarDays, ChevronRight, Clock, Hash, Info, MapPin, Ruler, Sprout } from 'lucide-react';
+import { formatDate, initials } from '@/lib/format';
 import { SearchBox } from '@/d3/ui/SearchBox';
 import { Chip, ChipRow } from '@/d3/ui/Controls';
 import { TAP } from '@/d3/motion/tokens';
@@ -13,37 +13,72 @@ import { useLoad } from '../../ui/Kit';
 import { PickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
 import { useDidi } from '../../store';
-import { BOOKINGS, BOOKING_LABEL, BOOKING_TONE, filterBookings, type BookingFilter, type BookingStatus, type DidiBooking } from '../../data/bookings';
+import { BOOKINGS, BOOKING_LABEL, BOOKING_TONE, acres, filterBookings, slotRange, type BookingFilter, type BookingStatus, type DidiBooking } from '../../data/bookings';
 import { farmerById } from '../../data/farmers';
 import { to } from '../../paths';
 import s from './Bookings.module.css';
 
-const STATUSES: BookingStatus[] = ['pending', 'approved', 'rejected', 'cancel_requested', 'cancelled', 'completed'];
+const STATUSES: BookingStatus[] = ['pending', 'approved', 'rejected', 'cancel_requested', 'cancelled', 'completed', 'expired'];
 const NONE: BookingFilter = { status: 'all' };
 const farmerName = (id: string) => farmerById(id)?.name ?? id;
 
 export function BookingCard({ b }: { b: DidiBooking }) {
   const f = farmerById(b.farmerId);
+  const name = f?.name ?? b.farmerId;
   return (
     <motion.div whileTap={TAP}>
-      <Link to={to(`/bookings/${b.id}`)} className={s.card}>
-        <span className={s.cardTop}>
-          <span className={s.ref}>Booking #{b.id}</span>
-          <StatusTag tone={BOOKING_TONE[b.status]}>{BOOKING_LABEL[b.status]}</StatusTag>
-        </span>
-        <strong className={s.farmer}>{f?.name ?? b.farmerId}</strong>
-        <span className={s.meta}>
-          {b.farmerId} · {f?.village}
-        </span>
-        <span className={s.line}>
-          <Sprout aria-hidden /> {b.landName} · {b.crop}, {b.acres} acres
-        </span>
-        <span className={s.foot}>
-          <span>
-            <CalendarDays aria-hidden /> Visit {formatDate(b.date, 'medium')}, {b.slot}
+      <Link to={to(`/bookings/${b.id}`)} className={s.card} aria-label={`Booking ${b.id}, ${name}, ${BOOKING_LABEL[b.status]}`}>
+        <span className={s.cardHead}>
+          <span className={s.cardAvatar} aria-hidden>
+            {initials(name)}
           </span>
-          <span>Booked {formatDate(b.createdAt, 'short')}</span>
+          <span className={s.cardWho}>
+            <strong>{name}</strong>
+            <small>Village: {f?.village ?? '—'}</small>
+          </span>
           <ChevronRight aria-hidden className={s.chev} />
+        </span>
+        <dl className={s.cardGrid}>
+          <div>
+            <dt>
+              <MapPin aria-hidden /> Land name
+            </dt>
+            <dd>{b.landName}</dd>
+          </div>
+          <div>
+            <dt>
+              <Sprout aria-hidden /> Crop
+            </dt>
+            <dd>{b.crop}</dd>
+          </div>
+          <div>
+            <dt>
+              <Ruler aria-hidden /> Booked land size
+            </dt>
+            <dd>{acres(b.acres)}</dd>
+          </div>
+          <div>
+            <dt>
+              <Hash aria-hidden /> Booking ID
+            </dt>
+            <dd>{b.id}</dd>
+          </div>
+          <div>
+            <dt>
+              <CalendarDays aria-hidden /> Slot date
+            </dt>
+            <dd>{formatDate(b.date, 'medium')}</dd>
+          </div>
+          <div>
+            <dt>
+              <Clock aria-hidden /> Slot time
+            </dt>
+            <dd>{slotRange(b)}</dd>
+          </div>
+        </dl>
+        <span className={s.cardFoot}>
+          <span>Status</span>
+          <StatusTag tone={BOOKING_TONE[b.status]}>{BOOKING_LABEL[b.status]}</StatusTag>
         </span>
       </Link>
     </motion.div>

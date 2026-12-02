@@ -42,6 +42,7 @@ const Attendance = page(() => import('./screens/attendance/Attendance'));
 const MyQr = page(() => import('./screens/myqr/MyQr'));
 const Transactions = page(() => import('./screens/transactions/Transactions'));
 const TransactionDetail = page(() => import('./screens/transactions/TransactionDetail'));
+const AddBankAccount = page(() => import('./screens/transactions/AddBankAccount'));
 const Leaderboard = page(() => import('./screens/leaderboard/Leaderboard'));
 const Profile = page(() => import('./screens/profile/Profile'));
 const MyProfile = page(() => import('./screens/profile/MyProfile'));
@@ -100,6 +101,7 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="attendance" element={authed(<Attendance />)} />
         <Route path="qr" element={authed(<MyQr />)} />
         <Route path="transactions" element={authed(<Transactions />)} />
+        <Route path="transactions/accounts/new" element={authed(<AddBankAccount />)} />
         <Route path="transactions/:id" element={authed(<TransactionDetail />)} />
         <Route path="leaderboard" element={authed(<Leaderboard />)} />
         <Route path="profile" element={authed(<Profile />)} />

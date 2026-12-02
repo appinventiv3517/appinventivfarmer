@@ -165,3 +165,124 @@
   width: 15px;
   height: 15px;
 }
+
+/* ---------- Bank accounts ---------- */
+.accounts {
+  display: grid;
+  gap: 12px;
+}
+.accCount {
+  font: var(--fj3-caption);
+  font-weight: 600;
+  color: var(--fj3-fg-3);
+}
+.accList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+}
+.accList li + li {
+  border-top: 1px solid var(--fj3-line);
+}
+.accRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 14px;
+  text-align: left;
+  color: inherit;
+}
+.accIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--fj3-clay-100);
+  color: var(--fj3-clay-700);
+}
+.accIcon svg {
+  width: 22px;
+  height: 22px;
+}
+.accTag {
+  margin-top: 4px;
+}
+.accChev {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--fj3-fg-3);
+}
+.accSheet {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+.accFacts {
+  display: grid;
+  width: 100%;
+  margin: 0;
+}
+.accFacts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--fj3-line);
+}
+.accFacts dt {
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}
+.accFacts dd {
+  margin: 0;
+  font: var(--fj3-label);
+  text-align: right;
+}
+.accHint {
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}
+
+/* ---------- Add bank account ---------- */
+.form {
+  display: grid;
+  gap: var(--fj3-field-gap);
+  padding: 8px var(--fj3-gutter) 40px;
+}
+.fi {
+  width: 20px;
+  height: 20px;
+}
+.primaryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+}
+.primaryRow > span {
+  display: grid;
+  gap: 2px;
+}
+.primaryRow strong {
+  font: var(--fj3-label);
+}
+.primaryRow small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
