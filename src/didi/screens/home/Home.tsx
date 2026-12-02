@@ -209,7 +209,7 @@ export default function Home() {
   const awaiting = BOOKINGS.filter((b) => b.status === 'pending' || b.status === 'cancel_requested').length;
   const latestBooking = [...BOOKINGS].sort((a, b) => (b.decidedAt ?? b.createdAt).localeCompare(a.decidedAt ?? a.createdAt))[0];
   const needsAction = tasks.find((t) => t.status === 'rejected');
-  const month = filterTxns(TRANSACTIONS, 'all', '30');
+  const month = filterTxns(TRANSACTIONS, '30');
   const sum = totals(month);
 
   return (
@@ -318,8 +318,8 @@ export default function Home() {
               <strong className="didi-num">{formatCurrency(sum.credited)}</strong>
             </span>
             <span className={s.moneySide}>
-              <span className={s.kicker}>Pending</span>
-              <strong className="didi-num">{formatCurrency(sum.pending)}</strong>
+              <span className={s.kicker}>Payments</span>
+              <strong className="didi-num">{sum.count}</strong>
             </span>
           </Link>
         </section>

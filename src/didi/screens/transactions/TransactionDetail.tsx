@@ -4,9 +4,9 @@ import { formatCurrency, formatDateTime } from '@/lib/format';
 import { useToast } from '@/d3/ui/Toast';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
-import { Note, StatusTag } from '../../ui/Blocks';
+import { Note } from '../../ui/Blocks';
 import { Facts, Section } from '../../ui/Kit';
-import { TRANSACTIONS, TXN_STATUS } from '../../data/money';
+import { TRANSACTIONS } from '../../data/money';
 import { to } from '../../paths';
 import { useDidi } from '../../store';
 import s from './Transactions.module.css';
@@ -29,14 +29,11 @@ export default function TransactionDetail() {
     <Screen title={t.title} backTo="/transactions" footer={<Button size="lg" block variant="secondary" icon={<Headphones aria-hidden />} to="/profile/contact">Ask about this payment</Button>}>
       <div className={s.detail}>
         <div className={s.hero}>
-          <StatusTag tone={TXN_STATUS[t.status].tone} size="lg">
-            {TXN_STATUS[t.status].label}
-          </StatusTag>
-          <strong className={`${s.big} ${t.status === 'failed' ? s.struck : ''}`}>{formatCurrency(t.amount)}</strong>
+          <strong className={s.big}>{formatCurrency(t.amount)}</strong>
           <span>{t.title}</span>
         </div>
         {t.note && (
-          <Note tone={t.status === 'failed' ? 'danger' : 'warning'} icon={<Info aria-hidden />}>
+          <Note tone="info" icon={<Info aria-hidden />}>
             {t.note}
           </Note>
         )}

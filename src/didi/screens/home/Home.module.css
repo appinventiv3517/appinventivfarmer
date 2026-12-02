@@ -414,7 +414,7 @@
 }
 .moneySide strong {
   font: var(--fj3-sub);
-  color: var(--fj3-warning-fg);
+  color: var(--fj3-fg);
 }
 
 /* ---------- Leaderboard ---------- */

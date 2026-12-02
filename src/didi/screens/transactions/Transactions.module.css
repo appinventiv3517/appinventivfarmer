@@ -6,6 +6,13 @@
 .gutter {
   padding-inline: var(--fj3-gutter);
 }
+.tabs {
+  padding-inline: var(--fj3-gutter);
+}
+.pane {
+  display: grid;
+  gap: 18px;
+}
 .kicker {
   font: var(--fj3-kicker);
   letter-spacing: var(--fj3-track-kicker);
@@ -28,7 +35,7 @@
 }
 .split {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 6px;
 }
@@ -52,10 +59,6 @@
   display: grid;
   gap: 12px;
   padding: 0 var(--fj3-gutter);
-}
-.chips {
-  margin-inline: calc(var(--fj3-gutter) * -1);
-  padding-inline: var(--fj3-gutter);
 }
 .list {
   display: grid;
@@ -92,14 +95,6 @@
   background: var(--fj3-success-bg);
   color: var(--fj3-success-fg);
 }
-.i_pending {
-  background: var(--fj3-warning-bg);
-  color: var(--fj3-warning-fg);
-}
-.i_failed {
-  background: var(--fj3-danger-bg);
-  color: var(--fj3-danger-fg);
-}
 .text {
   flex: 1;
   min-width: 0;
@@ -122,11 +117,6 @@
 .amount strong {
   font: var(--fj3-sub);
   font-variant-numeric: tabular-nums;
-}
-.struck {
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
-  color: var(--fj3-fg-3);
 }
 .detail {
   display: grid;
@@ -170,11 +160,6 @@
 .accounts {
   display: grid;
   gap: 12px;
-}
-.accCount {
-  font: var(--fj3-caption);
-  font-weight: 600;
-  color: var(--fj3-fg-3);
 }
 .accList {
   display: grid;

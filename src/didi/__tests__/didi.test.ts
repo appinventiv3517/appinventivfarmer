@@ -76,14 +76,14 @@ describe('my QR code', () => {
 
 describe('transactions', () => {
   it('filters by status and range, newest first', () => {
-    const all = filterTxns(TRANSACTIONS, 'all', 'all');
+    const all = filterTxns(TRANSACTIONS, 'all');
     expect(all).toHaveLength(TRANSACTIONS.length);
     expect(all[0].date >= all[all.length - 1].date).toBe(true);
-    expect(filterTxns(TRANSACTIONS, 'failed', 'all').every((t) => t.status === 'failed')).toBe(true);
   });
   it('totals only what is listed', () => {
     const t = totals(TRANSACTIONS);
-    expect(t.credited + t.pending + t.failed).toBe(TRANSACTIONS.reduce((a, x) => a + x.amount, 0));
+    expect(t.count).toBe(TRANSACTIONS.length);
+    expect(t.credited).toBe(TRANSACTIONS.reduce((a, x) => a + x.amount, 0));
   });
 });
 

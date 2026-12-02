@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDownLeft, ChevronRight, Info, Landmark, Plus, Star, Trash2 } from 'lucide-react';
 import { formatCurrency, formatDate } from '@/lib/format';
-import { Chip, ChipRow, Toggle } from '@/d3/ui/Controls';
+import { SectionTabs, Toggle } from '@/d3/ui/Controls';
 import { SWAP } from '@/d3/motion/tokens';
 import { Sheet } from '@/d3/ui/Sheet';
 import { useToast } from '@/d3/ui/Toast';
@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, Note, SkelList, StatusTag } from '../../ui/Bloc
 import { Section, useLoad } from '../../ui/Kit';
 import { didi, useDidi } from '../../store';
 import { lastFour, type BankAccount } from '../../data/bank';
-import { TRANSACTIONS, TXN_RANGES, TXN_STATUS, filterTxns, totals, type TxnRange, type TxnStatus } from '../../data/money';
+import { TRANSACTIONS, TXN_RANGES, filterTxns, totals, type TxnRange } from '../../data/money';
 import { to } from '../../paths';
 import s from './Transactions.module.css';
 
@@ -25,7 +25,7 @@ function Accounts() {
   const sorted = [...accounts].sort((a, b) => Number(b.primary) - Number(a.primary));
   const close = () => (setOpen(null), setConfirmDel(false));
   return (
-    <Section title="Bank accounts" id="ba" aside={<span className={s.accCount}>{accounts.length}</span>}>
+    <Section>
       <div className={s.accounts}>
         {sorted.length > 0 && (
           <ul className={s.accList}>
@@ -122,93 +122,96 @@ function Accounts() {
   );
 }
 
+type Tab = 'txns' | 'accounts';
+
 export default function Transactions() {
-  const [status, setStatus] = useState<TxnStatus | 'all'>('all');
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = params.get('tab') === 'accounts' ? 'accounts' : 'txns';
   const [range, setRange] = useState<TxnRange>('90');
   const load = useLoad('txns');
-  const list = filterTxns(TRANSACTIONS, status, range);
-  const sum = totals(filterTxns(TRANSACTIONS, 'all', range));
+  const accounts = useDidi((st) => st.bankAccounts.length);
+  const list = filterTxns(TRANSACTIONS, range);
+  const sum = totals(list);
   return (
     <Screen title="My transactions" backTo="/home">
       <PageTitle kicker="Payments to you" title="My transactions" />
       <div className={s.page}>
-        <div className={s.summary}>
-          <span className={s.kicker}>Credited · {TXN_RANGES.find((r) => r.value === range)?.label}</span>
-          <motion.strong key={`${range}-${sum.credited}`} className={s.total} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-            {formatCurrency(sum.credited)}
-          </motion.strong>
-          <div className={s.split}>
-            <span>
-              <small>Pending</small>
-              <strong>{formatCurrency(sum.pending)}</strong>
-            </span>
-            <span>
-              <small>Failed</small>
-              <strong>{formatCurrency(sum.failed)}</strong>
-            </span>
-            <span>
-              <small>Records</small>
-              <strong>{filterTxns(TRANSACTIONS, 'all', range).length}</strong>
-            </span>
-          </div>
+        <div className={s.tabs}>
+          <SectionTabs
+            label="My transactions"
+            value={tab}
+            onChange={(v) => setParams(v === 'accounts' ? { tab: 'accounts' } : {}, { replace: true })}
+            items={[
+              { value: 'txns', label: 'Transactions' },
+              { value: 'accounts', label: 'Bank accounts', count: accounts },
+            ]}
+          />
         </div>
 
-        <Accounts />
+        <AnimatePresence mode="wait" initial={false}>
+          {tab === 'accounts' ? (
+            <motion.div key="accounts" className={s.pane} {...SWAP}>
+              <Accounts />
+            </motion.div>
+          ) : (
+            <motion.div key="txns" className={s.pane} {...SWAP}>
+              <div className={s.summary}>
+                <span className={s.kicker}>Credited · {TXN_RANGES.find((r) => r.value === range)?.label}</span>
+                <motion.strong key={`${range}-${sum.credited}`} className={s.total} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+                  {formatCurrency(sum.credited)}
+                </motion.strong>
+                <div className={s.split}>
+                  <span>
+                    <small>Payments</small>
+                    <strong>{sum.count}</strong>
+                  </span>
+                  <span>
+                    <small>Last credited</small>
+                    <strong>{sum.last ? formatDate(sum.last, 'short') : '—'}</strong>
+                  </span>
+                </div>
+              </div>
 
-        <div className={s.filters}>
-          <Toggle label="Date range" value={range} onChange={setRange} options={TXN_RANGES} />
-          <ChipRow label="Status" className={s.chips}>
-            <Chip selected={status === 'all'} onClick={() => setStatus('all')}>
-              All
-            </Chip>
-            {(Object.keys(TXN_STATUS) as TxnStatus[]).map((k) => (
-              <Chip key={k} selected={status === k} onClick={() => setStatus(k)} count={filterTxns(TRANSACTIONS, k, range).length}>
-                {TXN_STATUS[k].label}
-              </Chip>
-            ))}
-          </ChipRow>
-        </div>
+              <div className={s.filters}>
+                <Toggle label="Date range" value={range} onChange={setRange} options={TXN_RANGES} />
+              </div>
 
-        {load.status === 'loading' ? (
-          <SkelList count={4} thumb={44} />
-        ) : load.status === 'error' ? (
-          <ErrorState error={load.error} onRetry={load.retry} />
-        ) : (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={`${status}-${range}`} {...SWAP}>
-              {list.length ? (
+              {load.status === 'loading' ? (
+                <SkelList count={4} thumb={44} />
+              ) : load.status === 'error' ? (
+                <ErrorState error={load.error} onRetry={load.retry} />
+              ) : list.length ? (
                 <ul className={s.list}>
-                  {list.map((t) => (
-                    <li key={t.id}>
-                      <Link to={to(`/transactions/${t.id}`)} className={s.row}>
-                        <span className={`${s.icon} ${s[`i_${t.status}`]}`}>
+                  {list.map((x) => (
+                    <li key={x.id}>
+                      <Link to={to(`/transactions/${x.id}`)} className={s.row}>
+                        <span className={`${s.icon} ${s.i_credited}`}>
                           <ArrowDownLeft aria-hidden />
                         </span>
                         <span className={s.text}>
-                          <strong>{t.title}</strong>
+                          <strong>{x.title}</strong>
                           <small>
-                            {formatDate(t.date, 'medium')} · {t.method}
+                            {formatDate(x.date, 'medium')} · {x.method}
                           </small>
                         </span>
                         <span className={s.amount}>
-                          <strong className={t.status === 'failed' ? s.struck : ''}>{formatCurrency(t.amount)}</strong>
-                          <StatusTag tone={TXN_STATUS[t.status].tone}>{TXN_STATUS[t.status].label}</StatusTag>
+                          <strong>{formatCurrency(x.amount)}</strong>
                         </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <EmptyState animation="records" title="No transactions" body="Nothing matches this status and date range." action={<Button variant="secondary" onClick={() => (setStatus('all'), setRange('all'))}>Show all</Button>} compact />
+                <EmptyState animation="records" title="No transactions" body="Nothing was credited in this date range." action={<Button variant="secondary" onClick={() => setRange('all')}>Show all</Button>} compact />
               )}
+              <div className={s.gutter}>
+                <Note tone="info" icon={<Info aria-hidden />}>
+                  These records come from Kisani Urjaa. For a question about a payment, contact support with its reference number.
+                </Note>
+              </div>
             </motion.div>
-          </AnimatePresence>
-        )}
-        <div className={s.gutter}>
-          <Note tone="info" icon={<Info aria-hidden />}>
-            These records come from Kisani Urjaa. For a question about a payment, contact support with its reference number.
-          </Note>
-        </div>
+          )}
+        </AnimatePresence>
       </div>
     </Screen>
   );

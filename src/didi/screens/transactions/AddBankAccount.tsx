@@ -43,13 +43,13 @@ export default function AddBankAccount() {
     didi.addBankAccount(d, primary);
     setBusy(false);
     toast({ message: `Account ending in ${d.number.slice(-4)} added${primary || accounts.length === 0 ? ' as primary' : ''}`, tone: 'success' });
-    nav('/transactions', { replace: true });
+    nav('/transactions?tab=accounts', { replace: true });
   };
 
   return (
     <Screen
       title="Add bank account"
-      backTo="/transactions"
+      backTo="/transactions?tab=accounts"
       footer={
         <Button size="lg" block onClick={save} disabled={!filled} loading={busy}>
           Save
