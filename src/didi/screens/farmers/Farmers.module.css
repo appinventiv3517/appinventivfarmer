@@ -83,44 +83,93 @@
 }
 .head {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 14px 16px;
-  padding: 18px;
+  gap: 14px;
+  padding: 16px;
   border-radius: var(--r-xl);
-  background: var(--fj3-night);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
+}
+.headTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 .bigAvatar {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: var(--r-lg);
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
   background: var(--fj3-apricot);
   color: var(--fj3-espresso);
-  font: 780 1.5rem/1 var(--font);
+  font: 780 1.125rem/1 var(--font);
 }
 .headText {
   display: grid;
-  align-content: center;
   gap: 4px;
   min-width: 0;
 }
 .headText h2 {
-  font: var(--fj3-headline);
-  letter-spacing: -0.02em;
+  font: 760 1.25rem/1.3 var(--font);
+  letter-spacing: -0.01em;
 }
-.headActions {
-  grid-column: 1 / -1;
+.headSub {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.headTags {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  gap: 8px 12px;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.headContact {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fj3-line);
 }
 .phone {
-  margin-left: auto;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   font: var(--fj3-label);
   font-variant-numeric: tabular-nums;
-  color: var(--fj3-fg-2);
+  color: var(--fj3-fg);
+}
+.phone svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fj3-fg-3);
+}
+.roundBtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fj3-primary);
+  color: #fff;
+  box-shadow: var(--fj3-shadow-1);
+}
+.roundBtn svg {
+  width: 20px;
+  height: 20px;
+}
+.roundGhost {
+  background: var(--fj3-surface);
+  color: var(--fj3-fg);
+  box-shadow: inset 0 0 0 1.5px var(--fj3-line-strong);
 }
 .tabBody {
   display: grid;

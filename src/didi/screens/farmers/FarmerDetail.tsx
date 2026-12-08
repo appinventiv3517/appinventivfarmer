@@ -136,25 +136,31 @@ export default function FarmerDetail() {
       ) : (
         <div className={s.detail}>
           <motion.header className={s.head} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <span className={s.bigAvatar} aria-hidden>
-              {initials(f.name)}
-            </span>
-            <div className={s.headText}>
-              <h2>{f.name}</h2>
-              <span className={s.id}>{f.id}</span>
-              {verification && <StatusTag tone={VERIFY_TONE[verification.status]}>{VERIFY_LABEL[verification.status]}</StatusTag>}
-              <span className={s.meta}>
-                {f.village}, {f.mandal} · Registered {formatDate(f.registeredOn, 'medium')}
+            <div className={s.headTop}>
+              <span className={s.bigAvatar} aria-hidden>
+                {initials(f.name)}
               </span>
+              <div className={s.headText}>
+                <h2>{f.name}</h2>
+                <span className={s.headSub}>
+                  <span className={s.id}>{f.id}</span> · {f.village === f.mandal ? f.village : `${f.village}, ${f.mandal}`}
+                </span>
+              </div>
             </div>
-            <div className={s.headActions}>
-              <Button size="sm" href={`tel:${f.phone}`} icon={<Phone aria-hidden />}>
-                Call
-              </Button>
-              <Button size="sm" variant="secondary" href={`https://wa.me/91${f.phone}`} icon={<MessageCircle aria-hidden />}>
-                WhatsApp
-              </Button>
-              <span className={s.phone}>{formatPhone(f.phone)}</span>
+            <div className={s.headTags}>
+              {verification && <StatusTag tone={VERIFY_TONE[verification.status]}>{VERIFY_LABEL[verification.status]}</StatusTag>}
+              <span>Registered {formatDate(f.registeredOn, 'medium')}</span>
+            </div>
+            <div className={s.headContact}>
+              <span className={s.phone}>
+                <Phone aria-hidden /> {formatPhone(f.phone)}
+              </span>
+              <a className={`${s.roundBtn} ${s.roundGhost}`} href={`https://wa.me/91${f.phone}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${f.name}`}>
+                <MessageCircle aria-hidden />
+              </a>
+              <a className={s.roundBtn} href={`tel:${f.phone}`} aria-label={`Call ${f.name}`}>
+                <Phone aria-hidden />
+              </a>
             </div>
           </motion.header>
 
