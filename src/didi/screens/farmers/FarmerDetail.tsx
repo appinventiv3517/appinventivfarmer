@@ -37,11 +37,10 @@ function LandCard({ land, farmerId }: { land: FarmerLand; farmerId: string }) {
         </div>
         <Facts
           items={[
-            { label: 'Survey no.', value: land.surveyNo },
             { label: 'Area', value: `${land.areaAcres} acres` },
             { label: 'Ownership', value: land.ownership },
             { label: 'Crop', value: land.crop ? `${land.crop.name} · ${land.crop.season}` : 'Not recorded' },
-            ...(land.geo ? [{ label: 'Location', value: <span className="didi-num">{land.geo.lat.toFixed(4)}° N, {land.geo.lng.toFixed(4)}° E</span> }, { label: st === 'fenced' ? 'Geo-fenced on' : 'Geo-tagged on', value: `${formatDate(land.geo.taggedOn, 'medium')}${st === 'fenced' ? ` · ${land.shape.length} points` : ''}` }] : []),
+            ...(land.geo ? [{ label: 'Location', value: <span className="didi-num">{land.geo.lat.toFixed(4)}° N, {land.geo.lng.toFixed(4)}° E</span> }, { label: st === 'fenced' ? 'Geo-fenced on' : 'Geo-tagged on', value: formatDate(land.geo.taggedOn, 'medium') }] : []),
           ]}
         />
         <div className={s.landAction}>
