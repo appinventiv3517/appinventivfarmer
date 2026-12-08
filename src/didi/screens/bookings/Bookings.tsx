@@ -10,7 +10,7 @@ import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, Note, SkelList, StatusTag } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
-import { PickField } from '../../ui/PickField';
+import { MultiPickField, PickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
 import { useDidi } from '../../store';
 import { BOOKINGS, BOOKING_LABEL, BOOKING_TONE, acres, filterBookings, slotRange, type BookingFilter, type BookingStatus, type DidiBooking } from '../../data/bookings';
@@ -93,7 +93,7 @@ export default function Bookings() {
   const empty = useDidi((st) => st.demo.empty);
   const all = empty ? [] : BOOKINGS;
   const list = filterBookings(all, q, filters, farmerName);
-  const n = (filters.crop ? 1 : 0) + (filters.farmerId ? 1 : 0) + (filters.from || filters.to ? 1 : 0);
+  const n = (filters.crops?.length ? 1 : 0) + (filters.farmerId ? 1 : 0) + (filters.from || filters.to ? 1 : 0);
   const crops = [...new Set(all.map((b) => b.crop))].sort();
   const farmers = [...new Set(all.map((b) => b.farmerId))].map((id) => ({ value: id, label: farmerName(id), meta: `${id} · ${farmerById(id)?.village ?? ''}` })).sort((a, b) => a.label.localeCompare(b.label));
   const count = (st: BookingStatus) => all.filter((b) => b.status === st).length;
@@ -153,7 +153,7 @@ export default function Bookings() {
         {(d, set) => (
           <>
             <FilterGroup label="Crop" block>
-              <PickField label="Crop" hideLabel searchable value={d.crop ?? ''} onChange={(v) => set({ ...d, crop: v || undefined })} options={[{ value: '', label: 'All crops' }, ...crops.map((c) => ({ value: c, label: c, meta: `${all.filter((b) => b.crop === c).length} ${all.filter((b) => b.crop === c).length === 1 ? 'booking' : 'bookings'}` }))]} placeholder="All crops" emptyText="No crop found" />
+              <MultiPickField label="Crop" hideLabel noun="crops" allLabel="All crops" value={d.crops ?? []} onChange={(v) => set({ ...d, crops: v.length ? v : undefined })} options={crops.map((c) => { const n = all.filter((b) => b.crop === c).length; return { value: c, label: c, meta: `${n} ${n === 1 ? 'booking' : 'bookings'}` }; })} emptyText="No crop found" />
             </FilterGroup>
             <FilterGroup label="Farmer" block>
               <PickField label="Farmer" hideLabel searchable value={d.farmerId ?? ''} onChange={(v) => set({ ...d, farmerId: v || undefined })} options={[{ value: '', label: 'All farmers' }, ...farmers]} placeholder="All farmers" emptyText="No farmer found" />

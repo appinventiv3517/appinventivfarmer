@@ -140,7 +140,7 @@ export const slotRange = (b: Pick<DidiBooking, 'slot' | 'slotEnd'>) => `${clock(
 export const bookingById = (id: string) => BOOKINGS.find((b) => b.id === id.replace(/^#/, ''));
 export const bookingsFor = (farmerId: string) => BOOKINGS.filter((b) => b.farmerId === farmerId);
 
-export type BookingFilter = { status: BookingStatus | 'all'; crop?: string; farmerId?: string; from?: string; to?: string };
+export type BookingFilter = { status: BookingStatus | 'all'; crops?: string[]; farmerId?: string; from?: string; to?: string };
 
 /** Search by booking ID or farmer name; filter by status, crop, farmer and field-visit date. */
 export function filterBookings(list: DidiBooking[], q: string, f: BookingFilter, farmerName: (id: string) => string): DidiBooking[] {
@@ -148,7 +148,7 @@ export function filterBookings(list: DidiBooking[], q: string, f: BookingFilter,
   return list
     .filter((b) => {
       if (f.status !== 'all' && b.status !== f.status) return false;
-      if (f.crop && b.crop !== f.crop) return false;
+      if (f.crops?.length && !f.crops.includes(b.crop)) return false;
       if (f.farmerId && b.farmerId !== f.farmerId) return false;
       if (f.from && b.date < f.from) return false;
       if (f.to && b.date > f.to) return false;
