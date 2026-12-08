@@ -410,3 +410,7 @@
 .list > * {
   min-width: 0;
 }
+.ops {
+  display: grid;
+  gap: 12px;
+}

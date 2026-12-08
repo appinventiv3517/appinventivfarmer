@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '@/services/api';
 import { validatePhone } from '@/lib/validation';
-import { PhoneField } from '@/d3/screens/onboarding/fields';
+import { PhoneField } from '../../ui/PhoneField';
 import { useToast } from '@/d3/ui/Toast';
 import s from '@/d3/screens/onboarding/Onboarding.module.css';
 import { Button } from '../../ui/Button';

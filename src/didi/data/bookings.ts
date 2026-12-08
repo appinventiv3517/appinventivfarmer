@@ -12,6 +12,12 @@ export type ServiceName = 'Slashing' | 'Raking' | 'Baling' | 'Trolley';
 export type ServiceStatus = 'pending' | 'completed';
 export const SERVICE_LABEL: Record<ServiceStatus, string> = { pending: 'Pending', completed: 'Completed' };
 
+export interface AssignedOperator {
+  name: string;
+  phone: string;
+  jobs: { name: ServiceName; status: ServiceStatus }[];
+}
+
 export interface DidiBooking {
   id: string;
   farmerId: string;
@@ -31,9 +37,9 @@ export interface DidiBooking {
   /** Who created the booking. */
   requestedBy: 'Farmer' | 'Kisani Didi' | 'Admin';
   decidedAt?: string;
-  operator?: { name: string; phone: string };
-  /** The operator's jobs and the date they are due by. */
-  services?: { name: ServiceName; status: ServiceStatus }[];
+  /** Operators assigned by Kisani Urjaa. A booking can have more than one, each with their own jobs. */
+  operators?: AssignedOperator[];
+  /** The date the jobs are due by. */
   dueDate?: string;
   notes?: string;
   /** Kisani Urjaa's remark on the decision. */
@@ -78,16 +84,18 @@ const SERVICE = 'Straw clearing (baler)';
 const day = (n: number) => isoDay(new Date(daysFromNow(n, 10)));
 const OP1 = { name: 'Arpit Verma', phone: '9000000003' };
 const OP2 = { name: 'Santosh Jadhav', phone: '9000000011' };
+const OP3 = { name: 'Imran Shaikh', phone: '9000000013' };
 
-type Seed = Omit<DidiBooking, 'slotEnd' | 'sowingDate' | 'harvestDate' | 'services' | 'dueDate'> & { hours?: number };
+type Op = { name: string; phone: string };
+type Seed = Omit<DidiBooking, 'slotEnd' | 'sowingDate' | 'harvestDate' | 'operators' | 'dueDate'> & { hours?: number; operator?: Op; operator2?: Op };
 
 const SEED: Seed[] = [
   { id: '4627', farmerId: 'KU-F-10312', service: SERVICE, landName: 'Road field', crop: 'Wheat', acres: 2.75, date: day(6), slot: '10:00', createdAt: daysFromNow(0, 9, 40), status: 'pending', requestedBy: 'Kisani Didi', notes: 'Booked on the farmer’s behalf during the visit.' },
-  { id: '4619', farmerId: 'KU-F-10283', service: SERVICE, landName: 'Main field', crop: 'Paddy', acres: 3.5, date: day(3), slot: '09:00', createdAt: daysFromNow(-2, 16, 5), status: 'approved', requestedBy: 'Farmer', decidedAt: daysFromNow(0, 11, 12), operator: OP1, remarks: 'Operator will call the farmer a day before the visit.' },
+  { id: '4619', farmerId: 'KU-F-10283', service: SERVICE, landName: 'Main field', crop: 'Paddy', acres: 3.5, date: day(3), slot: '09:00', createdAt: daysFromNow(-2, 16, 5), status: 'approved', requestedBy: 'Farmer', decidedAt: daysFromNow(0, 11, 12), operator: OP1, operator2: OP3, remarks: 'Operator will call the farmer a day before the visit.' },
   { id: '4612', farmerId: 'KU-F-10291', service: SERVICE, landName: 'East field', crop: 'Cotton', acres: 5, date: day(-1), slot: '15:00', createdAt: daysFromNow(-4, 12, 30), status: 'rejected', requestedBy: 'Farmer', decidedAt: daysFromNow(-1, 10, 20), rejectionReason: 'No baler is free in Deulgaon Mahi on this date. Please book another date.' },
   { id: '4608', farmerId: 'KU-F-10231', service: SERVICE, landName: 'Paddy plot', crop: 'Paddy', acres: 2.5, date: day(4), slot: '12:00', createdAt: daysFromNow(-5, 18, 0), status: 'cancelled', requestedBy: 'Farmer', decidedAt: daysFromNow(-4, 9, 30), operator: OP2, cancelReason: 'The farmer cleared the field himself after an early harvest.', cancelRequestedAt: daysFromNow(-3, 8, 15), remarks: 'Cancellation approved. No charge.' },
   { id: '4603', farmerId: 'KU-F-10244', service: SERVICE, landName: 'Home field', crop: 'Cotton', acres: 3, date: day(2), slot: '11:00', createdAt: daysFromNow(-6, 15, 0), status: 'cancel_requested', requestedBy: 'Farmer', decidedAt: daysFromNow(-5, 10, 0), operator: OP1, cancelReason: 'Cotton picking is not finished yet.', cancelRequestedAt: daysFromNow(-1, 19, 5) },
-  { id: '4594', farmerId: 'KU-F-10368', service: SERVICE, landName: 'Main field', crop: 'Paddy', acres: 2.25, date: day(-8), slot: '09:00', createdAt: daysFromNow(-14, 11, 20), status: 'completed', requestedBy: 'Kisani Didi', decidedAt: daysFromNow(-13, 10, 0), operator: OP2, completedAt: daysFromNow(-8, 13, 40), remarks: 'Field cleared. 41 bales collected.' },
+  { id: '4594', farmerId: 'KU-F-10368', service: SERVICE, landName: 'Main field', crop: 'Paddy', acres: 2.25, date: day(-8), slot: '09:00', createdAt: daysFromNow(-14, 11, 20), status: 'completed', requestedBy: 'Kisani Didi', decidedAt: daysFromNow(-13, 10, 0), operator: OP2, operator2: OP1, completedAt: daysFromNow(-8, 13, 40), remarks: 'Field cleared. 41 bales collected.' },
   { id: '4588', farmerId: 'KU-F-10347', service: SERVICE, landName: 'South plot', crop: 'Soybean', acres: 2, date: day(-11), slot: '10:00', createdAt: daysFromNow(-16, 9, 0), status: 'completed', requestedBy: 'Farmer', decidedAt: daysFromNow(-15, 12, 0), operator: OP1, completedAt: daysFromNow(-11, 12, 15) },
   { id: '4581', farmerId: 'KU-F-10257', service: SERVICE, landName: 'River side', crop: 'Soybean', acres: 4, date: day(-15), slot: '14:00', createdAt: daysFromNow(-20, 17, 45), status: 'rejected', requestedBy: 'Farmer', decidedAt: daysFromNow(-18, 10, 0), rejectionReason: 'The soybean was still standing on this date. Please book after the harvest.' },
   { id: '4575', farmerId: 'KU-F-10278', service: SERVICE, landName: 'Well field', crop: 'Cotton', acres: 1, date: day(-17), slot: '00:00', hours: 3, createdAt: daysFromNow(-41, 12, 10), status: 'expired', requestedBy: 'Admin' },
@@ -106,13 +114,19 @@ const shift = (iso: string, days: number) => {
 const JOBS: ServiceName[] = ['Slashing', 'Raking', 'Baling', 'Trolley'];
 
 /** Sample crop schedule, slot length and the operator's jobs, filled in from the visit date. */
-export const BOOKINGS: DidiBooking[] = SEED.map(({ hours = 3, ...b }) => ({
-  ...b,
-  slotEnd: addHours(b.slot, hours),
-  sowingDate: shift(b.date, -112),
-  harvestDate: shift(b.date, -3),
-  ...(b.operator ? { services: JOBS.map((name) => ({ name, status: (b.status === 'completed' ? 'completed' : 'pending') as ServiceStatus })), dueDate: shift(b.date, 2) } : {}),
-}));
+export const BOOKINGS: DidiBooking[] = SEED.map(({ hours = 3, operator, operator2, ...b }) => {
+  const status: ServiceStatus = b.status === 'completed' ? 'completed' : 'pending';
+  const jobs = (names: ServiceName[]) => names.map((name) => ({ name, status }));
+  // With two operators, the first slashes and rakes; the second bales and runs the trolley.
+  const operators: AssignedOperator[] | undefined = operator ? (operator2 ? [{ ...operator, jobs: jobs(JOBS.slice(0, 2)) }, { ...operator2, jobs: jobs(JOBS.slice(2)) }] : [{ ...operator, jobs: jobs(JOBS) }]) : undefined;
+  return {
+    ...b,
+    slotEnd: addHours(b.slot, hours),
+    sowingDate: shift(b.date, -112),
+    harvestDate: shift(b.date, -3),
+    ...(operators ? { operators, dueDate: shift(b.date, 2) } : {}),
+  };
+});
 
 /** 09:00 → 9:00 AM; a slot reads 9:00 AM – 12:00 PM. */
 export function clock(hhmm: string): string {

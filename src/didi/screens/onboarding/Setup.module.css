@@ -315,3 +315,14 @@
   color: var(--fj3-fg-2);
   text-align: center;
 }
+
+.optional {
+  margin-top: -6px;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-3);
+}
+.optionalNote {
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}

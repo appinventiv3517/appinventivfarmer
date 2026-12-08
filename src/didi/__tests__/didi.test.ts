@@ -5,7 +5,7 @@ import { validateBank } from '../data/bank';
 import { NOTIFICATIONS } from '../data/notifications';
 import { didi, getDidi } from '../store';
 import { SAMPLE_CYCLES, STEP_ORDER, isComplete, missing, nextStep, stepDef, submittedCount } from '../data/collection';
-import { SAMPLE_TASKS, actionsFor, completedOn, lastReview, progressOf, scoreOf, tabOf, tasksIn } from '../data/tasks';
+import { SAMPLE_TASKS, actionsFor, completedOn, taskType, lastReview, progressOf, scoreOf, tabOf, tasksIn } from '../data/tasks';
 import { TRANSACTIONS, filterTxns, totals } from '../data/money';
 import { board } from '../data/leaderboard';
 import { sampleAttendance, workedMinutes } from '../data/attendance';
@@ -77,6 +77,8 @@ describe('my QR code', () => {
 describe('transactions', () => {
   it('filters by status and range, newest first', () => {
     const all = filterTxns(TRANSACTIONS, 'all');
+    const now = new Date('2026-12-08T12:00:00');
+    expect(filterTxns(TRANSACTIONS, 'year', now).every((t) => new Date(t.date).getFullYear() === 2026)).toBe(true);
     expect(all).toHaveLength(TRANSACTIONS.length);
     expect(all[0].date >= all[all.length - 1].date).toBe(true);
   });
@@ -151,6 +153,10 @@ describe('farmer verification', () => {
     const recent = filterFarmers(FARMERS, '', { ...NO_FARMER_FILTERS, from: '2026-01-01' });
     expect(recent.every((f) => f.registeredOn >= '2026-01-01')).toBe(true);
     expect(filterFarmers(FARMERS, 'lonar', NO_FARMER_FILTERS).every((f) => f.village === 'Lonar')).toBe(true);
+    const two = filterFarmers(FARMERS, '', { ...NO_FARMER_FILTERS, villages: ['Lonar', 'Mehkar'] });
+    expect(two.length).toBeGreaterThan(0);
+    expect(two.every((f) => ['Lonar', 'Mehkar'].includes(f.village))).toBe(true);
+    expect(new Set(two.map((f) => f.village)).size).toBe(2);
   });
   it('a Didi verifies a farmer in person or by phone, with remarks', () => {
     const id = 'KU-F-10278';
@@ -277,7 +283,17 @@ describe('booking details', () => {
     const b = bookingById('4619')!;
     expect(slotRange(b)).toBe('9:00 AM – 12:00 PM');
     expect(b.sowingDate < b.harvestDate && b.harvestDate <= b.date).toBe(true);
-    expect(b.services?.map((j) => j.name)).toEqual(['Slashing', 'Raking', 'Baling', 'Trolley']);
+    expect(b.operators).toHaveLength(2);
+    expect(b.operators!.flatMap((o) => o.jobs.map((j) => j.name))).toEqual(['Slashing', 'Raking', 'Baling', 'Trolley']);
+    expect(bookingById('4588')!.operators).toHaveLength(1);
     expect(bookingById('4575')!.status).toBe('expired');
+  });
+});
+
+describe('task type', () => {
+  it('marks event tasks as Event and the rest as Task', () => {
+    const types = SAMPLE_TASKS.map((t) => [t.category, taskType(t)]);
+    expect(types.filter(([c]) => c === 'Events').every(([, ty]) => ty === 'event')).toBe(true);
+    expect(types.filter(([c]) => c !== 'Events').every(([, ty]) => ty === 'task')).toBe(true);
   });
 });

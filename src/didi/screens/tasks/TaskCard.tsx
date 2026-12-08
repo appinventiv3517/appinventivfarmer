@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CalendarCheck2, CalendarClock, CalendarPlus, ChevronRight, Send } from 'lucide-react';
+import { CalendarCheck2, CalendarClock, CalendarDays, CalendarPlus, ChevronRight, ClipboardList, Send } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 import { TAP } from '@/d3/motion/tokens';
 import { StatusTag } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
-import { STATUS_LABEL, STATUS_TONE, completedOn, progressOf, type Task } from '../../data/tasks';
+import { STATUS_LABEL, STATUS_TONE, TASK_TYPE_LABEL, completedOn, progressOf, taskType, type Task } from '../../data/tasks';
 import { dayDiff } from '../../data/dates';
 import { to } from '../../paths';
 import s from './Tasks.module.css';
@@ -22,6 +22,7 @@ export function dueLabel(iso: string): string {
 
 export function TaskCard({ task }: { task: Task }) {
   const pct = progressOf(task);
+  const type = taskType(task);
   const closed = task.status === 'approved' || task.status === 'lapsed';
   const d = dayDiff(task.dueOn);
   const waiting = task.status === 'in_review' || task.status === 'resubmitted';
@@ -32,7 +33,13 @@ export function TaskCard({ task }: { task: Task }) {
     <motion.div whileTap={TAP}>
       <Link to={to(`/tasks/${task.id}`)} className={s.card}>
         <span className={s.cardTop}>
-          <span className={s.category}>{task.category}</span>
+          <span className={s.typeRow}>
+            <span className={`${s.typeBadge} ${type === 'event' ? s.typeEvent : ''}`}>
+              {type === 'event' ? <CalendarDays aria-hidden /> : <ClipboardList aria-hidden />}
+              {TASK_TYPE_LABEL[type]}
+            </span>
+            {!(type === 'event' && task.category === 'Events') && <span className={s.category}>{task.category}</span>}
+          </span>
           <StatusTag tone={STATUS_TONE[task.status]}>{STATUS_LABEL[task.status]}</StatusTag>
         </span>
         <strong className={s.title}>{task.title}</strong>

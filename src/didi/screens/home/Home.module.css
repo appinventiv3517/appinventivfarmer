@@ -523,3 +523,9 @@
   height: 20px;
   color: var(--fj3-primary);
 }
+
+.wxLink {
+  display: grid;
+  color: inherit;
+  text-decoration: none;
+}

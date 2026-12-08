@@ -1,0 +1,43 @@
+.page {
+  display: grid;
+  gap: 16px;
+  padding: 8px var(--fj3-gutter) 40px;
+}
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 18px 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
+  min-width: 0;
+}
+.place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font: var(--fj3-label);
+}
+.place svg {
+  width: 16px;
+  height: 16px;
+  color: var(--fj3-primary);
+}
+.place span {
+  margin-left: auto;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-3);
+}
+.rail {
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+.source {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}

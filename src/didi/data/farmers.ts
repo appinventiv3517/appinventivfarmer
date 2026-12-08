@@ -133,23 +133,24 @@ export const FARMER_FILTERS: { value: FarmerFilter; label: string }[] = [
 export interface FarmerFilters {
   verify: VerifyStatus | 'all';
   profile: FarmerFilter;
-  village: string;
+  /** Any of these villages; empty means all villages. */
+  villages: string[];
   /** Registered between these dates (yyyy-mm-dd), inclusive. */
   from?: string;
   to?: string;
 }
-export const NO_FARMER_FILTERS: FarmerFilters = { verify: 'all', profile: 'all', village: 'all' };
+export const NO_FARMER_FILTERS: FarmerFilters = { verify: 'all', profile: 'all', villages: [] };
 
 export function activeFarmerFilters(f: FarmerFilters): number {
-  return (f.verify !== 'all' ? 1 : 0) + (f.profile !== 'all' ? 1 : 0) + (f.village !== 'all' ? 1 : 0) + (f.from || f.to ? 1 : 0);
+  return (f.verify !== 'all' ? 1 : 0) + (f.profile !== 'all' ? 1 : 0) + (f.villages.length ? 1 : 0) + (f.from || f.to ? 1 : 0);
 }
 
-export function filterFarmers(list: Farmer[], query: string, filter: FarmerFilter | FarmerFilters, village = 'all', verifyOf: (f: Farmer) => VerifyStatus = (f) => f.verification.status): Farmer[] {
-  const opts: FarmerFilters = typeof filter === 'string' ? { ...NO_FARMER_FILTERS, profile: filter, village } : filter;
+export function filterFarmers(list: Farmer[], query: string, filter: FarmerFilter | FarmerFilters, verifyOf: (f: Farmer) => VerifyStatus = (f) => f.verification.status): Farmer[] {
+  const opts: FarmerFilters = typeof filter === 'string' ? { ...NO_FARMER_FILTERS, profile: filter } : filter;
   const q = query.trim().toLowerCase();
   const digits = q.replace(/\D/g, '');
   return list.filter((f) => {
-    if (opts.village !== 'all' && f.village !== opts.village) return false;
+    if (opts.villages.length && !opts.villages.includes(f.village)) return false;
     if (opts.verify !== 'all' && verifyOf(f) !== opts.verify) return false;
     if (opts.from && f.registeredOn < opts.from) return false;
     if (opts.to && f.registeredOn > opts.to) return false;

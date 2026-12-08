@@ -87,13 +87,12 @@ export function DateRangeGroup({ label, value, onChange, presets = 'past' }: { l
  * Bottom sheet for filters. It edits a draft copy; nothing changes on the
  * list until Apply. Clear resets the draft to `empty`.
  */
-export function FilterSheet<T>({ open, onClose, title, value, empty, onApply, children, resultCount }: { open: boolean; onClose: () => void; title: string; value: T; empty: T; onApply: (v: T) => void; children: (draft: T, set: (v: T) => void) => ReactNode; resultCount?: (draft: T) => number }) {
+export function FilterSheet<T>({ open, onClose, title, value, empty, onApply, children }: { open: boolean; onClose: () => void; title: string; value: T; empty: T; onApply: (v: T) => void; children: (draft: T, set: (v: T) => void) => ReactNode; resultCount?: (draft: T) => number }) {
   const [draft, setDraft] = useState<T>(value);
   useEffect(() => {
     if (open) setDraft(value);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-  const n = resultCount?.(draft);
   return (
     <Sheet
       open={open}
@@ -106,7 +105,7 @@ export function FilterSheet<T>({ open, onClose, title, value, empty, onApply, ch
             Clear
           </Button>
           <Button size="lg" block onClick={() => (onApply(draft), onClose())}>
-            {n === undefined ? 'Apply filters' : n === 0 ? 'Apply · no results' : `Apply · ${n} ${n === 1 ? 'result' : 'results'}`}
+            Apply
           </Button>
         </div>
       }

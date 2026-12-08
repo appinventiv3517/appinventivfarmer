@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
-import { ArrowUpRight, Bell, CalendarClock, ChevronRight, CloudSun, Languages, LogIn, LogOut, MapPin, QrCode, Tractor, Trophy, Wallet } from 'lucide-react';
+import { Bell, CalendarClock, ChevronRight, CloudSun, Languages, LogIn, LogOut, MapPin, QrCode, Tractor, Trophy, Wallet } from 'lucide-react';
 import { formatCurrency, formatTime, greeting, initials } from '@/lib/format';
 import { LANGUAGE_CATALOG } from '@/services/store';
 import { Sheet } from '@/d3/ui/Sheet';
@@ -136,7 +136,7 @@ function WeatherCard() {
   const rainMax = Math.max(0, ...w.hourly.map((h) => h.rainChance));
   const tip = sprayAdvisory(w.current, rainMax);
   return (
-    <div className={s.card}>
+    <Link to={to('/weather')} className={`${s.card} ${s.wxLink}`} aria-label={`Weather: ${Math.round(w.current.tempC)}°, ${conditionLabel(w.current.code)}. Open the forecast`}>
       <div className={s.wxTop}>
         <span className={s.wxPlace}>
           <MapPin aria-hidden /> {w.locationName}
@@ -157,7 +157,7 @@ function WeatherCard() {
         <strong>Tip for your farmers · {tip.title}</strong>
         <span>{tip.text}</span>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -188,9 +188,6 @@ function LeaderCard() {
           </li>
         ))}
       </ol>
-      <Link to={to('/leaderboard')} className={s.cardLink}>
-        Full leaderboard <ArrowUpRight aria-hidden />
-      </Link>
     </div>
   );
 }
@@ -233,7 +230,7 @@ export default function Home() {
         </InView>
 
         <section className={s.section} aria-labelledby="tasks-h">
-          <SectionHead id="tasks-h" title="My tasks" meta={`${fresh} pending · ${ongoing} in progress`} to="/tasks" action="See all" />
+          <SectionHead id="tasks-h" title="My tasks" meta={`${fresh} pending · ${ongoing} in progress`} to="/tasks" action="View all" />
           {needsAction && (
             <Link to={to(`/tasks/${needsAction.id}`)} className={s.alert}>
               <strong>Needs your action</strong>
@@ -282,7 +279,7 @@ export default function Home() {
         </section>
 
         <section className={s.section} aria-labelledby="bk-h">
-          <SectionHead id="bk-h" title="Bookings" meta={`${awaiting} awaiting a decision`} to="/bookings" action="See all" />
+          <SectionHead id="bk-h" title="Bookings" meta={`${awaiting} awaiting a decision`} to="/bookings" action="View all" />
           {latestBooking && (
             <Link to={to(`/bookings/${latestBooking.id}`)} className={`${s.card} ${s.booking} ${s.gutterCard}`}>
               <span className={s.bookingIcon}>
@@ -301,14 +298,14 @@ export default function Home() {
         </section>
 
         <section className={s.section} aria-labelledby="wx-h">
-          <SectionHead id="wx-h" title="Weather in your area" />
+          <SectionHead id="wx-h" title="Weather in your area" to="/weather" action="View all" />
           <div className={s.gutter}>
             <WeatherCard />
           </div>
         </section>
 
         <section className={s.section} aria-labelledby="money-h">
-          <SectionHead id="money-h" title="My transactions" meta="Last 30 days" to="/transactions" action="History" />
+          <SectionHead id="money-h" title="My transactions" meta="Last 30 days" to="/transactions" action="View all" />
           <Link to={to('/transactions')} className={`${s.card} ${s.money} ${s.gutterCard}`}>
             <span className={s.moneyIcon}>
               <Wallet aria-hidden />
@@ -325,7 +322,7 @@ export default function Home() {
         </section>
 
         <section className={s.section} aria-labelledby="lb-h">
-          <SectionHead id="lb-h" title="Leaderboard" />
+          <SectionHead id="lb-h" title="Leaderboard" to="/leaderboard" action="View all" />
           <div className={s.gutter}>
             <LeaderCard />
           </div>

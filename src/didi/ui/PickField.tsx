@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Button } from './Button';
 import { AlertCircle, Check, ChevronDown, Info, Search } from 'lucide-react';
 import { Sheet } from '@/d3/ui/Sheet';
 import fs from '@/d3/ui/Field.module.css';
@@ -67,6 +68,81 @@ export function PickField({ label, value, onChange, options, placeholder = 'Sele
                     <button type="button" className={`${s.pick} ${on ? s.pickOn : ''}`} onClick={() => (onChange(o.value), setOpen(false))} aria-pressed={on} aria-label={`${on ? 'Selected' : 'Select'} ${o.label}`}>
                       {on && <Check aria-hidden />}
                       {on ? 'Selected' : 'Select'}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </Sheet>
+    </div>
+  );
+}
+
+/**
+ * Pick any number of options from a searchable sheet. Ticks are staged in the
+ * sheet and applied with Done; an empty selection means "all".
+ */
+export function MultiPickField({ label, value, onChange, options, allLabel, searchable = true, emptyText = 'Nothing to choose', hideLabel, noun = 'items' }: { label: string; value: string[]; onChange: (v: string[]) => void; options: PickOption[]; allLabel: string; searchable?: boolean; emptyText?: string; hideLabel?: boolean; noun?: string }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const [draft, setDraft] = useState<string[]>(value);
+  const list = q ? options.filter((o) => `${o.label} ${o.meta ?? ''}`.toLowerCase().includes(q.toLowerCase())) : options;
+  const names = options.filter((o) => value.includes(o.value)).map((o) => o.label);
+  const shown = names.length === 0 ? allLabel : names.length <= 2 ? names.join(', ') : `${names.length} ${noun} selected`;
+  const toggle = (v: string) => setDraft((d) => (d.includes(v) ? d.filter((x) => x !== v) : [...d, v]));
+  return (
+    <div className={fs.field}>
+      <span className={hideLabel ? 'sr-only' : fs.label} id={`${id}-l`}>
+        <span>{label}</span>
+      </span>
+      <button type="button" className={`${fs.box} ${s.trigger}`} onClick={() => (setQ(''), setDraft(value), setOpen(true))} aria-labelledby={`${id}-l ${id}-v`} aria-haspopup="dialog">
+        <span id={`${id}-v`} className={`${s.value} ${names.length ? '' : s.placeholder}`}>
+          {shown}
+        </span>
+        {names.length > 0 && <span className={s.countBadge}>{names.length}</span>}
+        <ChevronDown className={fs.chev} aria-hidden />
+      </button>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={label}
+        footer={
+          <div className={s.multiFoot}>
+            <Button variant="secondary" size="lg" onClick={() => setDraft([])}>
+              Clear
+            </Button>
+            <Button size="lg" block onClick={() => (onChange(draft), setOpen(false))}>
+              Done{draft.length ? ` · ${draft.length} selected` : ''}
+            </Button>
+          </div>
+        }
+      >
+        <div className={s.sheet}>
+          {searchable && (
+            <label className={s.search}>
+              <Search aria-hidden />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${label.toLowerCase()}`} aria-label={`Search ${label.toLowerCase()}`} />
+            </label>
+          )}
+          {list.length === 0 ? (
+            <EmptyState animation="pin" title={emptyText} compact />
+          ) : (
+            <ul className={s.list} role="group" aria-label={label}>
+              {list.map((o) => {
+                const on = draft.includes(o.value);
+                return (
+                  <li key={o.value}>
+                    <button type="button" role="checkbox" aria-checked={on} className={`${s.checkRow} ${on ? s.checkOn : ''}`} onClick={() => toggle(o.value)}>
+                      <span className={s.box} aria-hidden>
+                        {on && <Check />}
+                      </span>
+                      <span className={s.rowText}>
+                        <strong>{o.label}</strong>
+                        {o.meta && <small>{o.meta}</small>}
+                      </span>
                     </button>
                   </li>
                 );

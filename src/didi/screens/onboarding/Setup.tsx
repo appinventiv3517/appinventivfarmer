@@ -5,7 +5,7 @@ import { ArrowRight, Camera, CheckCircle2, FileText, IdCard, Mail, Phone, ScanLi
 import { validateDob, validateEmail, validateIdNumber, validatePersonName, validatePhone, validatePincode } from '@/lib/validation';
 import { TextArea, TextField } from '@/d3/ui/Field';
 import { Toggle } from '@/d3/ui/Controls';
-import { InfoTip } from '@/d3/screens/onboarding/fields';
+import { PhotoSource } from '../../ui/PhotoSource';
 import { useToast } from '@/d3/ui/Toast';
 import { stepMotion } from '@/d3/motion/tokens';
 import { Screen } from '../../layout/Screen';
@@ -138,7 +138,7 @@ export default function Setup() {
   const [pers, setPers] = useState<Personal>(() => acc?.personal ?? { relation: 'father', relativeName: '', altPhone: '', email: '', education: '' });
   const [err, setErr] = useState<Record<string, string | null>>({});
   const [busy, setBusy] = useState(false);
-  const photo = useRef<HTMLInputElement>(null);
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   if (!acc) return <Navigate to={to('/signup')} replace />;
   if (acc.step === 'submitted') return <Navigate to={to('/setup/submitted')} replace />;
@@ -146,7 +146,7 @@ export default function Setup() {
 
   const clear = (k: string) => err[k] && setErr((e) => ({ ...e, [k]: null }));
   const place = placeForPincode(addr.pincode);
-  const personalDone = !!(pers.photo && pers.relativeName && pers.altPhone && pers.email && pers.education);
+  const personalDone = !!(pers.relativeName && pers.education);
   const pct = step === 3 && personalDone ? 100 : SETUP_PCT[step - 1];
   const go = (n: number) => nav(`/setup/${n}`);
 
@@ -154,14 +154,11 @@ export default function Setup() {
     if (step === 1) {
       const e = {
         doc: basic.doc ? null : 'Select a document.',
-        front: basic.doc && !basic.front ? 'Scan the front side.' : null,
-        back: basic.doc && !basic.back ? 'Scan the back side.' : null,
         idNumber: validateIdNumber(basic.doc === 'Voter ID' ? 'voter-id' : basic.doc === 'Driving Licence' ? 'driving-licence' : 'other', basic.idNumber),
         fullName: validatePersonName(basic.fullName, 'full name'),
         dob: basic.dob ? validateDob(basic.dob) : null,
       };
       setErr(e);
-      if (e.front || e.back) toast({ message: e.front ?? e.back!, tone: 'error' });
       if (Object.values(e).some(Boolean)) return;
       didi.saveSetup({ basic: { ...basic, idNumber: basic.idNumber.trim().toUpperCase(), fullName: basic.fullName.trim() }, step: Math.max(2, acc.step as number) as 2 });
       return go(2);
@@ -184,14 +181,12 @@ export default function Setup() {
       return go(3);
     }
     const e = {
-      photo: pers.photo ? null : 'Add a profile photo.',
       relativeName: validatePersonName(pers.relativeName, pers.relation === 'father' ? 'father’s name' : 'spouse’s name'),
       altPhone: pers.altPhone ? validatePhone(pers.altPhone) ?? (pers.altPhone === acc.phone ? 'Use a number other than your own.' : null) : null,
       email: pers.email ? validateEmail(pers.email) : null,
       education: pers.education ? null : 'Select your highest education.',
     };
     setErr(e);
-    if (e.photo) toast({ message: e.photo, tone: 'error' });
     if (Object.values(e).some(Boolean)) return;
     setBusy(true);
     await new Promise((r) => setTimeout(r, 900));
@@ -224,10 +219,11 @@ export default function Setup() {
                   <p className={s.sub}>Details will be read from the document you upload.</p>
                 </div>
                 <PickField label="Document" value={basic.doc} onChange={(v) => (setBasic({ ...basic, doc: v, front: undefined, back: undefined }), clear('doc'))} options={KYC_DOCS.map((d) => ({ value: d, label: d }))} placeholder="Select document" required error={err.doc} />
+                {basic.doc && <p className={s.optionalNote}>Scanning the front and back is optional. You can also just enter the ID number below.</p>}
                 {basic.doc && (
                   <div className={s.sides}>
-                    <DocSide side="Front" doc={basic.doc} value={basic.front} onChange={(v) => (setBasic({ ...basic, front: v }), clear('front'))} error={!!err.front} />
-                    <DocSide side="Back" doc={basic.doc} value={basic.back} onChange={(v) => (setBasic({ ...basic, back: v }), clear('back'))} error={!!err.back} />
+                    <DocSide side="Front" doc={basic.doc} value={basic.front} onChange={(v) => (setBasic({ ...basic, front: v }), clear('front'))} error={false} />
+                    <DocSide side="Back" doc={basic.doc} value={basic.back} onChange={(v) => (setBasic({ ...basic, back: v }), clear('back'))} error={false} />
                   </div>
                 )}
                 {basic.doc && (
@@ -283,28 +279,24 @@ export default function Setup() {
 
             {step === 3 && (
               <>
-                <div className={`${s.photoCard} ${err.photo && !pers.photo ? s.sideErr : ''}`}>
-                  <button type="button" className={s.photoBtn} onClick={() => photo.current?.click()} aria-label={pers.photo ? 'Change profile photo' : 'Upload profile photo'}>
+                <div className={s.photoCard}>
+                  <button type="button" className={s.photoBtn} onClick={() => setPhotoOpen(true)} aria-label={pers.photo ? 'Change profile photo' : 'Add profile photo'}>
                     {pers.photo ? <img src={pers.photo} alt="" /> : <UserRound aria-hidden />}
                     <span className={s.cam}>
                       <Camera aria-hidden />
                     </span>
                   </button>
-                  <span>{pers.photo ? 'Change profile photo' : 'Upload profile photo'}</span>
-                  <input
-                    ref={photo}
-                    type="file"
-                    accept="image/*"
-                    capture="user"
-                    hidden
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = '';
-                      if (!f) return;
+                  <span>{pers.photo ? 'Change profile photo' : 'Add profile photo'}</span>
+                  <small className={s.optional}>Optional</small>
+                  <PhotoSource
+                    open={photoOpen}
+                    onClose={() => setPhotoOpen(false)}
+                    hasPhoto={!!pers.photo}
+                    onRemove={() => (setPers((x) => ({ ...x, photo: undefined })), toast({ message: 'Photo removed', tone: 'info' }))}
+                    onPick={async (f) => {
                       const img = await readImage(f, 320);
                       if (!img) return toast({ message: 'Unable to preview the photo. Please re-upload.', tone: 'error' });
-                      setPers({ ...pers, photo: img });
-                      clear('photo');
+                      setPers((x) => ({ ...x, photo: img }));
                     }}
                   />
                 </div>
@@ -333,7 +325,7 @@ export default function Setup() {
                       error={err.relativeName}
                     />
                   </div>
-                  <TextField label="Alternate mobile number" optional aside={<InfoTip label="About the alternate number" text="You can also add a family member’s mobile number" />} prefix={<Phone aria-hidden className={s.fi} />} inputMode="numeric" maxLength={10} placeholder="Enter mobile number" value={pers.altPhone} onChange={(e) => (setPers({ ...pers, altPhone: e.target.value.replace(/\D/g, '') }), clear('altPhone'))} error={err.altPhone} />
+                  <TextField label="Alternate mobile number" optional prefix={<Phone aria-hidden className={s.fi} />} inputMode="numeric" maxLength={10} placeholder="Enter mobile number" value={pers.altPhone} onChange={(e) => (setPers({ ...pers, altPhone: e.target.value.replace(/\D/g, '') }), clear('altPhone'))} error={err.altPhone} />
                   <TextField label="Email ID" optional type="email" prefix={<Mail aria-hidden className={s.fi} />} placeholder="Enter email ID" value={pers.email} onChange={(e) => (setPers({ ...pers, email: e.target.value }), clear('email'))} error={err.email} autoComplete="email" />
                   <h3>Educational details</h3>
                   <PickField label="Highest education" required value={pers.education} onChange={(v) => (setPers({ ...pers, education: v }), clear('education'))} options={EDUCATION.map((x) => ({ value: x, label: x }))} placeholder="Select education level" error={err.education} />

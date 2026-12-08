@@ -48,6 +48,7 @@ export default function BookingDetail() {
   const land = f?.lands.find((l) => l.name === b.landName);
   const place = f ? [f.address, f.village, f.mandal, f.district, f.state, f.pincode].filter(Boolean).join(', ') : '';
   const mapUrl = land?.geo ? `https://www.google.com/maps/search/?api=1&query=${land.geo.lat},${land.geo.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+  const ops = b.operators ?? [];
   const cancelled = (b.status === 'cancel_requested' || b.status === 'cancelled') && b.cancelReason;
 
   return (
@@ -151,11 +152,6 @@ export default function BookingDetail() {
                 <Fact label="District">{f.district}</Fact>
                 <Fact label="Village">{f.village}</Fact>
                 <Fact label="Pincode">{f.pincode}</Fact>
-                {land?.geo && (
-                  <Fact label="Geo-tag">
-                    {land.geo.lat.toFixed(4)}, {land.geo.lng.toFixed(4)}
-                  </Fact>
-                )}
               </dl>
             </Section>
           )}
@@ -187,36 +183,38 @@ export default function BookingDetail() {
             </Section>
           )}
 
-          <Section title="Assigned operator" id="op">
-            {b.operator ? (
-              <div className={s.panel}>
-                <div className={s.opHead}>
-                  <span className={s.opIcon} aria-hidden>
-                    <UserRound />
-                  </span>
-                  <span className={s.farmerText}>
-                    <strong>{b.operator.name}</strong>
-                    <small>
-                      <Phone aria-hidden /> {formatPhone(b.operator.phone)}
-                    </small>
-                    <small>
-                      <Tractor aria-hidden /> Baler operator
-                    </small>
-                  </span>
-                  <a className={s.opCall} href={`tel:${b.operator.phone}`} aria-label={`Call ${b.operator.name}`}>
-                    <Phone aria-hidden />
-                  </a>
-                </div>
-                {b.services && (
-                  <ul className={s.jobs} aria-label="Jobs">
-                    {b.services.map((j) => (
-                      <li key={j.name}>
-                        <span>{j.name}</span>
-                        <StatusTag tone={j.status === 'completed' ? 'success' : 'warning'}>{SERVICE_LABEL[j.status]}</StatusTag>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+          <Section title={ops.length > 1 ? `Assigned operators · ${ops.length}` : 'Assigned operator'} id="op">
+            {ops.length ? (
+              <div className={s.ops}>
+                {ops.map((o) => (
+                  <div key={o.phone} className={s.panel}>
+                    <div className={s.opHead}>
+                      <span className={s.opIcon} aria-hidden>
+                        <UserRound />
+                      </span>
+                      <span className={s.farmerText}>
+                        <strong>{o.name}</strong>
+                        <small>
+                          <Phone aria-hidden /> {formatPhone(o.phone)}
+                        </small>
+                        <small>
+                          <Tractor aria-hidden /> {o.jobs.map((j) => j.name).join(', ')}
+                        </small>
+                      </span>
+                      <a className={s.opCall} href={`tel:${o.phone}`} aria-label={`Call ${o.name}`}>
+                        <Phone aria-hidden />
+                      </a>
+                    </div>
+                    <ul className={s.jobs} aria-label={`${o.name}’s jobs`}>
+                      {o.jobs.map((j) => (
+                        <li key={j.name}>
+                          <span>{j.name}</span>
+                          <StatusTag tone={j.status === 'completed' ? 'success' : 'warning'}>{SERVICE_LABEL[j.status]}</StatusTag>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
                 {b.dueDate && (
                   <div className={s.due}>
                     <span className={s.dueIcon} aria-hidden>
@@ -232,7 +230,7 @@ export default function BookingDetail() {
             ) : (
               <div className={`${s.panel} ${s.noOp}`}>
                 <Clock aria-hidden />
-                <span>{b.status === 'pending' ? 'An operator is assigned once Kisani Urjaa approves the booking.' : 'No operator was assigned to this booking.'}</span>
+                <span>{b.status === 'pending' ? 'Operators are assigned once Kisani Urjaa approves the booking.' : 'No operator was assigned to this booking.'}</span>
               </div>
             )}
           </Section>

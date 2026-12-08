@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, Check, Circle, GraduationCap, Mail, Pencil, Phone, UserCog, UserRound, Users } from 'lucide-react';
 import { formatDate, formatPhone, initials } from '@/lib/format';
@@ -17,6 +17,7 @@ import s from './Profile.module.css';
 import { DateField } from '../../ui/DateField';
 import { isoDay } from '../../data/dates';
 import { PickField } from '../../ui/PickField';
+import { PhotoSource } from '../../ui/PhotoSource';
 import { EDUCATION } from '../../data/places';
 
 type Errors = Partial<Record<keyof DidiProfile, string | null>>;
@@ -29,7 +30,7 @@ export default function MyProfile() {
   const [form, setForm] = useState(p);
   const [err, setErr] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const pct = profilePct(p, v);
   const set = (k: keyof DidiProfile, val: string) => (setForm((f) => ({ ...f, [k]: val })), setErr((e) => ({ ...e, [k]: null })));
 
@@ -100,13 +101,19 @@ export default function MyProfile() {
       <PageTitle kicker={`${p.role} · ${p.partnerId}`} title={p.name} />
       <div className={s.sub}>
         <div className={s.photoRow}>
-          <button type="button" className={s.bigPhoto} onClick={() => file.current?.click()} aria-label="Change profile photo">
+          <button type="button" className={s.bigPhoto} onClick={() => setPhotoOpen(true)} aria-label={p.photo ? 'Change profile photo' : 'Add profile photo'}>
             {p.photo ? <img src={p.photo} alt="" /> : <span>{initials(p.name)}</span>}
             <span className={s.cam}>
               <Camera aria-hidden />
             </span>
           </button>
-          <input ref={file} type="file" accept="image/*" hidden onChange={(e) => (pickPhoto(e.target.files?.[0]), (e.target.value = ''))} />
+          <PhotoSource
+            open={photoOpen}
+            onClose={() => setPhotoOpen(false)}
+            hasPhoto={!!p.photo}
+            onPick={pickPhoto}
+            onRemove={() => (didi.saveProfile({ photo: undefined }), setForm((x) => ({ ...x, photo: undefined })), toast({ message: 'Profile photo removed', tone: 'info' }))}
+          />
           <div className={s.completion}>
             <Ring value={pct} size={64} stroke={6} label={`Profile ${pct}% complete`} tone={pct === 100 ? 'green' : 'clay'} />
             <ul>

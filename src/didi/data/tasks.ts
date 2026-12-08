@@ -87,6 +87,8 @@ export interface Task {
   summary: string;
   description: string;
   category: string;
+  /** Task (ongoing work) or Event (a meeting, camp or session on a date). Defaults from the category. */
+  type?: TaskType;
   assignedBy: string;
   assignedOn: string;
   dueOn: string;
@@ -270,3 +272,8 @@ export function tasksIn(tasks: Task[], tab: TaskTab): Task[] {
   const list = tasks.filter((t) => tabOf(t.status) === tab);
   return tab === 'closed' ? list.sort((a, b) => b.dueOn.localeCompare(a.dueOn)) : list.sort((a, b) => a.dueOn.localeCompare(b.dueOn));
 }
+
+export type TaskType = 'task' | 'event';
+export const TASK_TYPE_LABEL: Record<TaskType, string> = { task: 'Task', event: 'Event' };
+/** Task or Event: as set by Kisani Urjaa, else events are the tasks filed under Events. */
+export const taskType = (t: Pick<Task, 'type' | 'category'>): TaskType => t.type ?? (t.category === 'Events' ? 'event' : 'task');

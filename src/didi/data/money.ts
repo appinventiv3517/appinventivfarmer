@@ -28,15 +28,16 @@ export const TRANSACTIONS: Transaction[] = [
   { id: 'TX-90145', title: 'Partner payout', reference: 'KU/PAY/2607/0427', amount: 4700, date: daysFromNow(-68, 12, 10), method: 'Bank transfer', account: 'SBI ···· 4821' },
 ];
 
-export type TxnRange = '30' | '90' | 'all';
+export type TxnRange = '30' | '90' | 'year' | 'all';
 export const TXN_RANGES: { value: TxnRange; label: string }[] = [
   { value: '30', label: '30 days' },
   { value: '90', label: '90 days' },
-  { value: 'all', label: 'All' },
+  { value: 'year', label: 'Year' },
+  { value: 'all', label: 'All time' },
 ];
 
 export function filterTxns(list: Transaction[], range: TxnRange, now = new Date()): Transaction[] {
-  const since = range === 'all' ? 0 : now.getTime() - Number(range) * 86_400_000;
+  const since = range === 'all' ? 0 : range === 'year' ? new Date(now.getFullYear(), 0, 1).getTime() : now.getTime() - Number(range) * 86_400_000;
   return list.filter((t) => new Date(t.date).getTime() >= since).sort((a, b) => b.date.localeCompare(a.date));
 }
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Crown, Info } from 'lucide-react';
 import { initials } from '@/lib/format';
-import { SectionTabs, Toggle } from '@/d3/ui/Controls';
+import { SectionTabs } from '@/d3/ui/Controls';
 import { SPRING_SOFT, SWAP } from '@/d3/motion/tokens';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { ErrorState, Note, Skel } from '../../ui/Blocks';
@@ -19,7 +19,7 @@ import s from './Leaderboard.module.css';
 
 export default function Leaderboard() {
   const [scope, setScope] = useState<Scope>('state');
-  const [period, setPeriod] = useState<Period>('month');
+  const period: Period = 'month';
   const load = useLoad('leaderboard');
   const { list, me } = board(scope, period);
   const top = list.slice(0, 3);
@@ -29,11 +29,10 @@ export default function Leaderboard() {
   const podiumWhere = (l: Pick<Leader, 'district' | 'state' | 'village'>) => (scope === 'mandal' ? l.village ?? l.district : scope === 'state' ? l.district : l.state);
   return (
     <Screen title="Leaderboard" backTo="/home">
-      <PageTitle kicker="Kisani Didis" title="Leaderboard" />
+      <PageTitle kicker="Kisani Didis · This month" title="Leaderboard" />
       <div className={s.page}>
         <div className={s.controls}>
           <SectionTabs label="Leaderboard scope" size="md" value={scope} onChange={setScope} items={SCOPE_TABS} />
-          <Toggle label="Period" value={period} onChange={setPeriod} options={[{ value: 'month', label: 'This month' }, { value: 'all', label: 'All time' }]} />
         </div>
 
         <motion.div className={s.mine} layout>

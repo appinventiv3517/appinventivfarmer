@@ -9,7 +9,7 @@ import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, SkelList, StatusTag } from '../../ui/Blocks';
 import { Ring, useLoad } from '../../ui/Kit';
-import { PickField } from '../../ui/PickField';
+import { MultiPickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
 import { useDidi, useFarmerVerification } from '../../store';
 import { FARMERS, FARMER_FILTERS, NO_FARMER_FILTERS, VERIFY_LABEL, VERIFY_TONE, activeFarmerFilters, completion, filterFarmers, type Farmer, type FarmerFilters, type VerifyStatus } from '../../data/farmers';
@@ -17,6 +17,8 @@ import { to } from '../../paths';
 import s from './Farmers.module.css';
 
 const VERIFY_OPTIONS: VerifyStatus[] = ['verified', 'unverified'];
+
+const countLabel = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
 export function FarmerCard({ f }: { f: Farmer }) {
   const pct = completion(f);
@@ -61,7 +63,7 @@ export default function Farmers() {
   const all = empty ? [] : FARMERS;
   const verifyOf = (f: Farmer) => overrides[f.id]?.status ?? f.verification.status;
   const villages = useMemo(() => [...new Set(FARMERS.map((f) => f.village))].sort(), []);
-  const list = filterFarmers(all, q, filters, 'all', verifyOf);
+  const list = filterFarmers(all, q, filters, verifyOf);
   const n = activeFarmerFilters(filters);
   const verifiedCount = all.filter((f) => verifyOf(f) === 'verified').length;
   const clear = () => (setQ(''), setFilters(NO_FARMER_FILTERS));
@@ -101,7 +103,7 @@ export default function Farmers() {
         )}
       </div>
 
-      <FilterSheet open={open} onClose={() => setOpen(false)} title="Filter farmers" value={filters} empty={NO_FARMER_FILTERS} onApply={setFilters} resultCount={(d) => filterFarmers(all, q, d, 'all', verifyOf).length}>
+      <FilterSheet open={open} onClose={() => setOpen(false)} title="Filter farmers" value={filters} empty={NO_FARMER_FILTERS} onApply={setFilters} resultCount={(d) => filterFarmers(all, q, d, verifyOf).length}>
         {(d, set) => (
           <>
             <FilterGroup label="Verification">
@@ -122,14 +124,14 @@ export default function Farmers() {
               ))}
             </FilterGroup>
             <FilterGroup label="Village" block>
-              <PickField
+              <MultiPickField
                 label="Village"
                 hideLabel
-                searchable
-                value={d.village === 'all' ? '' : d.village}
-                onChange={(v) => set({ ...d, village: v || 'all' })}
-                options={[{ value: '', label: 'All villages' }, ...villages.map((v) => ({ value: v, label: v, meta: `${FARMERS.filter((f) => f.village === v).length} farmers · ${FARMERS.find((f) => f.village === v)?.mandal ?? ''}` }))]}
-                placeholder="All villages"
+                noun="villages"
+                allLabel="All villages"
+                value={d.villages}
+                onChange={(v) => set({ ...d, villages: v })}
+                options={villages.map((v) => ({ value: v, label: v, meta: `${countLabel(FARMERS.filter((f) => f.village === v).length, 'farmer')} · ${FARMERS.find((f) => f.village === v)?.mandal ?? ''}` }))}
                 emptyText="No village found"
               />
             </FilterGroup>

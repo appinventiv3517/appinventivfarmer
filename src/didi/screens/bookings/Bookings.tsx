@@ -11,7 +11,7 @@ import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, Note, SkelList, StatusTag } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
 import { PickField } from '../../ui/PickField';
-import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
+import { DateRangeGroup, FilterButton, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
 import { useDidi } from '../../store';
 import { BOOKINGS, BOOKING_LABEL, BOOKING_TONE, acres, filterBookings, slotRange, type BookingFilter, type BookingStatus, type DidiBooking } from '../../data/bookings';
 import { farmerById } from '../../data/farmers';
@@ -152,15 +152,8 @@ export default function Bookings() {
       <FilterSheet open={open} onClose={() => setOpen(false)} title="Filter bookings" value={filters} empty={{ ...NONE, status: filters.status }} onApply={setFilters} resultCount={(d) => filterBookings(all, q, d, farmerName).length}>
         {(d, set) => (
           <>
-            <FilterGroup label="Crop">
-              <FilterChip on={!d.crop} onClick={() => set({ ...d, crop: undefined })}>
-                All crops
-              </FilterChip>
-              {crops.map((c) => (
-                <FilterChip key={c} on={d.crop === c} onClick={() => set({ ...d, crop: c })} count={all.filter((b) => b.crop === c).length}>
-                  {c}
-                </FilterChip>
-              ))}
+            <FilterGroup label="Crop" block>
+              <PickField label="Crop" hideLabel searchable value={d.crop ?? ''} onChange={(v) => set({ ...d, crop: v || undefined })} options={[{ value: '', label: 'All crops' }, ...crops.map((c) => ({ value: c, label: c, meta: `${all.filter((b) => b.crop === c).length} ${all.filter((b) => b.crop === c).length === 1 ? 'booking' : 'bookings'}` }))]} placeholder="All crops" emptyText="No crop found" />
             </FilterGroup>
             <FilterGroup label="Farmer" block>
               <PickField label="Farmer" hideLabel searchable value={d.farmerId ?? ''} onChange={(v) => set({ ...d, farmerId: v || undefined })} options={[{ value: '', label: 'All farmers' }, ...farmers]} placeholder="All farmers" emptyText="No farmer found" />
