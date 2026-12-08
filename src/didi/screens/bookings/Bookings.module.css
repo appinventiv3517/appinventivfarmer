@@ -24,7 +24,7 @@
 .list {
   display: grid;
   gap: 12px;
-  padding: 0 var(--fj3-gutter);
+  padding: 8px var(--fj3-gutter) 0;
 }
 .card {
   display: grid;

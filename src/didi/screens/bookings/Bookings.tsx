@@ -128,7 +128,7 @@ export default function Bookings() {
           <EmptyState animation="search" title="No bookings found" body={q ? `Nothing matches “${q}”. Search by booking number, like 4619, or by farmer name.` : 'No bookings match these filters.'} action={<Button variant="secondary" onClick={clear}>Clear search and filters</Button>} compact />
         ) : (
           <>
-            <p className={s.count} aria-live="polite">
+            <p className="sr-only" aria-live="polite">
               {list.length === all.length ? `All ${list.length} bookings` : `${list.length} of ${all.length} bookings`}
             </p>
             <motion.ul className={s.list} initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
