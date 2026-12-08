@@ -24,34 +24,10 @@ import s from './Farmers.module.css';
 
 type Tab = 'overview' | 'land' | 'address';
 
-function Plot({ land }: { land: FarmerLand }) {
-  const pts = land.shape.map(([x, y]) => `${x},${y}`).join(' ');
-  const fenced = landStatus(land) === 'fenced';
-  return (
-    <svg viewBox="0 0 100 100" className={s.plot} role="img" aria-label={fenced ? `Boundary of ${land.name}, ${land.shape.length} points` : `${land.name}, boundary not drawn`}>
-      <defs>
-        <pattern id={`g-${land.id}`} width="8" height="8" patternUnits="userSpaceOnUse">
-          <path d="M0 8 8 0" stroke="rgba(61,106,58,0.18)" strokeWidth="1.2" />
-        </pattern>
-      </defs>
-      <rect width="100" height="100" fill="var(--fj3-surface-2)" />
-      <polygon points={pts} fill={fenced ? `url(#g-${land.id})` : 'none'} stroke={fenced ? 'var(--fj3-success-solid)' : 'var(--fj3-fg-3)'} strokeWidth="2" strokeDasharray={fenced ? undefined : '4 3'} strokeLinejoin="round" />
-      {fenced && land.shape.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" fill="var(--fj3-success-solid)" stroke="#fff" strokeWidth="1" />)}
-      {landStatus(land) === 'tagged' && (
-        <g transform="translate(50 56)">
-          <path d="M0 0 C -6 -8, -8 -12, -8 -16 A 8 8 0 1 1 8 -16 C 8 -12, 6 -8, 0 0Z" fill="var(--fj3-info-fg)" />
-          <circle cy="-16" r="3" fill="#fff" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
 function LandCard({ land, farmerId }: { land: FarmerLand; farmerId: string }) {
   const st = landStatus(land);
   return (
     <article className={s.land}>
-      <Plot land={land} />
       <div className={s.landBody}>
         <div className={s.landTop}>
           <strong>{land.name}</strong>
@@ -68,9 +44,11 @@ function LandCard({ land, farmerId }: { land: FarmerLand; farmerId: string }) {
             ...(land.geo ? [{ label: 'Location', value: <span className="didi-num">{land.geo.lat.toFixed(4)}° N, {land.geo.lng.toFixed(4)}° E</span> }, { label: st === 'fenced' ? 'Geo-fenced on' : 'Geo-tagged on', value: `${formatDate(land.geo.taggedOn, 'medium')}${st === 'fenced' ? ` · ${land.shape.length} points` : ''}` }] : []),
           ]}
         />
-        <Button size="sm" variant={st === 'fenced' ? 'secondary' : 'primary'} icon={st === 'fenced' ? <PenLine aria-hidden /> : <MapPinned aria-hidden />} to={`/farmers/${farmerId}/lands/tag?land=${land.id}`}>
-          {st === 'fenced' ? 'Redraw boundary' : st === 'tagged' ? 'Draw land boundary' : 'Tag this land'}
-        </Button>
+        <div className={s.landAction}>
+          <Button size="sm" variant={st === 'fenced' ? 'secondary' : 'primary'} icon={st === 'fenced' ? <PenLine aria-hidden /> : <MapPinned aria-hidden />} to={`/farmers/${farmerId}/lands/tag?land=${land.id}`}>
+            {st === 'fenced' ? 'Redraw boundary' : st === 'tagged' ? 'Draw land boundary' : 'Tag this land'}
+          </Button>
+        </div>
       </div>
     </article>
   );
@@ -283,7 +261,12 @@ export default function FarmerDetail() {
                 </>
               )}
               {tab === 'land' && (
-                <Section title={`Registered land · ${acres} acres`} id="rl" aside={lands.length ? <FilterButton compact count={nLandFilters} onClick={() => setFilterOpen(true)} /> : undefined}>
+                <Section id="rl">
+                  {lands.length > 0 && (
+                    <div className={s.landTools}>
+                      <FilterButton count={nLandFilters} onClick={() => setFilterOpen(true)} />
+                    </div>
+                  )}
                   {!lands.length ? (
                     <EmptyState animation="pin" title="No land registered" body="Add land on your next visit to this farmer." compact />
                   ) : shownLands.length ? (

@@ -208,14 +208,14 @@
 .landBody {
   display: grid;
   gap: 4px;
-  padding: 14px 4px 4px;
+  padding: 16px 4px 4px;
 }
 .landTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 14px;
+  padding: 0 18px;
 }
 .landTop strong {
   font: var(--fj3-sub);
@@ -454,8 +454,12 @@
   display: grid;
   gap: 12px;
 }
-.landBody > a,
-.landBody > button {
-  justify-self: start;
-  margin: 8px 14px 14px;
+.landAction {
+  display: flex;
+  padding: 4px 18px 16px;
+}
+.landTools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
 }
