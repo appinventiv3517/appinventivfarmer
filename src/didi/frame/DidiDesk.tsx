@@ -27,7 +27,7 @@ export function DidiDesk() {
       </div>
       <p className={s.name}>Kisani Partner</p>
       {confirming ? (
-        <div className={s.confirm} role="group" aria-label="Reset prototype">
+        <div className={s.confirm} role="group" aria-label="Reset app data">
           <p className={s.confirmText}>Clear every change and start again from the welcome screens?</p>
           <div className={s.confirmRow}>
             <button type="button" className={`${s.btn} ${s.btnDanger}`} onClick={reset} autoFocus>
@@ -40,7 +40,7 @@ export function DidiDesk() {
         </div>
       ) : (
         <button type="button" className={s.btn} onClick={() => setConfirming(true)}>
-          <RotateCcw aria-hidden /> Reset prototype
+          <RotateCcw aria-hidden /> Reset app data
         </button>
       )}
     </aside>

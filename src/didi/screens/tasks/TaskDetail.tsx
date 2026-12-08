@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertTriangle, Check, ClipboardList, Clock, FlaskConical, History, Info, Play, Plus, RotateCcw, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, ClipboardList, Clock, History, Info, Play, Plus, RotateCcw, ShieldCheck } from 'lucide-react';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { Sheet } from '@/d3/ui/Sheet';
 import { useToast } from '@/d3/ui/Toast';
@@ -13,7 +13,6 @@ import { Facts, Ring, Section } from '../../ui/Kit';
 import { didi, useDidi } from '../../store';
 import { STATUS_EXPLAIN, STATUS_LABEL, STATUS_TONE, actionsFor, completedOn, lastReview, progressOf, scoreOf } from '../../data/tasks';
 import { to } from '../../paths';
-import { IS_DEMO } from '../../demo';
 import { dueLabel } from './TaskCard';
 import s from './Tasks.module.css';
 
@@ -143,21 +142,6 @@ export default function TaskDetail() {
           </Link>
         </Section>
 
-        {IS_DEMO && waiting && (
-          <div className={s.demoBox}>
-            <p>
-              <FlaskConical aria-hidden /> Prototype only: stand in for Kisani Urjaa’s review.
-            </p>
-            <div className={s.footRow}>
-              <Button variant="secondary" icon={<X aria-hidden />} onClick={() => (didi.reviewTask(task.id, 'rejected', 5, 'Some proof photos are unclear. Retake them in daylight and resubmit.'), toast({ message: `${task.id} rejected (prototype)`, tone: 'info' }))}>
-                Reject
-              </Button>
-              <Button block icon={<Check aria-hidden />} onClick={() => (didi.reviewTask(task.id, 'approved', 8, 'Good work. Approved.'), toast({ message: `${task.id} approved (prototype)`, tone: 'success' }))}>
-                Approve
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
 
       <Sheet

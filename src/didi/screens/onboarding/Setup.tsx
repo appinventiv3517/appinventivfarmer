@@ -226,11 +226,6 @@ export default function Setup() {
                     <DocSide side="Back" doc={basic.doc} value={basic.back} onChange={(v) => (setBasic({ ...basic, back: v }), clear('back'))} error={false} />
                   </div>
                 )}
-                {basic.doc && (
-                  <button type="button" className={s.demo} onClick={() => setBasic({ ...basic, front: 'pdf', back: 'pdf' })}>
-                    Demo: use sample document scans
-                  </button>
-                )}
                 <TextField label="ID number" required prefix={<IdCard aria-hidden className={s.fi} />} placeholder="Enter ID number" value={basic.idNumber} onChange={(e) => (setBasic({ ...basic, idNumber: e.target.value }), clear('idNumber'))} error={err.idNumber} autoCapitalize="characters" />
                 <section className={s.group}>
                   <h3>Add your details</h3>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Bell, BellRing, CircleHelp, FileText, FlaskConical, Info, KeyRound, Languages, LogOut, Phone, Trophy, Type, UserRound, Wallet, Tractor } from 'lucide-react';
+import { Bell, BellRing, CircleHelp, FileText, Info, KeyRound, Languages, LogOut, Phone, Trophy, Type, UserRound, Wallet, Tractor } from 'lucide-react';
 import { LANGUAGE_CATALOG } from '@/services/store';
 import { initials } from '@/lib/format';
 import { Sheet } from '@/d3/ui/Sheet';
@@ -72,12 +72,11 @@ export default function Profile() {
           <Row icon={<Info aria-hidden />} title="About us" to="/profile/info/about" />
           <Row icon={<FileText aria-hidden />} title="Privacy policy" to="/profile/info/privacy" />
           <Row icon={<FileText aria-hidden />} title="Terms & conditions" to="/profile/info/terms" />
-          <Row icon={<FlaskConical aria-hidden />} title="Prototype controls" subtitle="Loading and error states, demo review" to="/profile/prototype" />
         </RowGroup>
         <RowGroup>
           <Row icon={<LogOut aria-hidden />} title="Log out" danger onClick={() => setLogout(true)} chevron={false} />
         </RowGroup>
-        <p className={s.version}>Kisani Partner · prototype</p>
+        <p className={s.version}>Kisani Partner · Version 1.0</p>
       </div>
 
       <Sheet open={textOpen} onClose={() => setTextOpen(false)} kicker="Display" title="Text size">

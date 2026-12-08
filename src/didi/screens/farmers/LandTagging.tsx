@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Crosshair, Footprints, LocateFixed, MapPin, Minus, Navigation, PenLine, Plus, Save, Sprout, Trash2, Undo2, X } from 'lucide-react';
+import { AlertTriangle, Crosshair, LocateFixed, MapPin, Minus, Navigation, PenLine, Plus, Save, Sprout, Trash2, Undo2, X } from 'lucide-react';
 import { BackButton } from '@/d3/ui/BackButton';
 import { useToast } from '@/d3/ui/Toast';
 import { useStatusTone } from '@/lib/statusTone';
@@ -12,7 +12,7 @@ import { didi, useLands } from '../../store';
 import { farmerById, type FarmerLand } from '../../data/farmers';
 import { LAND_STATUS_LABEL, LAND_STATUS_TONE, landStatus, polygonAcres } from '../../data/lands';
 import { useNav } from '../../nav';
-import { GPS_ACCURACY_M, M_PER_UNIT, NEAR_M, START, WORLD, landCenter, landPolygon, metres, scenery, toLandUnits, toLatLng } from './landMap';
+import { GPS_ACCURACY_M, M_PER_UNIT, NEAR_M, WORLD, landCenter, landPolygon, metres, scenery, toLandUnits, toLatLng } from './landMap';
 import s from './LandTagging.module.css';
 
 type Pt = [number, number];
@@ -49,7 +49,6 @@ export default function LandTagging() {
 
   const initial = Math.max(0, lands.findIndex((l) => l.id === params.get('land')));
   const [sel, setSel] = useState(initial);
-  const [me, setMe] = useState<Pt>(START);
   const [cam, setCam] = useState<Cam>(() => ({ x: landCenter(initial)[0], y: landCenter(initial)[1] + 60, z: 1 }));
   const [size, setSize] = useState({ w: 390, h: 700 });
   const [far, setFar] = useState<number | null>(null);
@@ -101,6 +100,8 @@ export default function LandTagging() {
   const goBack = () => (location.key !== 'default' ? navigate(-1) : nav(`/farmers/${f.id}?tab=land`, { replace: true }));
   const land = lands[sel];
   const center = landCenter(sel);
+  /** Your position from the phone's GPS. This build places you at the chosen land; wire it to the device location in production. */
+  const me: Pt = [center[0] - 4, center[1] + 6];
   const distance = metres(me, center);
   const near = distance <= NEAR_M;
   const vw = size.w / cam.z;
@@ -121,20 +122,6 @@ export default function LandTagging() {
     if (near) return true;
     setFar(distance);
     return false;
-  };
-  const walk = () => {
-    const from = me;
-    const to: Pt = [center[0] - 4, center[1] + 6];
-    const t0 = performance.now();
-    const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / 900);
-      setMe([from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]);
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    setFar(null);
-    fly(center, 2);
-    toast({ message: `Demo: you’re now at ${land.name}`, tone: 'info' });
   };
   const tagLocation = () => {
     if (!needNear()) return;
@@ -287,9 +274,6 @@ export default function LandTagging() {
                 <span className={s.alertActions}>
                   <button type="button" onClick={goToLand}>
                     <Navigation aria-hidden /> Show on map
-                  </button>
-                  <button type="button" onClick={walk}>
-                    <Footprints aria-hidden /> Demo: walk there
                   </button>
                 </span>
               </span>

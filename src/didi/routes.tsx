@@ -48,13 +48,11 @@ const AddBankAccount = page(() => import('./screens/transactions/AddBankAccount'
 const Leaderboard = page(() => import('./screens/leaderboard/Leaderboard'));
 const Profile = page(() => import('./screens/profile/Profile'));
 const MyProfile = page(() => import('./screens/profile/MyProfile'));
-const Verify = page(() => import('./screens/profile/Verify'));
 const Language = page(() => import('./screens/profile/Language'));
 const Password = page(() => import('./screens/profile/Password'));
 const Info = page(() => import('./screens/profile/Info'));
 const Faqs = page(() => import('./screens/profile/Faqs'));
 const Contact = page(() => import('./screens/profile/Contact'));
-const Prototype = page(() => import('./screens/profile/Prototype'));
 
 function RootRedirect() {
   const session = useDidi((s) => s.session);
@@ -110,13 +108,11 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="weather" element={authed(<Weather />)} />
         <Route path="profile" element={authed(<Profile />)} />
         <Route path="profile/me" element={authed(<MyProfile />)} />
-        <Route path="profile/verify" element={authed(<Verify />)} />
         <Route path="profile/language" element={authed(<Language />)} />
         <Route path="profile/password" element={authed(<Password />)} />
         <Route path="profile/info/:doc" element={authed(<Info />)} />
         <Route path="profile/faqs" element={authed(<Faqs />)} />
         <Route path="profile/contact" element={authed(<Contact />)} />
-        <Route path="profile/prototype" element={authed(<Prototype />)} />
         <Route path="*" element={<Navigate to={to('/')} replace />} />
       </Route>
     </Routes>

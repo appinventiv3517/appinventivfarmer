@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
-import { Bell, CalendarClock, ChevronRight, CloudSun, Languages, LogIn, LogOut, MapPin, QrCode, Tractor, Trophy, Wallet } from 'lucide-react';
+import { Bell, RefreshCw, CalendarClock, ChevronRight, CloudSun, Languages, LogIn, LogOut, MapPin, QrCode, Tractor, Trophy, Wallet } from 'lucide-react';
 import { formatCurrency, formatTime, greeting, initials } from '@/lib/format';
 import { LANGUAGE_CATALOG } from '@/services/store';
 import { Sheet } from '@/d3/ui/Sheet';
@@ -25,7 +25,7 @@ import { TRANSACTIONS, filterTxns, totals } from '../../data/money';
 import { board, MY_MANDAL, type Scope } from '../../data/leaderboard';
 import { hoursLabel, workedMinutes } from '../../data/attendance';
 import { dayDiff } from '../../data/dates';
-import { useWeather } from '../../data/useWeather';
+import { refreshWeather, useWeather } from '../../data/useWeather';
 import { CheckSheet } from '../attendance/CheckSheet';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
@@ -52,7 +52,7 @@ function LanguageButton() {
       </IconButton>
       <Sheet open={open} onClose={() => setOpen(false)} kicker="App language" title="Choose your language">
         <LanguageList value={lang} onChange={pick} />
-        <p className={s.langNote}>Screens are in English in this prototype. Your choice is saved, and screens will switch once translations are reviewed by native speakers.</p>
+        <p className={s.langNote}>Your choice is saved. Screens switch to this language as soon as it’s available; until then they’re in English.</p>
       </Sheet>
     </>
   );
@@ -133,6 +133,19 @@ function WeatherCard() {
         <Skel h={40} style={{ marginTop: 12 }} />
       </div>
     );
+  if (w === 'unavailable')
+    return (
+      <div className={`${s.card} ${s.wxOff}`}>
+        <CloudSun aria-hidden className={s.wxIcon} />
+        <span>
+          <strong>Weather isn’t available right now</strong>
+          <small>Check your internet connection and try again.</small>
+        </span>
+        <Button size="sm" variant="secondary" icon={<RefreshCw aria-hidden />} onClick={refreshWeather}>
+          Try again
+        </Button>
+      </div>
+    );
   const rainMax = Math.max(0, ...w.hourly.map((h) => h.rainChance));
   const tip = sprayAdvisory(w.current, rainMax);
   return (
@@ -141,7 +154,6 @@ function WeatherCard() {
         <span className={s.wxPlace}>
           <MapPin aria-hidden /> {w.locationName}
         </span>
-        {w.source === 'sample' && <span className={s.sample}>Sample forecast</span>}
       </div>
       <div className={s.wxMain}>
         <span className={s.temp}>{Math.round(w.current.tempC)}°</span>

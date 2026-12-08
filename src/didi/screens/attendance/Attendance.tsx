@@ -70,7 +70,7 @@ export default function Attendance() {
               <MapPin aria-hidden /> {today.place}
               {today.inProof && (
                 <span className="didi-num">
-                  · {today.inProof.lat.toFixed(4)}° N, {today.inProof.lng.toFixed(4)}° E{today.inProof.sampleLocation ? ' (sample)' : ''}
+                  · {today.inProof.lat.toFixed(4)}° N, {today.inProof.lng.toFixed(4)}° E
                 </span>
               )}
             </p>

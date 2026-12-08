@@ -6,7 +6,8 @@ import { WeatherGlyph } from '@/d3/screens/home/Weather';
 import w from '@/d3/screens/home/Weather.module.css';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
-import { Note, Skel } from '../../ui/Blocks';
+import { EmptyState, Note, Skel } from '../../ui/Blocks';
+import type { Weather as WeatherData } from '@/types';
 import { useWeather, refreshWeather } from '../../data/useWeather';
 import s from './Weather.module.css';
 
@@ -29,6 +30,8 @@ export default function Weather() {
           <Skel h={80} r="var(--r-lg)" />
           <Skel h={260} r="var(--r-xl)" />
         </div>
+      ) : weather === 'unavailable' ? (
+        <EmptyState animation="search" title="Weather isn’t available right now" body="Check your internet connection and try again." action={<Button variant="secondary" icon={<RefreshCw aria-hidden />} onClick={refreshWeather}>Try again</Button>} />
       ) : (
         <WeatherBody weather={weather} />
       )}
@@ -36,7 +39,7 @@ export default function Weather() {
   );
 }
 
-function WeatherBody({ weather }: { weather: NonNullable<ReturnType<typeof useWeather>> }) {
+function WeatherBody({ weather }: { weather: WeatherData }) {
   const rainMax = Math.max(0, ...weather.hourly.map((h) => h.rainChance));
   const tip = sprayAdvisory(weather.current, rainMax);
   const max = Math.max(...weather.daily.map((d) => d.maxC));
@@ -46,7 +49,7 @@ function WeatherBody({ weather }: { weather: NonNullable<ReturnType<typeof useWe
       <div className={s.card}>
         <p className={s.place}>
           <MapPin aria-hidden /> {weather.locationName}
-          <span>{weather.source === 'live' ? `Live · updated ${formatRelative(weather.updatedAt).toLowerCase()}` : 'Sample forecast'}</span>
+          <span>Updated {formatRelative(weather.updatedAt).toLowerCase()}</span>
         </p>
         <div className={w.now}>
           <span className={w.nowTemp}>
@@ -116,16 +119,7 @@ function WeatherBody({ weather }: { weather: NonNullable<ReturnType<typeof useWe
         </ul>
       </section>
 
-      {weather.source === 'sample' ? (
-        <div className={s.source}>
-          <p>Live weather couldn’t be reached, so this is a sample forecast.</p>
-          <Button variant="secondary" size="sm" icon={<RefreshCw aria-hidden />} onClick={refreshWeather}>
-            Try again
-          </Button>
-        </div>
-      ) : (
-        <p className={s.source}>Forecast from Open-Meteo.</p>
-      )}
+      <p className={s.source}>Forecast from Open-Meteo.</p>
     </div>
   );
 }

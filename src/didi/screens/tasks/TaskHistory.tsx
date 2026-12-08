@@ -124,7 +124,7 @@ export default function TaskHistory() {
       <Sheet open={!!view} onClose={() => setView(null)} kicker="Proof" title={view?.name ?? ''}>
         {view && (
           <div className={s.viewer}>
-            {view.kind === 'photo' && view.url ? <img src={view.url} alt={view.name} /> : view.kind === 'photo' && view.slot ? <Photo id={view.slot} ratio="4/3" alt={view.name} /> : <p className={s.description}>This {view.kind} was uploaded as proof. Files open in the full app once it is connected to Kisani Urjaa’s servers.</p>}
+            {view.kind === 'photo' && view.url ? <img src={view.url} alt={view.name} /> : view.kind === 'photo' && view.slot ? <Photo id={view.slot} ratio="4/3" alt={view.name} /> : <p className={s.description}>This {view.kind} was uploaded as proof. A preview isn’t available for this file.</p>}
           </div>
         )}
       </Sheet>

@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FlaskConical } from 'lucide-react';
 import { checkPassword } from '@/lib/password';
 import { validatePhone } from '@/lib/validation';
 import { api } from '@/services/api';
@@ -12,7 +11,6 @@ import { useToast } from '@/d3/ui/Toast';
 import { SWAP } from '@/d3/motion/tokens';
 import s from '@/d3/screens/onboarding/Onboarding.module.css';
 import { Button } from '../../ui/Button';
-import { Note } from '../../ui/Blocks';
 import { didi, getDidi } from '../../store';
 import { DIDI_DEMO } from '../../data/didi';
 import { useNav } from '../../nav';
@@ -133,9 +131,6 @@ export default function Login() {
       <p className={s.switchLine}>
         Don’t have an account?<Link to={to('/signup')}>Sign up</Link>
       </p>
-      <Note tone="info" icon={<FlaskConical aria-hidden />} title="Demo account" action={<Button size="sm" variant="secondary" onClick={enter}>Log in as demo Didi</Button>}>
-        User ID <strong>{DIDI_DEMO.partnerId}</strong> · password <strong>{DIDI_DEMO.password}</strong>, or mobile <strong>{DIDI_DEMO.phone.slice(0, 5)} {DIDI_DEMO.phone.slice(5)}</strong> with OTP {DIDI_DEMO.otp}.
-      </Note>
     </AuthShell>
   );
 }

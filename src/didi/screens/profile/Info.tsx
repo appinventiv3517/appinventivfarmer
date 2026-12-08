@@ -9,7 +9,7 @@ import { useNav } from '../../nav';
 import { PartnerLogo } from '../../ui/PartnerLogo';
 import { Photo } from '@/d3/photo/Photo';
 import { Screen, PageTitle } from '../../layout/Screen';
-import { EmptyState, Note } from '../../ui/Blocks';
+import { EmptyState } from '../../ui/Blocks';
 import s from './Profile.module.css';
 
 const DOCS: Record<string, { title: string; kicker: string; sections: { h: string; p: string }[] }> = {
@@ -119,11 +119,6 @@ export default function Info() {
             </div>
           ))}
         </div>
-        {doc !== 'about' && (
-          <div className={s.gutter}>
-            <Note tone="warning">Placeholder summary for the prototype. Kisani Urjaa will provide the final, reviewed text.</Note>
-          </div>
-        )}
         {doc === 'privacy' && <DeleteAccount />}
       </div>
     </Screen>

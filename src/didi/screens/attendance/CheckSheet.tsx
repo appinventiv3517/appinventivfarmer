@@ -10,9 +10,7 @@ import { hoursLabel, workedMinutes, type CheckProof } from '../../data/attendanc
 import { isoDay } from '../../data/dates';
 import s from './Attendance.module.css';
 
-const IS_DEMO = import.meta.env.MODE.startsWith('demo');
 /** Prototype only: stands in when the browser can't share a location (e.g. inside a preview frame). Buldhana district. */
-const SAMPLE_LOCATION = { lat: 20.5293, lng: 76.1842 };
 
 type Loc = { state: 'finding' } | { state: 'found'; lat: number; lng: number; sample?: boolean } | { state: 'none'; reason: string };
 
@@ -44,8 +42,7 @@ function useLocation(active: boolean) {
     return () => clearTimeout(timer);
   }, [active, attempt]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  const useSample = useCallback(() => setLoc({ state: 'found', ...SAMPLE_LOCATION, sample: true }), []);
-  return { loc, retry, useSample };
+  return { loc, retry };
 }
 
 /** Square-crops and shrinks a camera photo to a small JPEG, so it fits in the record on this device. */
@@ -75,7 +72,7 @@ async function shrinkSelfie(file: File, px = 320): Promise<string> {
  * the record. Used on Home and Attendance.
  */
 export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: boolean; onClose: () => void }) {
-  const { loc, retry, useSample } = useLocation(open);
+  const { loc, retry } = useLocation(open);
   const [selfie, setSelfie] = useState<string | null>(null);
   const [selfieErr, setSelfieErr] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -183,7 +180,7 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
                 </>
               ) : loc.state === 'found' ? (
                 <>
-                  <strong>{loc.sample ? 'Sample location (demo)' : 'Location captured'}</strong>
+                  <strong>Location captured</strong>
                   <small className="didi-num">
                     {loc.lat.toFixed(4)}° N, {loc.lng.toFixed(4)}° E
                   </small>
@@ -201,11 +198,6 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
               <Button variant="secondary" block icon={<RefreshCw aria-hidden />} onClick={retry}>
                 Try again
               </Button>
-              {IS_DEMO && (
-                <Button variant="ghost" block onClick={useSample}>
-                  Use sample location (demo)
-                </Button>
-              )}
             </div>
           )}
         </div>

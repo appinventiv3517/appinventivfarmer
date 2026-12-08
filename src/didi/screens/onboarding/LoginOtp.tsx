@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { maskPhone } from '@/lib/password';
-import { OtpForm } from '@/d3/screens/onboarding/OtpForm';
+import { OtpForm } from '../../ui/OtpForm';
 import s from '@/d3/screens/onboarding/Onboarding.module.css';
 import { didi, getDidi } from '../../store';
 import { useNav } from '../../nav';

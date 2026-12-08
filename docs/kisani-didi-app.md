@@ -46,7 +46,7 @@ It reuses Ver 3's design system and leaves the Farmer App (`src/d3`) untouched.
 | Notifications | Categories: new task, deadline, review, farmers, bookings (with the booking number, opening the booking), attendance, payments, announcements. Read and unread, mark all read, filters, and tapping opens the related screen |
 | My transactions | Two tabs. Transactions: credited total, payment count and last credited date; period All time or Year (pick the year); payment list and detail (no status: every record is a credit). Bank accounts: list (account ending in ····, bank, IFSC, Primary tag), add more than one account (account number, holder name, bank, branch, IFSC, with checks and a duplicate check; optional Make primary), each account's details with Make primary and Remove (not for the primary account) |
 | Weather | From the Home weather card (View all): place and source, temperature, condition, feels like, humidity, wind, rain, tip for farmers, next 12 hours, next 7 days; sample forecast with Try again when live data can't be reached |
-| Profile | Profile card with role, Partner ID, farm manager and completion (no identity-verification tag, banner or row). My profile: Personal, Contact (mobile), Additional details (father's or spouse's name, family member's mobile, email, highest education; editable), Farm manager with call, Work area; edit and photo. Notifications on/off switch. Language, password, text size, About, Privacy policy with Delete account (confirm, then the account is cleared and the app returns to the welcome screens), Terms, FAQs, Contact, Prototype controls, Log out |
+| Profile | Profile card with role, Partner ID, farm manager and completion (no identity-verification tag, banner or row). My profile: Personal, Contact (mobile), Additional details (father's or spouse's name, family member's mobile, email, highest education; editable), Farm manager with call, Work area; edit and photo. Notifications on/off switch. Language, password, text size, About, Privacy policy with Delete account (confirm, then the account is cleared and the app returns to the welcome screens), Terms, FAQs, Contact, Log out |
 
 ## Rules kept to
 
@@ -60,3 +60,14 @@ It reuses Ver 3's design system and leaves the Farmer App (`src/d3`) untouched.
   - Ram Prasad Yadav, the Farmer App's sample farmer, is one of her farmers.
 - **Language:** the Didi app is English only for now. Language choice is saved, and Hindi and Marathi need native-speaker review before they are added.
 - **Demo login:** Partner ID `KD00001`, password `didi1234`, or mobile `90000 00001` with OTP `123456`.
+
+## Release-ready build (no demo labels)
+
+The app shows no demo, prototype or sample wording. Hand-off notes for developers:
+
+- Test login (hard-coded in `src/didi/data/didi.ts`, `DIDI_DEMO`): User ID **KD00001**, password **didi1234**; or mobile **9000000001** with OTP **123456**. Replace with the real auth API.
+- OTP entry is `src/didi/ui/OtpForm.tsx` (the Farmer App form without its prototype note).
+- Weather: if Open-Meteo can't be reached, Home and the Weather screen say it isn't available, with Try again. No made-up forecast is shown.
+- Land geo-tagging: the map is illustrated and your position is placed at the chosen land (`me` in `LandTagging.tsx`). Wire it to device GPS and satellite tiles; the 10 m rule and its message are already in place.
+- Attendance check-in needs the phone's location; there is no sample-location fallback.
+- Task reviews and farmer data come from sample data in `src/didi/data/*`; replace with the Kisani Urjaa APIs. Loading and error states are simulated in `useLoad` (`src/didi/ui/Kit.tsx`).

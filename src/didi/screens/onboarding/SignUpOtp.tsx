@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { maskPhone } from '@/lib/password';
-import { OtpForm } from '@/d3/screens/onboarding/OtpForm';
+import { OtpForm } from '../../ui/OtpForm';
 import { Done } from '@/d3/screens/onboarding/Done';
 import s from '@/d3/screens/onboarding/Onboarding.module.css';
 import { useNav } from '../../nav';
