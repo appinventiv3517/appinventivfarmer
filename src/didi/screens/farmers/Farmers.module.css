@@ -460,8 +460,6 @@
 }
 .landTools {
   display: flex;
-  justify-content: flex-end;
-  margin: -8px 0 4px;
 }
 .landTools > button {
   min-height: 40px;

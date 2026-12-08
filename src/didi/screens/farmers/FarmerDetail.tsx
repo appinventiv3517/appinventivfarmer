@@ -261,12 +261,7 @@ export default function FarmerDetail() {
                 </>
               )}
               {tab === 'land' && (
-                <Section id="rl">
-                  {lands.length > 0 && (
-                    <div className={s.landTools}>
-                      <FilterButton count={nLandFilters} onClick={() => setFilterOpen(true)} />
-                    </div>
-                  )}
+                <Section title="Registered land" id="rl" aside={lands.length > 0 ? <span className={s.landTools}><FilterButton count={nLandFilters} onClick={() => setFilterOpen(true)} /></span> : undefined}>
                   {!lands.length ? (
                     <EmptyState animation="pin" title="No land registered" body="Add land on your next visit to this farmer." compact />
                   ) : shownLands.length ? (
