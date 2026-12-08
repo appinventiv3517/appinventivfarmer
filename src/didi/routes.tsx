@@ -42,6 +42,7 @@ const Attendance = page(() => import('./screens/attendance/Attendance'));
 const MyQr = page(() => import('./screens/myqr/MyQr'));
 const Transactions = page(() => import('./screens/transactions/Transactions'));
 const TransactionDetail = page(() => import('./screens/transactions/TransactionDetail'));
+const LandTagging = page(() => import('./screens/farmers/LandTagging'));
 const Weather = page(() => import('./screens/weather/Weather'));
 const AddBankAccount = page(() => import('./screens/transactions/AddBankAccount'));
 const Leaderboard = page(() => import('./screens/leaderboard/Leaderboard'));
@@ -92,6 +93,7 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="tasks/:id/history" element={authed(<TaskHistory />)} />
         <Route path="tasks/:id/progress" element={authed(<AddProgress />)} />
         <Route path="farmers" element={authed(<Farmers />)} />
+        <Route path="farmers/:id/lands/tag" element={authed(<LandTagging />)} />
         <Route path="farmers/:id" element={authed(<FarmerDetail />)} />
         <Route path="farmers/:id/collection" element={authed(<Cycles />)} />
         <Route path="farmers/:id/collection/:cid" element={authed(<CycleDetail />)} />

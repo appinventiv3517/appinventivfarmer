@@ -2,8 +2,9 @@ import { useSyncExternalStore } from 'react';
 import { readJSON, writeJSON, removeKey } from '@/lib/storage';
 import { DIDI_PROFILE, type DidiProfile } from './data/didi';
 import { SAMPLE_TASKS, type Proof, type Task } from './data/tasks';
-import { type Farmer, type FarmerVerification, type VerifyMethod } from './data/farmers';
+import { type Farmer, type FarmerLand, type FarmerVerification, type VerifyMethod } from './data/farmers';
 import { SAMPLE_ACCOUNTS, type BankAccount, type BankDraft } from './data/bank';
+import { withTag, type LandTag } from './data/lands';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
 import { INITIALLY_UNREAD } from './data/notifications';
 import { isoDay } from './data/dates';
@@ -64,6 +65,8 @@ export interface DidiState {
   collection: Cycle[];
   /** Bank accounts for payouts; one is primary. */
   bankAccounts: BankAccount[];
+  /** Land locations and boundaries captured on this device, by `farmerId:landId`. */
+  landTags: Record<string, LandTag>;
   /** Prototype controls: show loading, error and empty states on demand. */
   demo: { slow: boolean; fail: boolean; empty: boolean };
   /** Sample-data version: when it changes, sample tasks are refreshed. */
@@ -88,6 +91,7 @@ function initial(): DidiState {
     farmerVerify: {},
     collection: SAMPLE_CYCLES,
     bankAccounts: SAMPLE_ACCOUNTS,
+    landTags: {},
     demo: { slow: false, fail: false, empty: false },
     dataVersion: DATA_VERSION,
   };
@@ -179,6 +183,11 @@ export const didi = {
   createAccount: (a: Pick<NewAccount, 'userId' | 'phone' | 'passwordHash'>) => set((s) => ({ ...s, session: { ...s.session, onboarded: true }, newAccount: { ...a, createdAt: new Date().toISOString(), step: 1 } })),
   saveSetup: (patch: Partial<NewAccount>) => set((s) => (s.newAccount ? { ...s, newAccount: { ...s.newAccount, ...patch } } : s)),
 
+  /* ---------- Land geo-tagging ---------- */
+  /** Saves a location pin (no shape) or a drawn boundary for a farmer's land. */
+  tagLand: (farmerId: string, landId: string, tag: Omit<LandTag, 'taggedOn' | 'by'>) =>
+    set((s) => ({ ...s, landTags: { ...s.landTags, [`${farmerId}:${landId}`]: { ...tag, taggedOn: new Date().toISOString(), by: `${s.profile.name} (KD)` } } })),
+
   /* ---------- Bank accounts ---------- */
   /** Adds an account; the first one, or one marked primary, becomes the primary account. Returns its ID. */
   addBankAccount: (d: BankDraft, makePrimary: boolean) => {
@@ -254,6 +263,12 @@ export const didi = {
     set(() => initial());
   },
 };
+
+/** A farmer's lands, with locations and boundaries tagged on this device. */
+export function useLands(f: Farmer | undefined): FarmerLand[] {
+  const tags = useDidi((s) => s.landTags);
+  return f ? f.lands.map((l) => withTag(l, tags[`${f.id}:${l.id}`])) : [];
+}
 
 /** A farmer's verification, including changes made on this device. */
 export function useFarmerVerification(f: Farmer | undefined): FarmerVerification | undefined {

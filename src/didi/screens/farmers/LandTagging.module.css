@@ -1,0 +1,359 @@
+/* Land geo-tagging: full-screen map with floating controls, on the Ver 3 tokens. */
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #6c7647;
+  color: var(--fj3-fg);
+}
+.map {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.drawing {
+  cursor: crosshair;
+}
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.land {
+  cursor: pointer;
+}
+.bubbleTitle {
+  font: 700 13px/1 var(--font);
+  fill: #2a241c;
+}
+.bubbleSub {
+  font: 500 11px/1 var(--font);
+  fill: #6b6153;
+}
+
+/* ---------- Top ---------- */
+.top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: calc(var(--safe-top) + 12px) var(--fj3-gutter) 0;
+  pointer-events: none;
+}
+.top > * {
+  pointer-events: auto;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 14px 6px 6px;
+  border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--fj3-surface) 94%, transparent);
+  box-shadow: var(--fj3-shadow-2);
+  backdrop-filter: blur(8px);
+}
+.titles {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.titles strong {
+  font: var(--fj3-sub);
+}
+.titles small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--fj3-surface) 92%, transparent);
+  box-shadow: var(--fj3-shadow-1);
+  font: 700 0.75rem/1 var(--font);
+  color: var(--fj3-fg-2);
+}
+.gps svg {
+  width: 14px;
+  height: 14px;
+  color: #2f6fb0;
+}
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-2), inset 0 0 0 1.5px var(--fj3-danger-solid);
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}
+.alert > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--fj3-danger-fg);
+}
+.alert > span {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+.alert strong {
+  font: var(--fj3-label);
+  color: var(--fj3-danger-fg);
+}
+.alertActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.alertActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: var(--fj3-surface-2);
+  font: var(--fj3-caption);
+  font-weight: 700;
+  color: var(--fj3-fg);
+}
+.alertActions svg {
+  width: 14px;
+  height: 14px;
+}
+.alertClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px 0 0;
+  border-radius: 50%;
+  color: var(--fj3-fg-2);
+}
+.alertClose svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Map tools ---------- */
+.tools {
+  position: absolute;
+  right: var(--fj3-gutter);
+  top: 50%;
+  display: grid;
+  gap: 8px;
+  transform: translateY(-80%);
+}
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-2);
+  color: var(--fj3-fg);
+}
+.tools svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Bottom ---------- */
+.bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 10px;
+  padding-bottom: calc(var(--safe-bottom) + 16px);
+  pointer-events: none;
+}
+.bottom > * {
+  pointer-events: auto;
+}
+.goTo {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-right: var(--fj3-gutter);
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-2);
+  font: var(--fj3-caption);
+  font-weight: 700;
+  color: var(--fj3-link);
+}
+.goTo svg {
+  width: 16px;
+  height: 16px;
+}
+.rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 4px var(--fj3-gutter);
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > .slide:only-child {
+  width: 100%;
+}
+.slide {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  width: calc(100% - 28px);
+  padding: 14px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-2);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+.slideOn {
+  box-shadow: var(--fj3-shadow-2), inset 0 0 0 2px var(--fj3-primary);
+}
+.slideTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.slideIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--fj3-success-bg);
+  color: var(--fj3-success-fg);
+}
+.slideIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.slideText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.slideText strong {
+  font: var(--fj3-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.slideTop > :last-child {
+  flex: none;
+}
+.slideText small,
+.slideMeta {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.slideMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.slideMeta svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.slideActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+.slideActions > :first-child:not(:last-child) {
+  flex: 0 0 auto;
+}
+.drawPanel {
+  display: grid;
+  gap: 10px;
+  margin: 0 var(--fj3-gutter);
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-2);
+}
+.drawTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.drawTop > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.drawTop strong {
+  font: var(--fj3-heading);
+}
+.drawTop small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.drawBtns {
+  display: flex;
+  gap: 8px;
+}
+.drawBtns button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fj3-surface-2);
+  color: var(--fj3-fg);
+}
+.drawBtns button:disabled {
+  opacity: 0.4;
+}
+.drawBtns svg {
+  width: 20px;
+  height: 20px;
+}
+.drawHint {
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}
+.slideActions > * {
+  min-width: 0;
+}
+.slideText small {
+  white-space: nowrap;
+}

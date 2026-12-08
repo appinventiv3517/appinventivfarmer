@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronRight, ClipboardList, Circle, MapPin, MapPinOff, MessageCircle, Phone, Sprout, Tractor } from 'lucide-react';
+import { Check, ChevronRight, ClipboardList, Circle, MapPin, MapPinned, MapPinOff, MessageCircle, PenLine, Phone, Sprout, Tractor } from 'lucide-react';
 import { formatDate, formatPhone, initials } from '@/lib/format';
 import { SectionTabs } from '@/d3/ui/Controls';
 import { SWAP } from '@/d3/motion/tokens';
@@ -10,7 +11,10 @@ import { EmptyState, ErrorState, Skel, StatusTag } from '../../ui/Blocks';
 import { Facts, Ring, Section, useLoad } from '../../ui/Kit';
 import { PROFILE_STEPS, VERIFY_LABEL, VERIFY_TONE, completion, farmerById, type FarmerLand } from '../../data/farmers';
 import { BOOKING_LABEL, BOOKING_TONE, bookingsFor } from '../../data/bookings';
-import { useDidi, useFarmerVerification } from '../../store';
+import { useDidi, useFarmerVerification, useLands } from '../../store';
+import { LAND_STATUS, LAND_STATUS_LABEL, LAND_STATUS_TONE, NO_CROP, NO_LAND_FILTER, filterLands, landStatus, type LandFilter, type LandStatus } from '../../data/lands';
+import { FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
+import { MultiPickField } from '../../ui/PickField';
 import { STEPS, isComplete, submittedCount } from '../../data/collection';
 import { CycleProgress, StepGrid } from '../collection/parts';
 import cs from '../collection/Collection.module.css';
@@ -22,36 +26,38 @@ type Tab = 'overview' | 'land' | 'address';
 
 function Plot({ land }: { land: FarmerLand }) {
   const pts = land.shape.map(([x, y]) => `${x},${y}`).join(' ');
+  const fenced = landStatus(land) === 'fenced';
   return (
-    <svg viewBox="0 0 100 100" className={s.plot} role="img" aria-label={land.geo ? `Boundary of ${land.name}, ${land.geo.points} points` : `${land.name}, boundary not captured`}>
+    <svg viewBox="0 0 100 100" className={s.plot} role="img" aria-label={fenced ? `Boundary of ${land.name}, ${land.shape.length} points` : `${land.name}, boundary not drawn`}>
       <defs>
         <pattern id={`g-${land.id}`} width="8" height="8" patternUnits="userSpaceOnUse">
           <path d="M0 8 8 0" stroke="rgba(61,106,58,0.18)" strokeWidth="1.2" />
         </pattern>
       </defs>
       <rect width="100" height="100" fill="var(--fj3-surface-2)" />
-      <polygon points={pts} fill={land.geo ? `url(#g-${land.id})` : 'none'} stroke={land.geo ? 'var(--fj3-success-solid)' : 'var(--fj3-fg-3)'} strokeWidth="2" strokeDasharray={land.geo ? undefined : '4 3'} strokeLinejoin="round" />
-      {land.geo && land.shape.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" fill="var(--fj3-success-solid)" stroke="#fff" strokeWidth="1" />)}
+      <polygon points={pts} fill={fenced ? `url(#g-${land.id})` : 'none'} stroke={fenced ? 'var(--fj3-success-solid)' : 'var(--fj3-fg-3)'} strokeWidth="2" strokeDasharray={fenced ? undefined : '4 3'} strokeLinejoin="round" />
+      {fenced && land.shape.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" fill="var(--fj3-success-solid)" stroke="#fff" strokeWidth="1" />)}
+      {landStatus(land) === 'tagged' && (
+        <g transform="translate(50 56)">
+          <path d="M0 0 C -6 -8, -8 -12, -8 -16 A 8 8 0 1 1 8 -16 C 8 -12, 6 -8, 0 0Z" fill="var(--fj3-info-fg)" />
+          <circle cy="-16" r="3" fill="#fff" />
+        </g>
+      )}
     </svg>
   );
 }
 
-function LandCard({ land }: { land: FarmerLand }) {
+function LandCard({ land, farmerId }: { land: FarmerLand; farmerId: string }) {
+  const st = landStatus(land);
   return (
     <article className={s.land}>
       <Plot land={land} />
       <div className={s.landBody}>
         <div className={s.landTop}>
           <strong>{land.name}</strong>
-          {land.geo ? (
-            <StatusTag tone="success" icon={<MapPin aria-hidden />}>
-              Geo-tagged
-            </StatusTag>
-          ) : (
-            <StatusTag tone="warning" icon={<MapPinOff aria-hidden />}>
-              Not geo-tagged
-            </StatusTag>
-          )}
+          <StatusTag tone={LAND_STATUS_TONE[st]} icon={st === 'none' ? <MapPinOff aria-hidden /> : <MapPin aria-hidden />}>
+            {LAND_STATUS_LABEL[st]}
+          </StatusTag>
         </div>
         <Facts
           items={[
@@ -59,11 +65,46 @@ function LandCard({ land }: { land: FarmerLand }) {
             { label: 'Area', value: `${land.areaAcres} acres` },
             { label: 'Ownership', value: land.ownership },
             { label: 'Crop', value: land.crop ? `${land.crop.name} · ${land.crop.season}` : 'Not recorded' },
-            ...(land.geo ? [{ label: 'Location', value: <span className="didi-num">{land.geo.lat.toFixed(4)}° N, {land.geo.lng.toFixed(4)}° E</span> }, { label: 'Tagged on', value: `${formatDate(land.geo.taggedOn, 'medium')} · ${land.geo.points} points` }] : []),
+            ...(land.geo ? [{ label: 'Location', value: <span className="didi-num">{land.geo.lat.toFixed(4)}° N, {land.geo.lng.toFixed(4)}° E</span> }, { label: st === 'fenced' ? 'Geo-fenced on' : 'Geo-tagged on', value: `${formatDate(land.geo.taggedOn, 'medium')}${st === 'fenced' ? ` · ${land.shape.length} points` : ''}` }] : []),
           ]}
         />
+        <Button size="sm" variant={st === 'fenced' ? 'secondary' : 'primary'} icon={st === 'fenced' ? <PenLine aria-hidden /> : <MapPinned aria-hidden />} to={`/farmers/${farmerId}/lands/tag?land=${land.id}`}>
+          {st === 'fenced' ? 'Redraw boundary' : st === 'tagged' ? 'Draw land boundary' : 'Tag this land'}
+        </Button>
       </div>
     </article>
+  );
+}
+
+/** Geo-tag land summary on the farmer overview, as in the design: counts by status and Tag now. */
+function TagSummary({ lands, farmerId }: { lands: FarmerLand[]; farmerId: string }) {
+  const n = (st: LandStatus) => lands.filter((l) => landStatus(l) === st).length;
+  const pending = n('none') + n('tagged');
+  return (
+    <div className={s.tagCard}>
+      <div className={s.tagTop}>
+        <span>
+          <strong>Geo-tag land</strong>
+          <small>{lands.length ? (pending ? `${pending} of ${lands.length} still to geo-fence` : 'All land is geo-fenced') : 'No land registered yet'}</small>
+        </span>
+        {lands.length > 0 && (
+          <Button size="sm" variant={pending ? 'primary' : 'secondary'} icon={<MapPinned aria-hidden />} to={`/farmers/${farmerId}/lands/tag`}>
+            {pending ? 'Tag now' : 'View map'}
+          </Button>
+        )}
+      </div>
+      {lands.length > 0 && (
+        <ul className={s.tagCounts}>
+          {LAND_STATUS.map((st) => (
+            <li key={st} className={s[`tc_${st}`]}>
+              <span className={s.tcDot} aria-hidden />
+              <small>{LAND_STATUS_LABEL[st]}</small>
+              <strong className="didi-num">{n(st)}</strong>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -75,6 +116,9 @@ export default function FarmerDetail() {
   const load = useLoad(`farmer-${id}`);
   const verification = useFarmerVerification(f);
   const allCycles = useDidi((st) => st.collection);
+  const lands = useLands(f);
+  const [landFilter, setLandFilter] = useState<LandFilter>(NO_LAND_FILTER);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   if (!f)
     return (
@@ -88,7 +132,10 @@ export default function FarmerDetail() {
   const bookings = bookingsFor(f.id);
   const cycles = allCycles.filter((c) => c.farmerId === f.id).sort((a, b) => b.no - a.no);
   const current = cycles.find((c) => !isComplete(c)) ?? cycles[0];
-  const tagged = f.lands.filter((l) => l.geo);
+  const tagged = lands.filter((l) => l.geo);
+  const shownLands = filterLands(lands, landFilter);
+  const landCrops = [...new Set(lands.map((l) => l.crop?.name ?? NO_CROP))].sort((a, b) => (a === NO_CROP ? 1 : b === NO_CROP ? -1 : a.localeCompare(b)));
+  const nLandFilters = (landFilter.status !== 'all' ? 1 : 0) + (landFilter.crops.length ? 1 : 0);
 
   return (
     <Screen
@@ -150,6 +197,7 @@ export default function FarmerDetail() {
               {tab === 'overview' && (
                 <>
                   <VerifyCard f={f} />
+                  <TagSummary lands={lands} farmerId={f.id} />
                   <Section title="Data collection" id="dc">
                     {current ? (
                       <Link to={to(`/farmers/${f.id}/collection/${current.id}`)} className={cs.cycle} style={{ color: 'inherit', textDecoration: 'none' }}>
@@ -235,8 +283,37 @@ export default function FarmerDetail() {
                 </>
               )}
               {tab === 'land' && (
-                <Section title={`Registered land · ${acres} acres`} id="rl">
-                  {f.lands.length ? f.lands.map((l) => <LandCard key={l.id} land={l} />) : <EmptyState animation="pin" title="No land registered" body="Add land on your next visit to this farmer." compact />}
+                <Section title={`Registered land · ${acres} acres`} id="rl" aside={lands.length ? <FilterButton compact count={nLandFilters} onClick={() => setFilterOpen(true)} /> : undefined}>
+                  {!lands.length ? (
+                    <EmptyState animation="pin" title="No land registered" body="Add land on your next visit to this farmer." compact />
+                  ) : shownLands.length ? (
+                    <div className={s.landList}>
+                      {shownLands.map((l) => (
+                        <LandCard key={l.id} land={l} farmerId={f.id} />
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState animation="search" title="No land matches" body="Try another status or crop." action={<Button variant="secondary" onClick={() => setLandFilter(NO_LAND_FILTER)}>Clear filters</Button>} compact />
+                  )}
+                  <FilterSheet open={filterOpen} onClose={() => setFilterOpen(false)} title="Filter land" value={landFilter} empty={NO_LAND_FILTER} onApply={setLandFilter}>
+                    {(d, set) => (
+                      <>
+                        <FilterGroup label="Status">
+                          <FilterChip on={d.status === 'all'} onClick={() => set({ ...d, status: 'all' })}>
+                            All
+                          </FilterChip>
+                          {LAND_STATUS.map((st) => (
+                            <FilterChip key={st} on={d.status === st} onClick={() => set({ ...d, status: st })} count={lands.filter((l) => landStatus(l) === st).length}>
+                              {LAND_STATUS_LABEL[st]}
+                            </FilterChip>
+                          ))}
+                        </FilterGroup>
+                        <FilterGroup label="Crop" block>
+                          <MultiPickField label="Crop" hideLabel noun="crops" allLabel="All crops" value={d.crops} onChange={(v) => set({ ...d, crops: v })} options={landCrops.map((c) => ({ value: c, label: c === NO_CROP ? 'No crop recorded' : c, meta: `${lands.filter((l) => (l.crop?.name ?? NO_CROP) === c).length} land` }))} emptyText="No crop found" />
+                        </FilterGroup>
+                      </>
+                    )}
+                  </FilterSheet>
                 </Section>
               )}
               {tab === 'address' && (

@@ -301,3 +301,32 @@ describe('task type', () => {
     expect(types.filter(([c]) => c !== 'Events').every(([, ty]) => ty === 'task')).toBe(true);
   });
 });
+
+describe('land geo-tagging', () => {
+  it('sorts land into geo-fenced, geo-tagged and not geo-fenced, and filters by status and crop', async () => {
+    const { landStatus, filterLands, NO_LAND_FILTER, polygonAcres } = await import('../data/lands');
+    const lands = FARMERS.flatMap((f) => f.lands);
+    const by = (st: string) => lands.filter((l) => landStatus(l) === st);
+    expect(by('fenced').length).toBeGreaterThan(0);
+    expect(by('tagged').length).toBeGreaterThan(0);
+    expect(by('none').length).toBeGreaterThan(0);
+    expect(filterLands(lands, { ...NO_LAND_FILTER, status: 'tagged' }).every((l) => l.geo && l.geo.points === 0)).toBe(true);
+    expect(filterLands(lands, { status: 'all', crops: ['Paddy'] }).every((l) => l.crop?.name === 'Paddy')).toBe(true);
+    expect(filterLands(lands, { status: 'all', crops: ['none'] }).every((l) => !l.crop)).toBe(true);
+    // A 100 m × 100 m square is about 2.47 acres.
+    expect(polygonAcres([[0, 0], [100, 0], [100, 100], [0, 100]])).toBeCloseTo(2.47, 2);
+  });
+  it('saves a pin and then a drawn boundary for a land', async () => {
+    const { landStatus, withTag } = await import('../data/lands');
+    const f = farmerById('KU-F-10262')!;
+    const l = f.lands[0];
+    expect(landStatus(l)).toBe('none');
+    didi.tagLand(f.id, l.id, { lat: 20.1, lng: 76.1, shape: [] });
+    expect(landStatus(withTag(l, getDidi().landTags[`${f.id}:${l.id}`]))).toBe('tagged');
+    didi.tagLand(f.id, l.id, { lat: 20.1, lng: 76.1, shape: [[10, 10], [90, 10], [90, 90], [10, 90]], drawnAcres: 1.7 });
+    const tagged = withTag(l, getDidi().landTags[`${f.id}:${l.id}`]);
+    expect(landStatus(tagged)).toBe('fenced');
+    expect(tagged.shape).toHaveLength(4);
+    expect(getDidi().landTags[`${f.id}:${l.id}`].by).toContain('(KD)');
+  });
+});

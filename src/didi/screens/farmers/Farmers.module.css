@@ -378,3 +378,84 @@
   display: block;
   margin-top: 4px;
 }
+
+/* Geo-tag land summary (overview) */
+.tagCard {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
+}
+.tagTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tagTop > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tagTop strong {
+  font: var(--fj3-sub);
+}
+.tagTop small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.tagTop > :last-child {
+  flex: none;
+}
+.tagCounts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--fj3-line);
+}
+.tagCounts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--fj3-line);
+}
+.tagCounts li:last-child {
+  border-bottom: 0;
+}
+.tagCounts small {
+  flex: 1;
+  font: var(--fj3-label);
+  color: var(--fj3-fg);
+}
+.tagCounts strong {
+  font: var(--fj3-sub);
+}
+.tcDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.tc_fenced .tcDot {
+  background: #3d8b3a;
+}
+.tc_tagged .tcDot {
+  background: #2f6fb0;
+}
+.tc_none .tcDot {
+  background: #c46a2a;
+}
+.landList {
+  display: grid;
+  gap: 12px;
+}
+.landBody > a,
+.landBody > button {
+  justify-self: start;
+  margin: 8px 14px 14px;
+}
