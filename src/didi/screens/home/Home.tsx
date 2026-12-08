@@ -206,7 +206,7 @@ export default function Home() {
   const awaiting = BOOKINGS.filter((b) => b.status === 'pending' || b.status === 'cancel_requested').length;
   const latestBooking = [...BOOKINGS].sort((a, b) => (b.decidedAt ?? b.createdAt).localeCompare(a.decidedAt ?? a.createdAt))[0];
   const needsAction = tasks.find((t) => t.status === 'rejected');
-  const month = filterTxns(TRANSACTIONS, '30');
+  const month = filterTxns(TRANSACTIONS, 'last30');
   const sum = totals(month);
 
   return (

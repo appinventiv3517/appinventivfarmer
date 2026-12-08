@@ -26,19 +26,31 @@ export const TRANSACTIONS: Transaction[] = [
   { id: 'TX-90230', title: 'Partner payout', reference: 'KU/PAY/2608/0427', amount: 5200, date: daysFromNow(-38, 11, 30), method: 'Bank transfer', account: 'SBI ···· 4821', relatedTask: 'T-2547' },
   { id: 'TX-90199', title: 'Travel reimbursement', reference: 'KU/TRV/2608/0427', amount: 640, date: daysFromNow(-44, 15, 0), method: 'UPI', account: 'sumita@upi' },
   { id: 'TX-90145', title: 'Partner payout', reference: 'KU/PAY/2607/0427', amount: 4700, date: daysFromNow(-68, 12, 10), method: 'Bank transfer', account: 'SBI ···· 4821' },
+  { id: 'TX-88910', title: 'Partner payout', reference: 'KU/PAY/2512/0427', amount: 3900, date: daysFromNow(-372, 11, 0), method: 'Bank transfer', account: 'SBI ···· 4821' },
+  { id: 'TX-88702', title: 'Travel reimbursement', reference: 'KU/TRV/2511/0427', amount: 520, date: daysFromNow(-401, 15, 30), method: 'UPI', account: 'sumita@upi' },
 ];
 
-export type TxnRange = '30' | '90' | 'year' | 'all';
+/** The My transactions periods: everything, or one calendar year. */
+export type TxnRange = 'all' | 'year';
 export const TXN_RANGES: { value: TxnRange; label: string }[] = [
-  { value: '30', label: '30 days' },
-  { value: '90', label: '90 days' },
-  { value: 'year', label: 'Year' },
   { value: 'all', label: 'All time' },
+  { value: 'year', label: 'Year' },
 ];
 
-export function filterTxns(list: Transaction[], range: TxnRange, now = new Date()): Transaction[] {
-  const since = range === 'all' ? 0 : range === 'year' ? new Date(now.getFullYear(), 0, 1).getTime() : now.getTime() - Number(range) * 86_400_000;
-  return list.filter((t) => new Date(t.date).getTime() >= since).sort((a, b) => b.date.localeCompare(a.date));
+/** Years that have payments, newest first, always including this year. */
+export function txnYears(list: Transaction[], now = new Date()): number[] {
+  return [...new Set([now.getFullYear(), ...list.map((t) => new Date(t.date).getFullYear())])].sort((a, b) => b - a);
+}
+
+/** Records for All time, one calendar year, or the last 30 days (the Home card), newest first. */
+export function filterTxns(list: Transaction[], range: TxnRange | 'last30', year = new Date().getFullYear(), now = new Date()): Transaction[] {
+  const keep = (t: Transaction) => {
+    const d = new Date(t.date);
+    if (range === 'year') return d.getFullYear() === year;
+    if (range === 'last30') return d.getTime() >= now.getTime() - 30 * 86_400_000;
+    return true;
+  };
+  return list.filter(keep).sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** Sum and count of the listed records. A plain total of what is shown, not a calculation of earnings. */

@@ -6,7 +6,7 @@ import { NOTIFICATIONS } from '../data/notifications';
 import { didi, getDidi } from '../store';
 import { SAMPLE_CYCLES, STEP_ORDER, isComplete, missing, nextStep, stepDef, submittedCount } from '../data/collection';
 import { SAMPLE_TASKS, actionsFor, completedOn, taskType, lastReview, progressOf, scoreOf, tabOf, tasksIn } from '../data/tasks';
-import { TRANSACTIONS, filterTxns, totals } from '../data/money';
+import { TRANSACTIONS, filterTxns, totals, txnYears } from '../data/money';
 import { board } from '../data/leaderboard';
 import { sampleAttendance, workedMinutes } from '../data/attendance';
 import { isDidiPath, to } from '../paths';
@@ -78,7 +78,10 @@ describe('transactions', () => {
   it('filters by status and range, newest first', () => {
     const all = filterTxns(TRANSACTIONS, 'all');
     const now = new Date('2026-12-08T12:00:00');
-    expect(filterTxns(TRANSACTIONS, 'year', now).every((t) => new Date(t.date).getFullYear() === 2026)).toBe(true);
+    expect(filterTxns(TRANSACTIONS, 'year', 2026, now).every((t) => new Date(t.date).getFullYear() === 2026)).toBe(true);
+    const years = txnYears(TRANSACTIONS, now);
+    expect(years[0]).toBe(2026);
+    expect(years.reduce((n, y) => n + filterTxns(TRANSACTIONS, 'year', y, now).length, 0)).toBe(TRANSACTIONS.length);
     expect(all).toHaveLength(TRANSACTIONS.length);
     expect(all[0].date >= all[all.length - 1].date).toBe(true);
   });

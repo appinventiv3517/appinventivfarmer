@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDownLeft, ChevronRight, Info, Landmark, Plus, Star, Trash2 } from 'lucide-react';
 import { formatCurrency, formatDate } from '@/lib/format';
-import { SectionTabs, Toggle } from '@/d3/ui/Controls';
+import { Chip, ChipRow, SectionTabs, Toggle } from '@/d3/ui/Controls';
 import { SWAP } from '@/d3/motion/tokens';
 import { Sheet } from '@/d3/ui/Sheet';
 import { useToast } from '@/d3/ui/Toast';
@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, Note, SkelList, StatusTag } from '../../ui/Bloc
 import { Section, useLoad } from '../../ui/Kit';
 import { didi, useDidi } from '../../store';
 import { lastFour, type BankAccount } from '../../data/bank';
-import { TRANSACTIONS, TXN_RANGES, filterTxns, totals, type TxnRange } from '../../data/money';
+import { TRANSACTIONS, TXN_RANGES, filterTxns, totals, txnYears, type TxnRange } from '../../data/money';
 import { to } from '../../paths';
 import s from './Transactions.module.css';
 
@@ -127,10 +127,12 @@ type Tab = 'txns' | 'accounts';
 export default function Transactions() {
   const [params, setParams] = useSearchParams();
   const tab: Tab = params.get('tab') === 'accounts' ? 'accounts' : 'txns';
-  const [range, setRange] = useState<TxnRange>('90');
+  const [range, setRange] = useState<TxnRange>('all');
+  const years = txnYears(TRANSACTIONS);
+  const [year, setYear] = useState(years[0]);
   const load = useLoad('txns');
   const accounts = useDidi((st) => st.bankAccounts.length);
-  const list = filterTxns(TRANSACTIONS, range);
+  const list = filterTxns(TRANSACTIONS, range, year);
   const sum = totals(list);
   return (
     <Screen title="My transactions" backTo="/home">
@@ -156,8 +158,8 @@ export default function Transactions() {
           ) : (
             <motion.div key="txns" className={s.pane} {...SWAP}>
               <div className={s.summary}>
-                <span className={s.kicker}>Credited · {TXN_RANGES.find((r) => r.value === range)?.label}</span>
-                <motion.strong key={`${range}-${sum.credited}`} className={s.total} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+                <span className={s.kicker}>Credited · {range === 'year' ? year : 'All time'}</span>
+                <motion.strong key={`${range}-${year}-${sum.credited}`} className={s.total} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
                   {formatCurrency(sum.credited)}
                 </motion.strong>
                 <div className={s.split}>
@@ -167,13 +169,22 @@ export default function Transactions() {
                   </span>
                   <span>
                     <small>Last credited</small>
-                    <strong>{sum.last ? formatDate(sum.last, 'short') : '—'}</strong>
+                    <strong>{sum.last ? formatDate(sum.last, 'medium') : '—'}</strong>
                   </span>
                 </div>
               </div>
 
               <div className={s.filters}>
-                <Toggle label="Date range" value={range} onChange={setRange} options={TXN_RANGES} />
+                <Toggle label="Period" value={range} onChange={setRange} options={TXN_RANGES} />
+                {range === 'year' && (
+                  <ChipRow label="Year" className={s.years}>
+                    {years.map((y) => (
+                      <Chip key={y} selected={year === y} onClick={() => setYear(y)} count={filterTxns(TRANSACTIONS, 'year', y).length}>
+                        {y}
+                      </Chip>
+                    ))}
+                  </ChipRow>
+                )}
               </div>
 
               {load.status === 'loading' ? (
@@ -202,7 +213,7 @@ export default function Transactions() {
                   ))}
                 </ul>
               ) : (
-                <EmptyState animation="records" title="No transactions" body="Nothing was credited in this date range." action={<Button variant="secondary" onClick={() => setRange('all')}>Show all</Button>} compact />
+                <EmptyState animation="records" title="No transactions" body={`Nothing was credited in ${year}.`} action={<Button variant="secondary" onClick={() => setRange('all')}>Show all</Button>} compact />
               )}
               <div className={s.gutter}>
                 <Note tone="info" icon={<Info aria-hidden />}>
