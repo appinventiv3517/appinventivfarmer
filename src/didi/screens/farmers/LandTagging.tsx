@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Crosshair, Footprints, LocateFixed, MapPin, Minus, Navigation, PenLine, Plus, Save, Sprout, Trash2, Undo2, X } from 'lucide-react';
 import { BackButton } from '@/d3/ui/BackButton';
@@ -41,6 +41,8 @@ export default function LandTagging() {
   const f = farmerById(id);
   const lands = useLands(f);
   const nav = useNav();
+  const navigate = useNavigate();
+  const location = useLocation();
   const toast = useToast();
   useStatusTone('light');
   const scene = useMemo(scenery, []);
@@ -95,6 +97,8 @@ export default function LandTagging() {
       </Screen>
     );
 
+  /** Back to where the Didi came from (farmer overview or Land & crops), as on every other screen. */
+  const goBack = () => (location.key !== 'default' ? navigate(-1) : nav(`/farmers/${f.id}?tab=land`, { replace: true }));
   const land = lands[sel];
   const center = landCenter(sel);
   const distance = metres(me, center);
@@ -264,7 +268,7 @@ export default function LandTagging() {
 
       <header className={s.top}>
         <div className={s.bar}>
-          <BackButton tone="surface" onClick={() => (draw ? setDraw(null) : nav(`/farmers/${f.id}?tab=land`))} close={!!draw} />
+          <BackButton tone="surface" className={s.back} onClick={() => (draw ? setDraw(null) : goBack())} close={!!draw} />
           <span className={s.titles}>
             <strong>{draw ? 'Draw land boundary' : 'Land geo tagging'}</strong>
             <small>{draw ? `${land.name} · tap each corner in order` : f.name}</small>
