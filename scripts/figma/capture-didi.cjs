@@ -236,7 +236,7 @@ const HARVEST = [
   { route: 'profile', state: SIGNED, sel: 'button[class*="card"]', name: 'Card/Kind=profile', group: 'Cards' },
   { route: 'home', state: SIGNED, sel: '[class*="attend"]', name: 'Card/Kind=attendance', group: 'Home' },
   { route: 'home', state: SIGNED, sel: 'button[class*="scan"]', name: 'Card/Kind=my QR code', group: 'Home' },
-  { route: 'home', state: SIGNED, sel: 'a[href$="/weather"][class*="card"]', name: 'Card/Kind=weather', group: 'Home' },
+  { route: 'home', state: SIGNED, wait: 3500, sel: 'a[href$="/weather"][class*="card"]', name: 'Card/Kind=weather', group: 'Home' },
   { route: 'bookings/4619', state: SIGNED, sel: '[class*="ops"]', name: 'Card/Kind=assigned operators', group: 'Cards' },
   { route: 'login/otp', state: LOGGED_OUT, session: { [LOGIN_KEY]: { phone: '9000000001', purpose: 'login' } }, sel: '[class*="otpBoxes"]', name: 'OTP input', group: 'Inputs' },
   { route: 'setup/1', state: ACCOUNT(1), sel: '[class*="head"]', name: 'Setup progress', group: 'Patterns' },
