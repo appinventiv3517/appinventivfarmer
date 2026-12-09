@@ -289,7 +289,12 @@
           if (n.tagName === 'BR') segs.push({ text: '\n', cs, br: true });
           else {
             const c = getComputedStyle(n);
-            if (c.display !== 'none' && !(c.position === 'absolute' && n.getBoundingClientRect().width <= 1.5)) walkT(n, c);
+            if (c.display !== 'none' && !(c.position === 'absolute' && n.getBoundingClientRect().width <= 1.5)) {
+              // A margin between inline pieces becomes a real space, so "01" and a heading don't run together in Figma.
+              if (parseFloat(c.marginLeft) >= 3 && segs.length) segs.push({ text: ' ', cs: c });
+              walkT(n, c);
+              if (parseFloat(c.marginRight) >= 3) segs.push({ text: ' ', cs });
+            }
           }
         }
       }
@@ -343,14 +348,67 @@
       height: r.height - PX(cs.paddingTop) - PX(cs.paddingBottom) - PX(cs.borderTopWidth) - PX(cs.borderBottomWidth),
     };
   }
+  /*
+   * Client rects of inline text cover the font's content area, which is
+   * taller than the line box when line-height is tight. Figma places text by
+   * its line box, so convert: centre each line box on its content area.
+   */
+  function toLineBox(rects, lhCss) {
+    const l = Math.min(...rects.map((r) => r.left)), t = Math.min(...rects.map((r) => r.top));
+    const rr = Math.max(...rects.map((r) => r.right)), b = Math.max(...rects.map((r) => r.bottom));
+    const lh = lhCss && lhCss !== 'normal' ? parseFloat(lhCss) : null;
+    if (!lh) return { left: l, top: t, width: rr - l, height: b - t };
+    const tops = [...new Set(rects.map((r) => Math.round(r.top)))];
+    const lines = Math.max(1, tops.length);
+    const first = rects.filter((r) => Math.round(r.top) === tops[0]);
+    const ch = Math.max(...first.map((r) => r.height));
+    const top = t + (ch - lh) / 2;
+    return { left: l, top, width: rr - l, height: lines * lh };
+  }
+  /*
+   * Balanced and "pretty" wrapping (all h1–h3) isn't available in Figma, so
+   * keep the browser's line breaks: each new line starts on a hard break.
+   */
+  function hardBreaks(el, cs, chars, ranges) {
+    const style = cs.textWrapStyle || cs.textWrap || '';
+    if (!/balance|pretty/.test(style)) return { chars, ranges };
+    const tops = [];
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      const pcs = getComputedStyle(n.parentElement);
+      if (pcs.display === 'none') continue;
+      for (let i = 0; i < n.data.length; i++) {
+        if (/\s/.test(n.data[i])) continue;
+        range.setStart(n, i);
+        range.setEnd(n, i + 1);
+        const rc = range.getClientRects()[0];
+        if (rc) tops.push(rc.top);
+      }
+    }
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+    let out = '', k = 0, prevTop = null, shift = [];
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (/\s/.test(ch)) { out += ch; continue; }
+      const top = tops[k++];
+      if (prevTop != null && top != null && top - prevTop > lh / 2) {
+        if (out.endsWith(' ')) out = out.slice(0, -1) + '\n';
+        else { out += '\n'; shift.push(i); }
+      }
+      if (top != null) prevTop = top;
+      out += ch;
+    }
+    if (k !== tops.length) return { chars, ranges };
+    const moved = (pos) => pos + shift.filter((s) => s < pos).length;
+    return { chars: out, ranges: ranges.map((x) => ({ ...x, start: moved(x.start), end: moved(x.end) })) };
+  }
   function rangeRect(el) {
     const range = document.createRange();
     range.selectNodeContents(el);
     const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
     if (!rects.length) return null;
-    const l = Math.min(...rects.map((r) => r.left)), t = Math.min(...rects.map((r) => r.top));
-    const rr = Math.max(...rects.map((r) => r.right)), b = Math.max(...rects.map((r) => r.bottom));
-    return { left: l, top: t, width: rr - l, height: b - t };
+    return toLineBox(rects, getComputedStyle(el).lineHeight);
   }
 
   /* ---------- visuals of a box ---------- */
@@ -546,7 +604,8 @@
       layout(node, cs, { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, kids);
     } else if (isTextLeaf(el)) {
       const pre = /pre/.test(cs.whiteSpace);
-      const { chars, ranges } = collectText(el, pre);
+      const collected = collectText(el, pre);
+      const { chars, ranges } = pre ? collected : hardBreaks(el, cs, collected.chars, collected.ranges);
       const rr = rangeRect(el) || contentRect(el, cs);
       const cr = contentRect(el, cs);
       // multi-line text wraps at the element's content width
@@ -570,7 +629,8 @@
           range.selectNodeContents(n);
           const rects = [...range.getClientRects()].filter((x) => x.width > 0);
           if (!rects.length) continue;
-          const l = Math.min(...rects.map((x) => x.left)), t = Math.min(...rects.map((x) => x.top)), rr = Math.max(...rects.map((x) => x.right)), b = Math.max(...rects.map((x) => x.bottom));
+          const lb = toLineBox(rects, cs.lineHeight);
+          const l = lb.left, t = lb.top, rr = lb.left + lb.width, b = lb.top + lb.height;
           const box = { left: l, top: t, width: rr - l + 1, height: b - t };
           const chars = /pre/.test(cs.whiteSpace) ? n.data : n.data.replace(/\s+/g, ' ').trim();
           kids.push({ node: textNode(el, cs, box, chars, [], r, null), r: { left: l, top: t, right: rr, bottom: b }, abs: false, z: 0 });

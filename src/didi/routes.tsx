@@ -42,6 +42,8 @@ const Attendance = page(() => import('./screens/attendance/Attendance'));
 const MyQr = page(() => import('./screens/myqr/MyQr'));
 const Transactions = page(() => import('./screens/transactions/Transactions'));
 const TransactionDetail = page(() => import('./screens/transactions/TransactionDetail'));
+/** Development only: every component for the Figma export (scripts/figma/capture-didi.cjs). */
+const FigmaKit = import.meta.env.DEV ? lazy(() => import('./screens/system/FigmaKit')) : null;
 const LandTagging = page(() => import('./screens/farmers/LandTagging'));
 const Weather = page(() => import('./screens/weather/Weather'));
 const AddBankAccount = page(() => import('./screens/transactions/AddBankAccount'));
@@ -113,6 +115,7 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="profile/info/:doc" element={authed(<Info />)} />
         <Route path="profile/faqs" element={authed(<Faqs />)} />
         <Route path="profile/contact" element={authed(<Contact />)} />
+        {FigmaKit && <Route path="figma-kit" element={<FigmaKit />} />}
         <Route path="*" element={<Navigate to={to('/')} replace />} />
       </Route>
     </Routes>

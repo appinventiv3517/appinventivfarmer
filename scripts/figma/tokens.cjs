@@ -28,7 +28,8 @@ const TEXT = [
   ['Read', 'read'], ['Body', 'body'], ['Label', 'label'], ['Small', 'small'], ['Caption', 'caption'], ['Kicker', 'kicker', 'track-kicker', 'UPPER'], ['Numeral', 'numeral'],
 ];
 
-function buildStyles(t) {
+function buildStyles(t, opts = {}) {
+  const prefix = opts.prefix || 'Ver 3';
   const get = (n) => t['--fj3-' + n] || t['--' + n];
   const colors = [];
   for (const [group, names] of GROUPS) for (const n of names) {
@@ -38,12 +39,12 @@ function buildStyles(t) {
   const text = [];
   for (const [label, key, track, textCase] of TEXT) {
     const v = get(key);
-    const m = v && v.match(/^(\d+)\s+([\d.]+)(rem|px)\/([\d.]+)(px)?/);
+    const m = v && v.match(/^(\d+)\s+([\d.]+)(rem|px)\/([\d.]+)(px|rem)?/);
     if (!m) continue;
     const size = +m[2] * (m[3] === 'rem' ? 16 : 1);
-    const lh = m[5] ? +m[4] : +m[4] * size;
-    const ls = track ? parseFloat(get(track)) * size : 0;
-    text.push({ name: `Ver 3/${label}`, token: `--fj3-${key}`, fontFamily: 'Plus Jakarta Sans', fontWeight: Math.round(+m[1] / 100) * 100, cssWeight: +m[1], fontSize: size, lineHeight: Math.round(lh * 100) / 100, letterSpacing: Math.round(ls * 100) / 100, textCase: textCase || 'ORIGINAL' });
+    const lh = m[5] === 'px' ? +m[4] : m[5] === 'rem' ? +m[4] * 16 : +m[4] * size;
+    const ls = track && get(track) ? (parseFloat(get(track)) || 0) * size : 0;
+    text.push({ name: `${prefix}/${label}`, token: `--fj3-${key}`, fontFamily: 'Plus Jakarta Sans', fontWeight: Math.round(+m[1] / 100) * 100, cssWeight: +m[1], fontSize: size, lineHeight: Math.round(lh * 100) / 100, letterSpacing: Math.round(ls * 100) / 100, textCase: textCase || 'ORIGINAL' });
   }
   const effects = [];
   for (const n of ['shadow-1', 'shadow-2', 'shadow-3']) {

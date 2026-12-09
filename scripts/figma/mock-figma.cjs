@@ -62,6 +62,7 @@ class Node {
     counts[type] = (counts[type] || 0) + 1;
   }
   get width() { return this._w; } get height() { return this._h; }
+  resizeWithoutConstraints(w, h) { if (this.type !== 'SECTION') issue('resizeWithoutConstraints on ' + this.type); this.resize(w, h); }
   resize(w, h) { num(w, 'width'); num(h, 'height'); if (w < 0.01 || h < 0.01) issue('resize below 0.01'); this._w = w; this._h = h; }
   appendChild(c) { if (!(c instanceof Node)) issue('appendChild non-node'); if (c.parent) c.parent.children = c.parent.children.filter((x) => x !== c); this.children.push(c); c.parent = this; }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter((x) => x !== this); }
@@ -90,6 +91,7 @@ const props = {
 for (const k of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft']) props[k] = (n, v) => { num(v, k); if (v < 0) issue('negative ' + k); };
 const handler = {
   set(t, k, v) {
+    if (typeof k === 'string' && k.startsWith('_') && k in t) { t[k] = v; return true; }
     if (ENUM[k] && !ENUM[k].includes(v)) issue(`${k}=${v}`);
     if (props[k]) props[k](t, v);
     if (k in t && !(k in props) && !ENUM[k] && typeof t[k] !== 'function' && k !== 'name' && k !== 'x' && k !== 'y' && k !== 'description' && k !== 'paints' && k !== 'textAutoResize' && !k.startsWith('_')) { t[k] = v; return true; }
@@ -116,6 +118,7 @@ const figma = {
   createFrame: () => make('FRAME'),
   createComponent: () => make('COMPONENT'),
   createRectangle: () => make('RECTANGLE'),
+  createSection: () => make('SECTION'),
   createText: () => { const t = make('TEXT'); t._p.fontName = { family: 'Inter', style: 'Regular' }; return t; },
   createNodeFromSvg: (svg) => { if (!/^<svg[\s>]/.test(svg)) throw new Error('bad svg'); if (/currentColor/.test(svg)) issue('svg still has currentColor'); return make('FRAME'); },
   createPage: () => { const p = make('PAGE'); pages.push(p); return p; },
@@ -144,7 +147,7 @@ Object.assign(Node.prototype, {
   setRangeFontSize() {}, setRangeFills(s, e, p) { p.forEach((x) => checkPaint(x, 'range fill')); }, setRangeTextDecoration() {}, setRangeTextCase() {},
 });
 
-const code = fs.readFileSync(path.resolve(__dirname, '../../figma-plugin/code.js'), 'utf8');
+const code = fs.readFileSync(path.resolve(__dirname, '../..', process.env.PLUGIN_DIR || 'figma-plugin', 'code.js'), 'utf8');
 const ctx = vm.createContext({ figma, __html__: '', console, setTimeout, Promise, Math, JSON, Object, Array, Set, Map, String, Number, Error, Uint8Array });
 vm.runInContext(code, ctx);
 (async () => {
@@ -162,4 +165,23 @@ vm.runInContext(code, ctx);
   const walk = (n) => { if (n.type === 'FRAME' || n.type === 'COMPONENT') { frames++; if (n._p.layoutMode && n._p.layoutMode !== 'NONE') al++; } n.children.forEach(walk); };
   pages.forEach(walk);
   console.log(`auto layout frames: ${al}/${frames} (the rest are SVG icon frames)`);
+  // Section layout: screens on one top line, even gaps, sections stacked without overlap.
+  const screensPage = pages.find((p) => p.name === 'Screens');
+  if (screensPage) {
+    const secs = screensPage.children.filter((c) => c.type === 'SECTION');
+    const bad = [];
+    let prevBottom = -Infinity;
+    for (const s of secs) {
+      if (s.x !== 0) bad.push(`${s.name}: x ${s.x}`);
+      if (s.y < prevBottom) bad.push(`${s.name}: overlaps the section above`);
+      prevBottom = s.y + s.height;
+      const fr = s.children.filter((c) => c.type === 'FRAME');
+      const ys = new Set(fr.map((f) => f.y));
+      if (ys.size > 1) bad.push(`${s.name}: screens not on one line`);
+      for (let i = 1; i < fr.length; i++) if (fr[i].x - (fr[i - 1].x + fr[i - 1].width) !== 80) bad.push(`${s.name}: uneven gap before ${fr[i].name}`);
+      for (const f of fr) if (f.x + f.width > s.width || f.y + f.height > s.height) bad.push(`${s.name}: ${f.name} sticks out of the section`);
+    }
+    if (process.env.MOCK_DEBUG) for (const c of secs[0].children) console.log(c.type, c.name, c.x, c.y, c.width, c.height, 'section', secs[0].width, secs[0].height);
+    console.log(`sections: ${secs.length}, screens: ${secs.reduce((a, s) => a + s.children.filter((c) => c.type === 'FRAME').length, 0)}` + (bad.length ? '\nLAYOUT ISSUES:\n  ' + bad.join('\n  ') : ' · all aligned'));
+  }
 })();
