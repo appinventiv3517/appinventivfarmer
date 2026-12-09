@@ -158,7 +158,7 @@ export default function DesignSystem() {
               <StatusTag tone="danger">Rejected</StatusTag>
               <StatusTag tone="live">Live now</StatusTag>
             </div>
-            <TextField label="Quantity" suffix="kg" placeholder="250" error="Minimum order is 50 kg." defaultValue="20" />
+            <TextField label="Quantity" suffix="kg" placeholder="250" error="Enter a quantity greater than zero." defaultValue="0" />
             <Segments done={3} total={8} label="3 of 8" />
             <Tracker steps={[{ label: 'Placed', state: 'done' }, { label: 'Approval', state: 'current' }, { label: 'Dispatch', state: 'upcoming' }]} />
             <Receipt rows={[{ label: 'Subtotal', value: '₹25,000', formula: '250 kg × ₹100' }, { label: 'Delivery', value: '₹100' }, { label: 'Total', value: '₹25,100', total: true }]} />

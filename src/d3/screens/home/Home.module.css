@@ -498,3 +498,80 @@
   height: 30px;
 }
 
+
+/* ---------- My QR code: the farmer's ID card, one tap from Home (same as the Kisani Didi app) ---------- */
+.qrWrap {
+  margin: 16px var(--fj3-gutter) 0;
+}
+.qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-espresso);
+  color: #fff;
+  text-align: left;
+  box-shadow: var(--fj3-shadow-2);
+}
+.qrIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-md);
+  background: var(--fj3-apricot);
+  color: var(--fj3-espresso);
+}
+.qrIcon svg {
+  width: 26px;
+  height: 26px;
+}
+.qrText {
+  flex: 1;
+  font: var(--fj3-sub);
+}
+.qrArrow {
+  width: 22px;
+  height: 22px;
+  color: var(--fj3-apricot);
+}
+
+/* ---------- Field records: choose a crop when there are several ---------- */
+.cropList {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.cropRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+  text-align: left;
+}
+.cropText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.cropText strong {
+  font: var(--fj3-sub);
+}
+.cropText small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.cropSteps {
+  font: var(--fj3-caption);
+  color: var(--fj3-fg-2);
+  white-space: nowrap;
+}

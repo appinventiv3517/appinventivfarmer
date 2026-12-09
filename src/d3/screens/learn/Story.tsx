@@ -33,7 +33,7 @@ function Hero({ item }: { item: ContentItem }) {
         <div className={s.slides} onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} aria-label={slides.length > 1 ? `Photo ${index + 1} of ${slides.length}` : undefined}>
           {slides.map((sc, i) => (
             <div key={i} className={s.slide}>
-              <Photo id={i === 0 ? photoOf(item) : slotFor(sc)} src={sc.src} ratio="fill" shade="full" label="hero" drift={i === 0} priority={i === 0} />
+              <Photo id={i === 0 ? photoOf(item) : slotFor(sc)} src={sc.src} ratio="fill" shade="full" label="hero" fit="contain" priority={i === 0} />
             </div>
           ))}
         </div>

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Type, Bell, Bookmark, ClipboardList, FlaskConical, HelpCircle, Info, KeyRound, Languages, LayoutTemplate, LogOut, MessageCircle, Pencil, Repeat, ScrollText, ShieldCheck, Sprout, Tractor } from 'lucide-react';
+import { Type, Bell, BellRing, Bookmark, PawPrint, ClipboardList, FlaskConical, HelpCircle, Info, KeyRound, Languages, LayoutTemplate, LogOut, MessageCircle, Pencil, Repeat, ScrollText, ShieldCheck, Sprout, Tractor } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { actions, useStore, LANGUAGE_NAMES, TEXT_SIZES } from '@/services/store';
-import { Toggle } from '../../ui/Controls';
+import { Switch, Toggle } from '../../ui/Controls';
+import { useToast } from '../../ui/Toast';
 import { formatPhone, monthYear } from '@/lib/format';
 import { counterpartPath } from '@/app/DirectionSwitcher';
 import { Screen } from '../../layout/Screen';
@@ -30,6 +31,9 @@ export default function Account() {
   const [textOpen, setTextOpen] = useState(false);
   const textSize = useStore((st) => st.prefs.text);
   const acres = lands.reduce((a, l) => a + l.areaAcres, 0);
+  const notify = useStore((st) => st.prefs.notifications);
+  const animals = useStore((st) => Object.values(st.livestock).reduce((a, b) => a + b, 0));
+  const toast = useToast();
 
   return (
     <Screen title="Me" variant="masthead" kicker="Your account" tabRoot>
@@ -82,16 +86,18 @@ export default function Account() {
             <Row icon={<Sprout />} title="My fields" value={String(lands.length)} to="/lands" />
             <Row icon={<ClipboardList />} title="My forms" subtitle="Season records" to="/forms" />
             <Row icon={<Tractor />} title="Farm machinery" subtitle="Machines you own" to="/account/machinery" />
+            <Row icon={<PawPrint />} title="Livestock" subtitle="Animals you keep" value={animals ? String(animals) : undefined} to="/account/livestock" />
           </RowGroup>
         </Rise>
         <Rise>
           <RowGroup title="Activity">
             <Row icon={<Bookmark />} title="My bookmarks" value={bookmarks ? String(bookmarks) : undefined} to="/bookmarks" />
-            <Row icon={<Bell />} title="Notifications" value={unread ? `${unread} new` : undefined} to="/notifications" />
+            <Row icon={<Bell />} title="Notification inbox" value={unread ? `${unread} new` : undefined} to="/notifications" />
           </RowGroup>
         </Rise>
         <Rise>
           <RowGroup title="Preferences">
+            <Row icon={<BellRing />} title="Notifications" subtitle={notify ? 'Orders, bookings, events' : 'Off'} trailing={<Switch checked={notify} onChange={(on) => (actions.setPrefs({ notifications: on }), toast({ message: on ? 'Notifications turned on' : 'Notifications turned off', tone: 'info' }))} label="Notifications" />} />
             <Row icon={<Languages />} title="Language" value={LANGUAGE_NAMES[language]} to="/account/language" />
             <Row icon={<Type />} title="Text size" value={TEXT_SIZES.find((x) => x.value === textSize)?.label} onClick={() => setTextOpen(true)} />
             {session.verified && <Row icon={<KeyRound />} title="Change password" to="/account/password" />}

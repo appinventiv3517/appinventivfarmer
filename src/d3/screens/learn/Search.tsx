@@ -60,7 +60,7 @@ export default function Search() {
           <div className={s.topics}>
             {TOPICS.map((t) => (
               <button key={t.label} type="button" className={s.topic} onClick={() => setQ(t.q)}>
-                <Photo id={t.photo} ratio="4/3" shade="bottom" decorative />
+                <Photo id={t.photo} ratio="4/3" shade="bottom" decorative fit="contain" />
                 <span>{t.label}</span>
               </button>
             ))}

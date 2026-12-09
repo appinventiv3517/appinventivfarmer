@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useTransform } from 'framer-motion';
-import { Check, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Phone, Share2, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { Check, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Phone, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import type { EventStatus, FarmEvent, SceneSpec } from '@/types';
 import { api } from '@/services/api';
 import { useQuery } from '@/services/query';
@@ -18,7 +18,6 @@ import { ErrorState, Note, SectionHead, Skel, StatusTag, Timeline } from '../../
 import { useToast } from '../../ui/Toast';
 import { overlayRoot } from '../../ui/Sheet';
 import { eventMeta, photoOf } from '../../content/meta';
-import { ShareSheet, shareOrOpen, shareUrl } from '../../content/Share';
 import { useUI } from '../../providers';
 import s from './EventDetail.module.css';
 import { TAP } from '../../motion/tokens';
@@ -73,10 +72,8 @@ export default function EventDetail() {
   const q = useQuery(`event:${id}`, () => api.getEvent(id));
   const interest = useStore((st) => st.eventInterest[id]);
   const [viewer, setViewer] = useState<number | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
   const ev = q.data;
   const status = ev ? eventStatus(ev) : 'upcoming';
-  const url = shareUrl(`/events/${id}`);
 
   const choose = (v: 'interested' | 'not_interested') => {
     const prev = interest;
@@ -92,11 +89,6 @@ export default function EventDetail() {
       variant={ev ? 'overlay' : 'detail'}
       heroHeight={HERO}
       backTo="/events"
-      actions={(onImage) => (
-        <IconButton label="Share event" variant={onImage ? 'glass' : 'plain'} disabled={!ev} onClick={() => ev && shareOrOpen({ title: ev.title, text: ev.summary, url }, () => setShareOpen(true))}>
-          <Share2 />
-        </IconButton>
-      )}
     >
       {q.status === 'loading' && (
         <div className="fj3-stack">
@@ -175,33 +167,10 @@ export default function EventDetail() {
               </Note>
             )}
 
-            <section>
-              <SectionHead title="About" inset={false} />
-              {ev.description.map((p, i) => (
-                <p key={i} className={i === 0 ? s.leadPara : s.para}>
-                  {p}
-                </p>
-              ))}
-            </section>
-
             {ev.agenda && (
               <section>
                 <SectionHead title="Agenda" inset={false} />
                 <Timeline items={ev.agenda.map((a) => ({ title: a.title, meta: a.time, state: status === 'completed' ? 'done' : 'upcoming' }))} />
-              </section>
-            )}
-
-            {ev.bring && status !== 'completed' && (
-              <section>
-                <SectionHead title="Bring along" inset={false} />
-                <ul className={s.bring}>
-                  {ev.bring.map((b, i) => (
-                    <li key={b}>
-                      <span>{String(i + 1).padStart(2, '0')}</span>
-                      {b}
-                    </li>
-                  ))}
-                </ul>
               </section>
             )}
 
@@ -219,7 +188,6 @@ export default function EventDetail() {
             )}
           </div>
           <AnimatePresence>{viewer !== null && ev.media && <Viewer items={ev.media} index={viewer} onIndex={setViewer} onClose={() => setViewer(null)} />}</AnimatePresence>
-          <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} title={ev.title} url={url} />
         </>
       )}
     </Screen>

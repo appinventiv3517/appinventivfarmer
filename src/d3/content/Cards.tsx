@@ -28,7 +28,7 @@ function Tap({ to: path, children, className, label }: { to: string; children: R
 export function CoverStory({ item, kicker = 'Cover story', ratio = '4/5', bleed = true }: { item: ContentItem; kicker?: string; ratio?: Ratio; bleed?: boolean }) {
   return (
     <Tap to={contentPath(item)} className={`${s.cover} ${bleed ? s.bleed : ''}`}>
-      <Photo id={photoOf(item)} src={item.scene.src} ratio={ratio} shade="bottom" reveal label drift>
+      <Photo id={photoOf(item)} src={item.scene.src} ratio={ratio} shade="bottom" reveal label fit="contain">
         <div className={s.coverText}>
           <p className={s.coverKicker}>
             <span>{kicker}</span> {category(item)}
@@ -64,7 +64,7 @@ export function StoryRow({ item, flip, index }: { item: ContentItem; flip?: bool
         </p>
       </div>
       <div className={s.rowMedia}>
-        <Photo id={photoOf(item)} src={item.scene.src} ratio={flip ? '3/4' : '1/1'} decorative />
+        <Photo id={photoOf(item)} src={item.scene.src} ratio={flip ? '3/4' : '1/1'} decorative fit="contain" />
         {item.kind === 'video' && (
           <span className={s.playSmall} aria-hidden>
             <Play fill="currentColor" />
@@ -97,7 +97,7 @@ export function VideoTile({ item, ratio = '16/9', width, night }: { item: Conten
   return (
     <div style={width ? { width } : undefined}>
       <Tap to={contentPath(item)} className={`${s.video} ${night ? s.videoNight : ''}`} label={`${item.title}, ${contentMeta(item)}`}>
-        <Photo id={photoOf(item)} src={item.scene.src} ratio={ratio} shade="bottom" decorative>
+        <Photo id={photoOf(item)} src={item.scene.src} ratio={ratio} shade="bottom" decorative fit="contain">
           <span className={s.videoPlay} aria-hidden>
             <Play fill="currentColor" />
           </span>
@@ -125,7 +125,7 @@ export function GuideCard({ item, width = 220 }: { item: ContentItem; width?: nu
   return (
     <div style={{ width }}>
       <Tap to={contentPath(item)} className={s.guide}>
-        <Photo id={photoOf(item)} src={item.scene.src} ratio="3/4" decorative />
+        <Photo id={photoOf(item)} src={item.scene.src} ratio="3/4" decorative fit="contain" />
         <span className={s.kicker}>{category(item)}</span>
         <span className={s.guideTitle}>{item.title}</span>
         <span className={s.meta}>{contentMeta(item)}</span>

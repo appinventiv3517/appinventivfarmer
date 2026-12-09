@@ -40,7 +40,8 @@ describe('validation', () => {
   });
   it('enforces order limits per unit', () => {
     expect(validateQuantity('250', 'kg')).toBeNull();
-    expect(validateQuantity('20', 'kg')).toMatch(/Minimum order is 50 kg/);
+    expect(validateQuantity('5', 'kg')).toBeNull();
+    expect(validateQuantity('0', 'kg')).toMatch(/greater than zero/);
     expect(validateQuantity('2.5', 'kg')).toMatch(/whole kilograms/);
     expect(validateQuantity('1.25', 'MT')).toBeNull();
     expect(validateQuantity('1.255', 'MT')).toMatch(/2 decimal/);

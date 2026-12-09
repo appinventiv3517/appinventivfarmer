@@ -104,3 +104,8 @@
 .tlItem {
   border-bottom: 1px solid var(--fj3-line);
 }
+
+/* Status and date filters under the Upcoming / Other toggle. */
+.filters {
+  padding: 4px var(--fj3-gutter) 8px;
+}

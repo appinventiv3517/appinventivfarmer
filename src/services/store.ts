@@ -32,7 +32,32 @@ export interface Prefs {
   text: TextSize;
   motion: 'system' | 'reduce';
   language: Language;
+  /** Push notifications on or off (the inbox keeps every update either way). */
+  notifications: boolean;
 }
+
+/** Animals the farmer keeps, by kind. */
+export type LivestockKind = 'cows' | 'buffaloes' | 'bullocks' | 'goats' | 'sheep' | 'poultry';
+export const LIVESTOCK_KINDS: { value: LivestockKind; label: string; note?: string }[] = [
+  { value: 'cows', label: 'Cows' },
+  { value: 'buffaloes', label: 'Buffaloes' },
+  { value: 'bullocks', label: 'Bullocks', note: 'Draught animals' },
+  { value: 'goats', label: 'Goats' },
+  { value: 'sheep', label: 'Sheep' },
+  { value: 'poultry', label: 'Poultry', note: 'Hens and other birds' },
+];
+export type Livestock = Record<LivestockKind, number>;
+export const NO_LIVESTOCK: Livestock = { cows: 0, buffaloes: 0, bullocks: 0, goats: 0, sheep: 0, poultry: 0 };
+
+/** A member of the farmer's household. */
+export interface FamilyMember {
+  id: string;
+  name: string;
+  relation: string;
+  age?: string;
+  phone?: string;
+}
+export const FAMILY_RELATIONS = ['Spouse', 'Son', 'Daughter', 'Father', 'Mother', 'Brother', 'Sister', 'Daughter-in-law', 'Grandchild', 'Other'];
 
 /** App languages. Hindi and Marathi currently cover the Home screen only. */
 export type Language = 'en' | 'hi' | 'pa' | 'gu' | 'mr' | 'te' | 'or';
@@ -147,6 +172,8 @@ export interface AppState {
   deviceNotifications: AppNotification[];
   lands: Land[];
   machinery: Machinery;
+  livestock: Livestock;
+  family: FamilyMember[];
   coords: { latitude: number; longitude: number } | null;
   /** Ver 3 sign-up (null until an account is created on this device). */
   account: Account | null;
@@ -171,7 +198,7 @@ export function initialState(): AppState {
     version: 3,
     session: { onboarded: false, signedIn: false, verified: false, phone: '', location: 'unknown' },
     profile: DEFAULT_PROFILE,
-    prefs: { text: 'default', motion: 'system', language: 'en' },
+    prefs: { text: 'default', motion: 'system', language: 'en', notifications: true },
     demo: { network: 'normal', emptyData: false },
     bookmarks: ['a-soil-health-card', 'v-baling', 'n-stubble-cost'],
     unreadNotifications: [...INITIALLY_UNREAD],
@@ -181,6 +208,13 @@ export function initialState(): AppState {
     deviceNotifications: [],
     lands: buildLands(),
     machinery: DEFAULT_MACHINERY,
+    // Sample household for the demo farmer.
+    livestock: { cows: 2, buffaloes: 1, bullocks: 2, goats: 4, sheep: 0, poultry: 0 },
+    family: [
+      { id: 'f1', name: 'Kamla Devi Yadav', relation: 'Spouse', age: '42' },
+      { id: 'f2', name: 'Suresh Yadav', relation: 'Son', age: '19', phone: '9000012346' },
+      { id: 'f3', name: 'Pooja Yadav', relation: 'Daughter', age: '15' },
+    ],
     coords: null,
     account: null,
     profileDetails: EMPTY_PROFILE_DETAILS,
@@ -282,6 +316,8 @@ export const actions = {
       ...s,
       session: { ...s.session, onboarded: true, signedIn: true, verified: true, phone: DEMO_ACCOUNT.phone, demo: true },
       profile: { ...DEFAULT_PROFILE, phone: DEMO_ACCOUNT.phone, username: DEMO_ACCOUNT.userId },
+      // The demo farmer's own details, so My profile shows a filled-in example.
+      profileDetails: s.profileDetails.relationName ? s.profileDetails : { ...s.profileDetails, gender: 'male', dob: '1980-03-14', relation: 'father', relationName: 'Shivram Yadav', altPhone: '9000012346', education: 'High school' },
     }));
   },
   verify(phone?: string) {
@@ -290,13 +326,16 @@ export const actions = {
   setLocation(location: Session['location'], coords?: { latitude: number; longitude: number }) {
     setState((s) => ({ ...s, session: { ...s.session, location }, coords: coords ?? s.coords }));
   },
-  createAccount(account: Account) {
+  /** `verified` is false when the farmer skipped the OTP at sign-up; Home then asks them to verify. */
+  createAccount(account: Account, verified = true) {
     setState((s) => ({
       ...s,
       account,
       profileDetails: EMPTY_PROFILE_DETAILS,
-      session: { ...s.session, onboarded: true, signedIn: true, verified: true, phone: account.phone, demo: false },
-      profile: { ...DEFAULT_PROFILE, phone: account.phone, username: account.userId, memberSince: new Date().toISOString().slice(0, 10) },
+      livestock: NO_LIVESTOCK,
+      family: [],
+      session: { ...s.session, onboarded: true, signedIn: true, verified, phone: account.phone, demo: false },
+      profile: { ...DEFAULT_PROFILE, farmerId: `KU-F-${account.phone.slice(-5)}`, phone: account.phone, username: account.userId, memberSince: new Date().toISOString().slice(0, 10) },
     }));
   },
   setPasswordHash(passwordHash: string) {
@@ -321,6 +360,9 @@ export const actions = {
   },
   markRead(id: string) {
     setState((s) => (s.unreadNotifications.includes(id) ? { ...s, unreadNotifications: s.unreadNotifications.filter((n) => n !== id) } : s));
+  },
+  markUnread(id: string) {
+    setState((s) => (s.unreadNotifications.includes(id) ? s : { ...s, unreadNotifications: [...s.unreadNotifications, id] }));
   },
   markAllRead(): string[] {
     const previous = state.unreadNotifications;
@@ -370,6 +412,15 @@ export const actions = {
   },
   setMachinery(machinery: Machinery) {
     setState((s) => ({ ...s, machinery }));
+  },
+  setLivestock(livestock: Livestock) {
+    setState((s) => ({ ...s, livestock }));
+  },
+  saveFamilyMember(m: FamilyMember) {
+    setState((s) => ({ ...s, family: s.family.some((x) => x.id === m.id) ? s.family.map((x) => (x.id === m.id ? m : x)) : [...s.family, m] }));
+  },
+  removeFamilyMember(id: string) {
+    setState((s) => ({ ...s, family: s.family.filter((x) => x.id !== id) }));
   },
   setPrefs(patch: Partial<Prefs>) {
     setState((s) => ({ ...s, prefs: { ...s.prefs, ...patch } }));

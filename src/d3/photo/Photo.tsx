@@ -20,6 +20,11 @@ interface PhotoProps {
   label?: boolean | 'hero';
   /** Slow cinematic drift. */
   drift?: boolean;
+  /**
+   * contain: show the whole photo, never cropped. The frame behind it is the
+   * same photo, blurred, so the shape of the card stays the same (Learn).
+   */
+  fit?: 'cover' | 'contain';
   /** Mask reveal when the image scrolls into view. */
   reveal?: boolean;
   /** Gradient so text placed over the photo stays readable. */
@@ -57,7 +62,10 @@ export function toneBackground(t: ToneField): string {
  * otherwise the slot's tonal field, which is also the blur-up placeholder
  * shown while a real photo loads.
  */
-export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift, reveal, shade = 'none', className, style, children, priority, muted }: PhotoProps) {
+export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift: driftProp, reveal, shade = 'none', className, style, children, priority, muted, fit = 'cover' }: PhotoProps) {
+  const contain = fit === 'contain';
+  // A drifting zoom would crop the edges again.
+  const drift = driftProp && !contain;
   const reduced = useReducedMotion();
   const photo = resolvePhoto(id, src);
   const [loaded, setLoaded] = useState(false);
@@ -71,9 +79,10 @@ export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift, r
     <>
       <div className={`${s.field} ${drift && !reduced ? s.drift : ''}`} style={{ background: toneBackground(photo.slot.tone) }} aria-hidden />
       {!showImg && <div className={s.grain} aria-hidden />}
+      {showImg && contain && <img className={`${s.img} ${s.backdrop} ${loaded ? s.loaded : ''}`} src={photo.src} alt="" aria-hidden loading={priority ? 'eager' : 'lazy'} decoding="async" />}
       {showImg && (
         <img
-          className={`${s.img} ${loaded ? s.loaded : ''} ${drift && !reduced ? s.drift : ''}`}
+          className={`${s.img} ${contain ? s.contain : ''} ${loaded ? s.loaded : ''} ${drift && !reduced ? s.drift : ''}`}
           src={photo.src}
           alt={a11yAlt}
           loading={priority ? 'eager' : 'lazy'}

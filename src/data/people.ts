@@ -2,6 +2,7 @@ import type { KisaniDidi, Profile } from '@/types';
 
 /** Sample people for the prototype. Phone numbers are placeholders, not real contacts. */
 export const DEFAULT_PROFILE: Profile = {
+  farmerId: 'KU-F-10231',
   name: 'Ram Prasad Yadav',
   username: 'ram.prasad',
   phone: '9876543210',

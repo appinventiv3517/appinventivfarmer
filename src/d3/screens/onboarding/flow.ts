@@ -10,6 +10,8 @@ interface Flow {
   userId?: string;
   /** Set once the OTP for this flow has been verified. */
   verified?: boolean;
+  /** Sign-up only: the farmer chose Skip on the OTP screen and will verify the number later. */
+  skipped?: boolean;
 }
 
 const KEY = 'kisani-urjaa:v3-auth-flow';

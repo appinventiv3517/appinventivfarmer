@@ -53,6 +53,7 @@ const Account = page(() => import('./screens/account/Account'));
 const Profile = page(() => import('./screens/account/Profile'));
 const Language = page(() => import('./screens/account/Language'));
 const Password = page(() => import('./screens/account/Password'));
+const Livestock = page(() => import('./screens/account/Livestock'));
 const Machinery = page(() => import('./screens/account/Machinery'));
 const Help = page(() => import('./screens/account/Help'));
 const Contact = page(() => import('./screens/account/Contact'));
@@ -61,6 +62,7 @@ const Legal = page(() => import('./screens/account/Legal'));
 const Verify = page(() => import('./screens/account/Verify'));
 const PrototypeControls = page(() => import('./screens/account/PrototypeControls'));
 const DesignSystem = page(() => import('./screens/system/DesignSystem'));
+const MyQr = page(() => import('./screens/myqr/MyQr'));
 const NotFound = page(() => import('./screens/NotFound'));
 /** Development only: every component for the Figma export (scripts/figma). */
 const FigmaKit = import.meta.env.DEV ? lazy(() => import('./screens/system/FigmaKit')) : null;
@@ -105,6 +107,7 @@ export function D3Routes({ location }: { location: Location }) {
         <Route path="auth/location" element={<LocationAccess />} />
 
         <Route path="home" element={authed(<Home />)} />
+        <Route path="qr" element={authed(<MyQr />)} />
         <Route path="learn" element={authed(<Learn />)} />
         <Route path="search" element={authed(<Search />)} />
         <Route path="news/:id" element={authed(<Story />)} />
@@ -138,6 +141,7 @@ export function D3Routes({ location }: { location: Location }) {
         <Route path="account/language" element={authed(<Language />)} />
         <Route path="account/password" element={authed(<Password />)} />
         <Route path="account/machinery" element={authed(<Machinery />)} />
+        <Route path="account/livestock" element={authed(<Livestock />)} />
         <Route path="account/help" element={authed(<Help />)} />
         <Route path="account/contact" element={authed(<Contact />)} />
         <Route path="account/about" element={authed(<About />)} />

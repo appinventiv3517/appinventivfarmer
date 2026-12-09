@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Calendar, Camera, FileText, GraduationCap, Home as HomeIcon, Landmark, Mail, MapPin, Phone, ScanLine, Trash2, User, UserCheck, Users, CircleCheck } from 'lucide-react';
+import { Calendar, Camera, FileText, GraduationCap, Home as HomeIcon, Landmark, Mail, MapPin, Phone, ScanLine, Trash2, User, Users, CircleCheck } from 'lucide-react';
 import { actions, getState, useStore, type ProfileDetails } from '@/services/store';
 import { KISANI_DIDI } from '@/data/people';
 import { DISTRICTS, MANDALS, STATES, stateForPincode } from '@/data/places';
@@ -13,8 +13,9 @@ import { TextArea, TextField } from '../../ui/Field';
 import { useToast } from '../../ui/Toast';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
-import { Done } from '../onboarding/Done';
-import { InfoTip, formatMobile } from '../onboarding/fields';
+import { formatMobile } from '../onboarding/fields';
+import { Toggle } from '../../ui/Controls';
+import { PhotoSource } from '../../ui/PhotoSource';
 import { PickerField, type PickOption } from './Picker';
 import { DUR, EASE, stepMotion } from '../../motion/tokens';
 import s from './ProfileSetup.module.css';
@@ -48,7 +49,7 @@ export function completion(d: ProfileDetails, step: number): number {
   if (step === 1) return 20;
   if (step === 2) return 40;
   const extras = [d.photo, d.relationName, d.altPhone, d.email, d.education].filter(Boolean).length;
-  return 70 + extras * 6;
+  return Math.min(100, 70 + extras * 6);
 }
 
 /** Scanned ID images stay in memory for this visit only; they are never stored on the device. */
@@ -80,7 +81,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={s.card} aria-label={title}>
       <h2 className={s.cardTitle}>{title}</h2>
-      <div className={s.cardBody}>{children}</div>
+      {children}
     </section>
   );
 }
@@ -182,13 +183,11 @@ export default function ProfileSetup() {
   const saved = useStore((st) => st.profileDetails);
   const [d, setD] = useState<ProfileDetails>(() => ({ ...saved, fullName: saved.fullName || '' }));
   const [errors, setErrors] = useState<Errors>({});
-  const [done, setDone] = useState(false);
-  const photoInput = useRef<HTMLInputElement>(null);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const set = <K extends keyof ProfileDetails>(k: K, v: ProfileDetails[K]) => {
     setD((x) => ({ ...x, [k]: v }));
     if (errors[k]) setErrors((e) => ({ ...e, [k]: null }));
   };
-  const finish = useCallback(() => nav('/home', { replace: true }), [nav]);
 
   const autoState = stateForPincode(d.pincode);
   useEffect(() => {
@@ -197,7 +196,6 @@ export default function ProfileSetup() {
 
   const percent = useMemo(() => completion(d, step), [d, step]);
 
-  if (done) return <Done icon={<UserCheck />} title="Profile complete" text="Thank you. Your Kisani Didi will check your details and verify your profile." action="Go to Home" onContinue={finish} auto={false} />;
   // Steps open in order.
   if (step > saved.completed + 1) return <Navigate to={to(`/profile/setup/${saved.completed + 1}`)} replace />;
 
@@ -208,10 +206,7 @@ export default function ProfileSetup() {
     const e: Errors = {};
     if (step === 1) {
       if (!d.docType) e.docType = 'Choose an identity document.';
-      else {
-        if (!scans.get(`${d.docType}:front`)) e.scan = 'Scan or upload the front side.';
-        e.idNumber = validateIdNumber(d.docType, d.idNumber);
-      }
+      else e.idNumber = validateIdNumber(d.docType, d.idNumber);
       e.fullName = validatePersonName(d.fullName, 'full name');
       e.dob = validateDob(d.dob);
     }
@@ -225,7 +220,7 @@ export default function ProfileSetup() {
       e.village = validatePlaceName(d.village, 'village');
     }
     if (step === 3) {
-      if (d.relationName.trim()) e.relationName = validatePersonName(d.relationName, 'name');
+      e.relationName = validatePersonName(d.relationName, d.relation === 'father' ? 'father’s name' : 'spouse’s name');
       if (d.altPhone) e.altPhone = validatePhone(d.altPhone) ?? (d.altPhone.replace(/\D/g, '') === getState().account?.phone ? 'Use a different number from your own.' : null);
       e.email = validateEmail(d.email);
       if (!d.education) e.education = 'Choose your highest education.';
@@ -257,7 +252,8 @@ export default function ProfileSetup() {
       pincode: d.pincode,
       username: st.account?.userId ?? st.profile.username,
     });
-    setDone(true);
+    toast({ message: 'Profile submitted. Your Kisani Didi will verify your details.', tone: 'success' });
+    nav('/home', { replace: true });
   };
 
   return (
@@ -296,11 +292,11 @@ export default function ProfileSetup() {
                   />
                   {d.docType && (
                     <>
+                      <p className={s.optionalNote}>Scanning the front and back is optional. You can also just enter the ID number below.</p>
                       <div className={s.scans}>
                         <ScanTile side="front" docType={d.docType} onError={(m) => toast({ message: m, tone: 'error' })} />
                         <ScanTile side="back" docType={d.docType} onError={(m) => toast({ message: m, tone: 'error' })} />
                       </div>
-                      {errors.scan && <p className={s.inlineErr} role="alert">{errors.scan}</p>}
                       <p className={s.scanNote}>JPEG or PNG, up to 5 MB. Images are used for this check only and are not kept on your phone.</p>
                       <TextField label="ID number" required prefix={<Ico><Landmark aria-hidden /></Ico>} placeholder="Enter ID number" autoCapitalize="characters" value={d.idNumber} onChange={(e) => set('idNumber', e.target.value.toUpperCase())} error={errors.idNumber} />
                     </>
@@ -354,51 +350,40 @@ export default function ProfileSetup() {
             {step === 3 && (
               <>
                 <div className={s.photoCard}>
-                  <button type="button" className={s.avatarBtn} onClick={() => photoInput.current?.click()} aria-label={d.photo ? 'Change profile photo' : 'Upload profile photo'}>
+                  <button type="button" className={s.avatarBtn} onClick={() => setPhotoOpen(true)} aria-label={d.photo ? 'Change profile photo' : 'Add profile photo'} aria-haspopup="dialog">
                     {d.photo ? <img src={d.photo} alt="" /> : <User aria-hidden className={s.avatarIcon} />}
                     <span className={s.avatarBadge} aria-hidden>
                       <Camera />
                     </span>
                   </button>
-                  <span className={s.photoLabel}>{d.photo ? 'Change profile photo' : 'Upload profile photo'}</span>
-                  <input
-                    ref={photoInput}
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    capture="user"
-                    hidden
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      e.target.value = '';
-                      if (!file) return;
-                      if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024) return toast({ message: 'Choose a JPEG or PNG photo up to 5 MB.', tone: 'error' });
+                  <span className={s.photoLabel}>{d.photo ? 'Change profile photo' : 'Add profile photo'}</span>
+                  <small className={s.photoOptional}>Optional</small>
+                  <PhotoSource
+                    open={photoOpen}
+                    onClose={() => setPhotoOpen(false)}
+                    hasPhoto={!!d.photo}
+                    onRemove={() => (set('photo', ''), toast({ message: 'Photo removed', tone: 'info' }))}
+                    onPick={async (file) => {
+                      if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return toast({ message: 'Choose a photo up to 5 MB.', tone: 'error' });
                       try {
                         set('photo', await toSmallJpeg(file));
                       } catch {
-                        toast({ message: 'Could not open that photo. Try another.', tone: 'error' });
+                        toast({ message: 'Unable to preview the photo. Please re-upload.', tone: 'error' });
                       }
                     }}
                   />
                 </div>
                 <Card title="Additional details">
-                  <fieldset className={s.choice}>
-                    <legend className={s.legend}>Whose name will you add?</legend>
-                    <div className={s.radioRow}>
-                      {(['father', 'spouse'] as const).map((r) => (
-                        <label key={r} className={s.radio}>
-                          <input type="radio" name="relation" checked={d.relation === r} onChange={() => set('relation', r)} />
-                          {r === 'father' ? 'Father' : 'Spouse'}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <TextField label={d.relation === 'father' ? 'Father’s name' : 'Spouse’s name'} optional prefix={<Ico><User aria-hidden /></Ico>} placeholder={d.relation === 'father' ? 'Enter father’s name' : 'Enter spouse’s name'} value={d.relationName} onChange={(e) => set('relationName', e.target.value)} error={errors.relationName} />
-                  <div>
-                    <TextField aside={<InfoTip label="About alternate mobile number" text="You can also add a family member’s mobile number" />} label="Alternate mobile number" optional type="tel" inputMode="numeric" prefix={<Ico><Phone aria-hidden /></Ico>} placeholder="Enter mobile number" value={d.altPhone} onChange={(e) => set('altPhone', formatMobile(e.target.value))} error={errors.altPhone} />
+                  <div className={s.relation}>
+                    <p className={s.legend}>
+                      <Req>Whose name will you add?</Req>
+                    </p>
+                    <Toggle label="Whose name will you add?" value={d.relation} onChange={(r) => (set('relation', r), setErrors((x) => ({ ...x, relationName: null })))} options={[{ value: 'father', label: 'Father' }, { value: 'spouse', label: 'Spouse' }]} />
                   </div>
+                  <TextField label={d.relation === 'father' ? 'Father’s full name' : 'Spouse’s full name'} required prefix={<Ico><User aria-hidden /></Ico>} placeholder="As written on the ID" value={d.relationName} onChange={(e) => set('relationName', e.target.value)} error={errors.relationName} />
+                  <TextField label="Alternate mobile number" optional type="tel" inputMode="numeric" prefix={<Ico><Phone aria-hidden /></Ico>} placeholder="Enter mobile number" value={d.altPhone} onChange={(e) => set('altPhone', formatMobile(e.target.value))} error={errors.altPhone} />
                   <TextField label="Email ID" optional type="email" inputMode="email" autoComplete="email" prefix={<Ico><Mail aria-hidden /></Ico>} placeholder="Enter email ID" value={d.email} onChange={(e) => set('email', e.target.value)} error={errors.email} />
-                </Card>
-                <Card title="Educational details">
+                  <h2 className={s.cardTitle}>Educational details</h2>
                   <PickerField label="Highest education" required value={d.education} onChange={(v) => set('education', v)} options={EDUCATION} placeholder="Select education level" sheetTitle="Educational details" icon={<GraduationCap aria-hidden />} error={errors.education} />
                 </Card>
               </>

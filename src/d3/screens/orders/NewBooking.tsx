@@ -22,7 +22,7 @@ import { visibleLands } from '../../content/lands';
 import s from './Orders.module.css';
 import { TAP, stepMotion } from '../../motion/tokens';
 
-const STEPS = ['Field and crop', 'Date and time', 'Check and send'];
+const STEPS = ['Crop and field', 'Date and time', 'Check and send'];
 const SLOT_HINT: Record<string, string> = { '07:00': 'Early morning', '09:00': 'Morning', '12:00': 'Midday', '15:00': 'Afternoon' };
 const clean = (c: string) => c.replace(/\s*\(.*\)/, '');
 
@@ -48,17 +48,28 @@ export default function NewBooking() {
   }, []);
 
   const days = useMemo(() => Array.from({ length: 21 }, (_, i) => addDays(startOfDay(new Date()), i + 1)), []);
+  const active = visibleLands(lands.data ?? []);
+  // Crops first: every crop on the farmer's fields, then the fields that grow it.
+  const crops = useMemo(() => [...new Set(active.filter((l) => l.active).flatMap((l) => l.crops.map((c) => c.name)))], [active]);
+  const fieldsFor = (c: string) => (c === 'Other' || !c ? active : active.filter((l) => l.crops.some((x) => x.name === c)));
+  const pickCrop = (c: string) => {
+    setCrop(c);
+    const fits = fieldsFor(c).filter((l) => l.active);
+    const only = fits.length === 1 ? fits[0] : null;
+    setLand(only);
+    setAcres(only ? String(only.crops.find((x) => x.name === c)?.areaAcres ?? only.areaAcres) : '');
+    setErrors({});
+  };
   const choose = (l: Land) => {
     setLand(l);
-    setCrop(l.crops[0]?.name ?? '');
-    setAcres(String(l.crops[0]?.areaAcres ?? l.areaAcres));
+    setAcres(String(l.crops.find((x) => x.name === crop)?.areaAcres ?? l.areaAcres));
     setErrors({});
   };
   const validate = () => {
     const e: Record<string, string | null> = {};
     if (step === 1) {
-      if (!land) e.land = 'Choose the field for this booking.';
-      if (land && !crop) e.crop = 'Choose the crop.';
+      if (!crop) e.crop = 'Choose the crop.';
+      else if (!land) e.land = 'Choose the field for this booking.';
       if (land) e.acres = validateAcres(acres, land.areaAcres);
     }
     if (step === 2) {
@@ -127,45 +138,45 @@ export default function NewBooking() {
             {step === 1 && (
               <>
                 <div className="fj3-stack" style={{ ['--gap' as string]: '10px' }}>
-                  <GroupLabel id="fj3-land">Which field?</GroupLabel>
-                  {lands.status === 'loading' && <Skel h={88} r="var(--r-lg)" />}
-                  {lands.status === 'success' && visibleLands(lands.data ?? []).length === 0 && <EmptyState animation="crate" title="Add a field first" body="Bookings are made for a registered field." action={<Button to="/lands/new">Add a field</Button>} compact />}
-                  <div className={s.choices} role="radiogroup" aria-labelledby="fj3-land">
-                    {visibleLands(lands.data ?? []).map((l) => (
-                      <motion.button key={l.id} type="button" whileTap={TAP} role="radio" aria-checked={land?.id === l.id} className={s.landOpt} disabled={!l.active} onClick={() => choose(l)}>
-                        <span className={s.landThumb}>
-                          <Photo id={photoOf(l)} src={l.scene.src} ratio="1/1" decorative muted={!l.active} />
-                        </span>
-                        <span className={s.landText}>
-                          <span className={s.landName}>{l.name}</span>
-                          <span className={s.landSub}>
-                            {l.areaAcres} acres · {l.active ? l.crops.map((c) => clean(c.name)).join(', ') || 'No crops yet' : 'Inactive field'}
-                          </span>
-                        </span>
-                        <span className={s.radio} aria-hidden>
-                          {land?.id === l.id && <Check strokeWidth={3} />}
-                        </span>
-                      </motion.button>
-                    ))}
-                  </div>
-                  <FieldError>{errors.land}</FieldError>
-                </div>
-                {land && (
-                  <>
-                    <div className="fj3-stack" style={{ ['--gap' as string]: '10px' }}>
-                      <GroupLabel>Crop</GroupLabel>
-                      <div className={s.quick}>
-                        {[...land.crops.map((c) => c.name), 'Other'].map((c) => (
-                          <Chip key={c} selected={crop === c} onClick={() => setCrop(c)}>
-                            {clean(c)}
-                          </Chip>
-                        ))}
-                      </div>
-                      <FieldError>{errors.crop}</FieldError>
+                  <GroupLabel id="fj3-crop">Which crop?</GroupLabel>
+                  {lands.status === 'loading' && <Skel h={44} r="var(--r-pill)" />}
+                  {lands.status === 'success' && active.length === 0 && <EmptyState animation="crate" title="Add a field first" body="Bookings are made for a registered field." action={<Button to="/lands/new">Add a field</Button>} compact />}
+                  {active.length > 0 && (
+                    <div className={s.quick} role="radiogroup" aria-labelledby="fj3-crop">
+                      {[...crops, 'Other'].map((c) => (
+                        <Chip key={c} selected={crop === c} onClick={() => pickCrop(c)}>
+                          {clean(c)}
+                        </Chip>
+                      ))}
                     </div>
-                    <TextField label="Area to clear" inputMode="decimal" suffix="acres" value={acres} onChange={(e) => setAcres(e.target.value.replace(/[^\d.]/g, ''))} error={errors.acres} hint={`${land.name} is ${land.areaAcres} acres`} />
-                  </>
+                  )}
+                  <FieldError>{errors.crop}</FieldError>
+                </div>
+                {crop && (
+                  <div className="fj3-stack" style={{ ['--gap' as string]: '10px' }}>
+                    <GroupLabel id="fj3-land">Which field?</GroupLabel>
+                    <div className={s.choices} role="radiogroup" aria-labelledby="fj3-land">
+                      {fieldsFor(crop).map((l) => (
+                        <motion.button key={l.id} type="button" whileTap={TAP} role="radio" aria-checked={land?.id === l.id} className={s.landOpt} disabled={!l.active} onClick={() => choose(l)}>
+                          <span className={s.landThumb}>
+                            <Photo id={photoOf(l)} src={l.scene.src} ratio="1/1" decorative muted={!l.active} />
+                          </span>
+                          <span className={s.landText}>
+                            <span className={s.landName}>{l.name}</span>
+                            <span className={s.landSub}>
+                              {l.areaAcres} acres · {l.active ? l.crops.map((c) => clean(c.name)).join(', ') || 'No crops yet' : 'Inactive field'}
+                            </span>
+                          </span>
+                          <span className={s.radio} aria-hidden>
+                            {land?.id === l.id && <Check strokeWidth={3} />}
+                          </span>
+                        </motion.button>
+                      ))}
+                    </div>
+                    <FieldError>{errors.land}</FieldError>
+                  </div>
                 )}
+                {crop && land && <TextField label="Booking area" inputMode="decimal" suffix="acres" value={acres} onChange={(e) => setAcres(e.target.value.replace(/[^\d.]/g, ''))} error={errors.acres} hint={`${land.name} is ${land.areaAcres} acres`} />}
               </>
             )}
             {step === 2 && (

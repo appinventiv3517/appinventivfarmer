@@ -230,6 +230,8 @@ export interface AppNotification {
 /* ---------- People ---------- */
 
 export interface Profile {
+  /** Kisani Urjaa farmer ID, shown on the farmer's QR code, e.g. KU-F-10231. */
+  farmerId?: string;
   name: string;
   username: string;
   phone: string;

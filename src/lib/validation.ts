@@ -20,7 +20,6 @@ export function validatePincode(raw: string): string | null {
   return null;
 }
 
-export const ORDER_MIN_KG = 50;
 export const ORDER_MAX_KG = 20_000;
 
 export function validateQuantity(raw: string, unit: QuantityUnit): string | null {
@@ -31,7 +30,6 @@ export function validateQuantity(raw: string, unit: QuantityUnit): string | null
   if (unit === 'kg' && decimals > 0) return 'Use whole kilograms (for example 250).';
   if (unit === 'MT' && decimals > 2) return 'Use up to 2 decimal places for tonnes.';
   const kg = toKg(n, unit);
-  if (kg < ORDER_MIN_KG) return `Minimum order is ${ORDER_MIN_KG} kg.`;
   if (kg > ORDER_MAX_KG) return `Maximum order is ${ORDER_MAX_KG / 1000} MT. For more, contact your Kisani Didi.`;
   return null;
 }

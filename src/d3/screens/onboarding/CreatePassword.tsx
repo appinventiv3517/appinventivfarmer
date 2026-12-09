@@ -1,6 +1,5 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
-import { UserCheck } from 'lucide-react';
 import { actions } from '@/services/store';
 import { hashPassword } from '@/lib/password';
 import { validateConfirmPassword, validatePassword } from '@/lib/validation';
@@ -9,7 +8,6 @@ import { useToast } from '../../ui/Toast';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
-import { Done } from './Done';
 import { PasswordField } from './fields';
 import { endFlow, readFlow } from './flow';
 
@@ -24,11 +22,7 @@ export default function CreatePassword() {
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<{ pw?: string | null; confirm?: string | null }>({});
   const [saving, setSaving] = useState(false);
-  const [joined, setJoined] = useState(false);
-  const next = useCallback(() => nav('/profile/setup/1', { replace: true }), [nav]);
-
-  if (joined) return <Done icon={<UserCheck />} title="Thanks for joining us!" text="Your account is ready. Complete your profile to get started." action="Complete profile" onContinue={next} auto={false} />;
-  if (!flow?.verified || flow.purpose !== 'signup' || !flow.userId) return <Navigate to={to('/auth')} replace />;
+  if (!(flow?.verified || flow?.skipped) || flow.purpose !== 'signup' || !flow.userId) return <Navigate to={to('/auth')} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -40,10 +34,11 @@ export default function CreatePassword() {
       return;
     }
     setSaving(true);
-    actions.createAccount({ userId: flow.userId!, phone: flow.phone, passwordHash: await hashPassword(flow.userId!, pw) });
+    actions.createAccount({ userId: flow.userId!, phone: flow.phone, passwordHash: await hashPassword(flow.userId!, pw) }, !!flow.verified);
     endFlow();
     setSaving(false);
-    setJoined(true);
+    toast({ message: 'Account created. Now complete your profile.', tone: 'success' });
+    nav('/profile/setup/1', { replace: true });
   };
 
   return (

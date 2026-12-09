@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
-import { ArrowUpRight, Bell, Languages, BellRing, CalendarCheck, ChevronRight, ClipboardList, Lock, Mic, Package, Phone, Search, ShieldAlert, Plus } from 'lucide-react';
+import { ArrowUpRight, Bell, Languages, BellRing, CalendarCheck, ChevronRight, ClipboardList, Lock, Mic, Package, Phone, QrCode, ShieldAlert, Plus } from 'lucide-react';
 import { LANGUAGE_NAMES, useStore } from '@/services/store';
 import { eventStatus } from '@/data/events';
+import { cycleProgress } from '@/data/forms';
 import { KISANI_DIDI } from '@/data/people';
 import { dayPart, useHomeT, type QuickKey, type VoiceIntent } from '@/i18n/home';
 import { LanguagePicker } from '@/components/home/LanguageSwitch';
@@ -48,9 +49,6 @@ function Hero({ slot, greeting, unread, village, t, onLang }: { slot: string; gr
           <img src={markUrl} alt="" />
         </Link>
         <div className={s.heroActions}>
-          <IconButton label={t.search} variant="glass" to="/search">
-            <Search />
-          </IconButton>
           <IconButton label={t.notifications} variant="glass" to="/notifications" badge={unread}>
             <Bell />
           </IconButton>
@@ -80,6 +78,7 @@ export default function Home() {
   const [wxOpen, setWxOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [cropsOpen, setCropsOpen] = useState(false);
 
   const firstName = profile.name.split(' ')[0];
   const rainy = !!weather.data && weather.data.current.code >= 51;
@@ -94,15 +93,27 @@ export default function Home() {
     if (needsVerified && !verified) requireVerified(reason, () => nav(path));
     else nav(path);
   };
+  const cycles = d.forms.data ?? [];
+  // One crop opens its record straight away; several crops ask which one first.
+  const openRecords = () => (cycles.length > 1 ? setCropsOpen(true) : nav(d.activeCycle ? `/forms/${d.activeCycle.id}` : '/forms'));
   const recordsTo = d.activeCycle ? `/forms/${d.activeCycle.id}` : '/forms';
 
   const quick: { key: QuickKey; icon: ReactNode; stat: string; onTap: () => void; locked?: boolean; extra?: ReactNode; badge?: number }[] = [
     {
       key: 'records',
       icon: <ClipboardList aria-hidden />,
-      stat: d.cycle && d.activeCycle ? `${t.crop(d.activeCycle.crop.name)} · ${t.quickHint.records(d.cycle.done, d.cycle.total)}` : d.forms.status === 'loading' ? '…' : d.forms.status === 'error' ? t.quickHint.unknown : t.quickHint.noRecords,
-      onTap: () => nav(recordsTo),
-      extra: d.cycle && <Segments done={d.cycle.done} total={d.cycle.total} label={t.quickHint.records(d.cycle.done, d.cycle.total)} />,
+      stat:
+        cycles.length > 1
+          ? cycles.map((c) => t.crop(c.crop.name)).join(' · ')
+          : d.cycle && d.activeCycle
+            ? `${t.crop(d.activeCycle.crop.name)} · ${t.quickHint.records(d.cycle.done, d.cycle.total)}`
+            : d.forms.status === 'loading'
+              ? '…'
+              : d.forms.status === 'error'
+                ? t.quickHint.unknown
+                : t.quickHint.noRecords,
+      onTap: openRecords,
+      extra: cycles.length <= 1 && d.cycle && <Segments done={d.cycle.done} total={d.cycle.total} label={t.quickHint.records(d.cycle.done, d.cycle.total)} />,
     },
     {
       key: 'order',
@@ -149,6 +160,16 @@ export default function Home() {
         <div className={s.instrument}>
           <WeatherPanel weather={weather.data} loading={weather.status === 'loading'} onOpen={() => setWxOpen(true)} t={t} />
         </div>
+
+        <InView className={s.qrWrap}>
+          <motion.button type="button" whileTap={TAP} className={s.qr} onClick={() => nav('/qr')}>
+            <span className={s.qrIcon} aria-hidden>
+              <QrCode />
+            </span>
+            <span className={s.qrText}>My QR code</span>
+            <ChevronRight aria-hidden className={s.qrArrow} />
+          </motion.button>
+        </InView>
 
         {!verified && (
           <InView className={s.verify}>
@@ -276,6 +297,29 @@ export default function Home() {
       </div>
 
       <WeatherSheet open={wxOpen} onClose={() => setWxOpen(false)} weather={weather.data} onRetry={weather.refetch} t={t} tokens={s.tokens} />
+
+      <Sheet open={cropsOpen} onClose={() => setCropsOpen(false)} kicker={t.quick.records} title="Which crop?">
+        <ul className={s.cropList}>
+          {cycles.map((c) => {
+            const p = cycleProgress(c);
+            return (
+              <li key={c.id}>
+                <button type="button" className={s.cropRow} onClick={() => (setCropsOpen(false), setTimeout(() => nav(`/forms/${c.id}`), 250))}>
+                  <span className={s.cropText}>
+                    <strong>{t.crop(c.crop.name)}</strong>
+                    <small>
+                      {c.landName} · {c.crop.season} · {c.crop.areaAcres} acres
+                    </small>
+                    <Segments done={p.done} total={p.total} label={t.quickHint.records(p.done, p.total)} />
+                  </span>
+                  <span className={s.cropSteps}>{p.complete ? 'Complete' : t.quickHint.records(p.done, p.total)}</span>
+                  <ChevronRight aria-hidden className={s.quickArrow} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
 
       <Sheet open={langOpen} onClose={() => setLangOpen(false)} kicker={t.contentLang === 'en' ? t.language : `${t.language} · Language`} title={t.languagePicker.title}>
         <div className={`${s.tokens} ${s.home}`} lang={t.contentLang}>

@@ -19,8 +19,8 @@ import { useUI } from '../../providers';
 import { useNav } from '../../nav';
 import s from './Orders.module.css';
 
-const QUICK: Record<QuantityUnit, number[]> = { kg: [100, 250, 500, 1000], MT: [1, 2, 5] };
-const STEP: Record<QuantityUnit, number> = { kg: 50, MT: 0.5 };
+const QUICK: Record<QuantityUnit, number[]> = { kg: [5, 10, 50, 100], MT: [1, 2, 5] };
+const STEP: Record<QuantityUnit, number> = { kg: 5, MT: 0.5 };
 
 function Rupees({ value }: { value: number }) {
   const mv = useMotionValue(value);
@@ -143,7 +143,7 @@ export default function NewOrder() {
               onBlur={() => qty && validate()}
               suffix={unit === 'kg' ? 'kg' : 'MT'}
               error={error}
-              hint={unit === 'MT' ? '1 MT (tonne) = 1,000 kg' : 'Minimum 50 kg'}
+              hint={unit === 'MT' ? '1 MT (tonne) = 1,000 kg' : undefined}
             />
             <button type="button" className={s.stepBtn} onClick={() => bump(STEP[unit])} aria-label={`More, by ${STEP[unit]} ${unit}`}>
               <Plus aria-hidden />

@@ -115,3 +115,13 @@
   width: 14px;
   height: 14px;
 }
+
+/* fit="contain": the whole photo, uncropped, over a blurred copy of itself. */
+.contain {
+  object-fit: contain;
+  z-index: 0;
+}
+.backdrop {
+  transform: scale(1.15);
+  filter: var(--fj3-photo-grade) blur(18px) brightness(0.92);
+}

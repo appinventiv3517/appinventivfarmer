@@ -15,7 +15,7 @@ export default function CreateUserId() {
   const [value, setValue] = useState(flow?.userId ?? '');
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
-  if (!flow?.verified || flow.purpose !== 'signup') return <Navigate to={to('/auth')} replace />;
+  if (!(flow?.verified || flow?.skipped) || flow.purpose !== 'signup') return <Navigate to={to('/auth')} replace />;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

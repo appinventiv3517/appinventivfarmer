@@ -10,6 +10,7 @@ import { Done } from './Done';
 import { OtpForm } from './OtpForm';
 import { readFlow, updateFlow, endFlow } from './flow';
 import { DEMO_ACCOUNT } from '@/data/people';
+import s from './Onboarding.module.css';
 
 const BACK: Record<string, string> = { signup: '/auth', login: '/login', 'forgot-password': '/auth/forgot-password', 'forgot-user-id': '/auth/forgot-user-id' };
 
@@ -48,6 +49,14 @@ export default function Otp() {
           setVerified(true);
         }}
       />
+      {flow.purpose === 'signup' && (
+        <p className={s.skipLine}>
+          <button type="button" onClick={() => (updateFlow({ skipped: true, verified: false }), nav('/auth/user-id', { replace: true }))}>
+            Skip for now
+          </button>
+          <span>You can verify your number later from Home. Ordering and bookings need a verified number.</span>
+        </p>
+      )}
     </AuthShell>
   );
 }
