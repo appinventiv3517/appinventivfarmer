@@ -10,7 +10,7 @@ import { SearchBox } from '../../ui/SearchBox';
 import { Button, IconButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/Blocks';
 import { useToast } from '../../ui/Toast';
-import { StoryRow } from '../../content/Cards';
+import { StoryLine } from '../../content/Cards';
 import s from './Bookmarks.module.css';
 
 const TABS: { value: ContentKind; label: string; noun: string; param: string }[] = [
@@ -52,7 +52,7 @@ export default function Bookmarks() {
           {list.map((item) => (
             <motion.div key={item.id} layout className={s.item} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}>
               <div className={s.grow}>
-                <StoryRow item={item} />
+                <StoryLine item={item} />
               </div>
               <IconButton label={`Remove ${item.title} from bookmarks`} variant="plain" onClick={() => remove(item.id)}>
                 <BookmarkX />

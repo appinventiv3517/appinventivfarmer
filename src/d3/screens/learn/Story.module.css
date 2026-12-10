@@ -1,16 +1,11 @@
 .hero {
   position: relative;
-  height: 540px;
-  overflow: hidden;
-  background: var(--fj3-night);
 }
 .heroMedia {
-  position: absolute;
-  inset: 0;
+  position: relative;
 }
 .slides {
   display: flex;
-  height: 100%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -23,14 +18,12 @@
   flex: 0 0 100%;
   scroll-snap-align: start;
 }
+/* Later photos fill the frame the lead photo set, each shown whole on the sand mat. */
+.slideMore {
+  background: var(--fj3-surface-2);
+}
 .heroText {
-  position: absolute;
-  left: var(--fj3-gutter);
-  right: var(--fj3-gutter);
-  bottom: 30px;
-  z-index: 3;
-  color: #fff;
-  pointer-events: none;
+  padding: 20px var(--fj3-gutter) 4px;
 }
 .heroKicker {
   display: flex;
@@ -40,7 +33,7 @@
   font: var(--fj3-kicker);
   letter-spacing: var(--fj3-track-kicker);
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--fj3-hl-ink);
 }
 .heroKicker span {
   padding: 5px 8px;
@@ -50,25 +43,32 @@
 }
 .title {
   font: var(--fj3-title);
-  font-size: 2.125rem;
+  font-size: 2rem;
   letter-spacing: var(--fj3-track-title);
+  text-wrap: balance;
 }
 .heroMeta {
   margin-top: 12px;
   font: var(--fj3-caption);
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--fj3-fg-3);
 }
 .dots {
+  position: absolute;
+  left: var(--fj3-gutter);
+  bottom: 14px;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 14px;
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(30, 20, 14, 0.55);
 }
 .dots span:not(.swipe) {
   width: 18px;
   height: 3px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.45);
 }
 .dots .dotOn {
   background: var(--fj3-lime-400) !important;
@@ -76,13 +76,13 @@
 .swipe {
   margin-left: 6px;
   font: var(--fj3-caption);
-  color: rgba(255, 255, 255, 0.75);
+  color: #fff;
 }
 
 .sheet {
   position: relative;
   z-index: 2;
-  margin-top: -20px;
+  margin-top: 0;
   padding: 18px var(--fj3-gutter) 8px;
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   background: var(--fj3-bg);

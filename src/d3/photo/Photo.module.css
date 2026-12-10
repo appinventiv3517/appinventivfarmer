@@ -116,12 +116,7 @@
   height: 14px;
 }
 
-/* fit="contain": the whole photo, uncropped, over a blurred copy of itself. */
+/* Contained photos (fit="contain", or a natural photo taller than its frame): whole, centred on a sand mat. */
 .contain {
   object-fit: contain;
-  z-index: 0;
-}
-.backdrop {
-  transform: scale(1.15);
-  filter: var(--fj3-photo-grade) blur(18px) brightness(0.92);
 }

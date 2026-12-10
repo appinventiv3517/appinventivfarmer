@@ -3,9 +3,11 @@ import { motion } from 'framer-motion';
 import { Camera } from 'lucide-react';
 import { useReducedMotion } from '@/lib/theme';
 import { resolvePhoto, type ToneField } from './catalog';
+import { PHOTO_RATIOS } from './ratios';
 import s from './Photo.module.css';
 
-export type Ratio = '21/9' | '16/9' | '3/2' | '4/3' | '1/1' | '4/5' | '3/4' | '2/3' | '9/16' | 'fill';
+/** `natural`: the photo's own shape, so nothing is cropped (Learn). */
+export type Ratio = '21/9' | '16/9' | '3/2' | '4/3' | '1/1' | '4/5' | '3/4' | '2/3' | '9/16' | 'fill' | 'natural';
 
 interface PhotoProps {
   /** Slot id from the catalogue. */
@@ -20,11 +22,13 @@ interface PhotoProps {
   label?: boolean | 'hero';
   /** Slow cinematic drift. */
   drift?: boolean;
-  /**
-   * contain: show the whole photo, never cropped. The frame behind it is the
-   * same photo, blurred, so the shape of the card stays the same (Learn).
-   */
+  /** contain: show the whole photo inside a fixed frame, on a plain sand mat. */
   fit?: 'cover' | 'contain';
+  /**
+   * With ratio="natural": the tallest shape the frame may take (width ÷ height).
+   * A taller photo is shown whole, centred on a sand mat, instead of being cropped.
+   */
+  minRatio?: number;
   /** Mask reveal when the image scrolls into view. */
   reveal?: boolean;
   /** Gradient so text placed over the photo stays readable. */
@@ -62,24 +66,29 @@ export function toneBackground(t: ToneField): string {
  * otherwise the slot's tonal field, which is also the blur-up placeholder
  * shown while a real photo loads.
  */
-export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift: driftProp, reveal, shade = 'none', className, style, children, priority, muted, fit = 'cover' }: PhotoProps) {
-  const contain = fit === 'contain';
-  // A drifting zoom would crop the edges again.
-  const drift = driftProp && !contain;
+export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift: driftProp, reveal, shade = 'none', className, style, children, priority, muted, fit = 'cover', minRatio = 0.75 }: PhotoProps) {
   const reduced = useReducedMotion();
   const photo = resolvePhoto(id, src);
+  const natural = ratio === 'natural';
+  const [measured, setMeasured] = useState<number | null>(null);
+  // A photo passed in from data may differ from the slot's bundled file, so it is measured once loaded.
+  const known = src ? undefined : PHOTO_RATIOS[photo.slot.id];
+  const own = measured ?? known ?? 4 / 3;
+  // Contained on a mat: asked for, or a natural photo taller than the frame allows.
+  const contain = fit === 'contain' || (natural && own < minRatio);
+  // A drifting zoom would crop the edges again.
+  const drift = driftProp && !contain && !natural;
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const showImg = !!photo.src && !failed;
   const a11yAlt = decorative ? '' : alt ?? photo.slot.alt;
 
-  const frameStyle: CSSProperties = ratio === 'fill' ? { position: 'absolute', inset: 0, ...style } : { aspectRatio: ratio.replace('/', ' / '), ...style };
+  const frameStyle: CSSProperties = ratio === 'fill' ? { position: 'absolute', inset: 0, ...style } : natural ? { aspectRatio: String(Math.max(own, minRatio)), ...style } : { aspectRatio: ratio.replace('/', ' / '), ...style };
 
   const media = (
     <>
-      <div className={`${s.field} ${drift && !reduced ? s.drift : ''}`} style={{ background: toneBackground(photo.slot.tone) }} aria-hidden />
+      <div className={`${s.field} ${drift && !reduced ? s.drift : ''}`} style={{ background: contain && showImg ? 'var(--fj3-surface-2)' : toneBackground(photo.slot.tone) }} aria-hidden />
       {!showImg && <div className={s.grain} aria-hidden />}
-      {showImg && contain && <img className={`${s.img} ${s.backdrop} ${loaded ? s.loaded : ''}`} src={photo.src} alt="" aria-hidden loading={priority ? 'eager' : 'lazy'} decoding="async" />}
       {showImg && (
         <img
           className={`${s.img} ${contain ? s.contain : ''} ${loaded ? s.loaded : ''} ${drift && !reduced ? s.drift : ''}`}
@@ -88,7 +97,13 @@ export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift: d
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           style={{ objectPosition: photo.slot.focal }}
-          onLoad={() => setLoaded(true)}
+          onLoad={(e) => {
+            setLoaded(true);
+            if (natural && known === undefined) {
+              const i = e.currentTarget;
+              if (i.naturalWidth && i.naturalHeight) setMeasured(i.naturalWidth / i.naturalHeight);
+            }
+          }}
           onError={() => setFailed(true)}
         />
       )}
@@ -121,7 +136,7 @@ export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift: d
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
       >
-        <motion.div className={s.inner} initial={{ scale: 1.14 }} whileInView={{ scale: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }}>
+        <motion.div className={s.inner} initial={{ scale: natural || contain ? 1 : 1.14 }} whileInView={{ scale: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }}>
           {media}
         </motion.div>
         {overlay}

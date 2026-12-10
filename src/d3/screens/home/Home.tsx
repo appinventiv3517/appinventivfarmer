@@ -25,6 +25,7 @@ import { to } from '../../paths';
 import { WeatherPanel, WeatherSheet } from './Weather';
 import { visibleLands } from '../../content/lands';
 import s from './Home.module.css';
+import cardS from '../../content/Cards.module.css';
 import { TAP } from '../../motion/tokens';
 
 /** Hero photograph follows the time of day (and the rain). */
@@ -277,7 +278,7 @@ export default function Home() {
                     <CoverStory item={lead} />
                   </div>
                 )}
-                <div className={`${s.gutter} ${s.magazine}`}>
+                <div className={`${s.gutter} ${s.magazine} ${cardS.masonry}`}>
                   {restNews.slice(0, 2).map((n, i) => (
                     <StoryRow key={n.id} item={n} flip={i % 2 === 1} />
                   ))}

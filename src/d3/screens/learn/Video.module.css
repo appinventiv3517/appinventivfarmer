@@ -66,7 +66,7 @@
 .nextThumb {
   position: relative;
   flex: none;
-  width: 124px;
+  width: 96px;
 }
 .nextThumb > div {
   border-radius: var(--r-md);

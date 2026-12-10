@@ -105,7 +105,7 @@ export default function Video() {
                     <Link to={to(contentPath(v))} className={s.nextRow}>
                       <span className={s.nextNum}>{String(i + 1).padStart(2, '0')}</span>
                       <span className={s.nextThumb}>
-                        <Photo id={photoOf(v)} src={v.scene.src} ratio="16/9" decorative fit="contain" />
+                        <Photo id={photoOf(v)} src={v.scene.src} ratio="natural" minRatio={0.75} decorative />
                         <span className={s.nextDur}>{formatDuration(v.video?.durationSec ?? 0)}</span>
                       </span>
                       <span className={s.nextText}>

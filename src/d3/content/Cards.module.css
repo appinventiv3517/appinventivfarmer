@@ -26,27 +26,23 @@
   color: var(--fj3-fg-3);
 }
 
-/* ---------- Cover ---------- */
+/* ---------- Cover: photo at its own shape, headline beneath (never over it) ---------- */
 .cover {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.coverMedia {
   position: relative;
 }
-.cover :global(.fj3-photo) {
-  border-radius: 0;
-}
-.cover > div {
+.coverMedia > div {
   border-radius: var(--r-xl);
 }
-.bleed > div {
+.bleed .coverMedia > div {
   border-radius: 0;
 }
-.coverText {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  padding: 0 var(--fj3-gutter) 24px;
-  color: #fff;
+.bleed .coverText {
+  padding: 0 var(--fj3-gutter);
 }
 .coverKicker {
   display: flex;
@@ -56,7 +52,7 @@
   font: var(--fj3-kicker);
   letter-spacing: var(--fj3-track-kicker);
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--fj3-hl-ink);
 }
 .coverKicker span {
   padding: 5px 8px;
@@ -66,14 +62,14 @@
 }
 .coverTitle {
   font: var(--fj3-title);
-  font-size: 1.875rem;
+  font-size: 1.75rem;
   letter-spacing: var(--fj3-track-title);
   text-wrap: balance;
 }
 .coverMeta {
   margin-top: 10px;
   font: var(--fj3-caption);
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--fj3-fg-3);
 }
 .playBig {
   position: absolute;
@@ -84,7 +80,7 @@
   place-items: center;
   width: 72px;
   height: 72px;
-  margin: -64px 0 0 -36px;
+  margin: -36px 0 0 -36px;
   border-radius: 50%;
   background: var(--fj3-lime-400);
   color: var(--fj3-midnight);
@@ -95,36 +91,26 @@
   margin-left: 3px;
 }
 
-/* ---------- Story row ---------- */
+/* ---------- Story card (masonry tile) ---------- */
 .row {
   display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  padding: 18px 0;
-}
-.rowFlip {
-  flex-direction: row-reverse;
+  flex-direction: column;
+  gap: 10px;
 }
 .rowText {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 .rowTitle {
   font: var(--fj3-sub);
-  font-size: 1.125rem;
-  letter-spacing: -0.012em;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
   text-wrap: pretty;
 }
 .rowMedia {
   position: relative;
-  flex: none;
-  width: 104px;
-}
-.rowFlip .rowMedia {
-  width: 116px;
 }
 .rowMedia > div {
   border-radius: var(--r-lg);
@@ -133,6 +119,7 @@
   position: absolute;
   right: 8px;
   bottom: 8px;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 30px;
@@ -145,6 +132,39 @@
   width: 12px;
   height: 12px;
   margin-left: 2px;
+}
+
+/* ---------- Story line (compact row) ---------- */
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+}
+.lineMedia {
+  position: relative;
+  flex: none;
+  width: 96px;
+}
+.lineMedia > div {
+  border-radius: var(--r-md);
+}
+.line .rowText {
+  flex: 1;
+  padding-top: 2px;
+}
+
+/*
+ * Two-column masonry for story cards: each card is as tall as its photo
+ * needs, so photos of any shape sit side by side without cropping.
+ */
+.masonry {
+  columns: 2;
+  column-gap: 12px;
+}
+.masonry > * {
+  break-inside: avoid;
+  margin-bottom: 22px;
 }
 
 /* ---------- Index story ---------- */
@@ -218,16 +238,6 @@
   color: #fff;
   font: 700 0.75rem/1 var(--font);
   font-variant-numeric: tabular-nums;
-}
-.videoOverTitle {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 62px;
-  z-index: 2;
-  color: #fff;
-  font: 720 1rem/1.25 var(--font);
-  letter-spacing: -0.01em;
 }
 .videoText {
   display: flex;

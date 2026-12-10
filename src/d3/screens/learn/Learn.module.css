@@ -24,12 +24,7 @@
   padding-top: 14px;
 }
 .mag {
-  display: flex;
-  flex-direction: column;
-  padding: 4px var(--fj3-gutter) 0;
-}
-.mag > * + * {
-  border-top: 1px solid var(--fj3-line);
+  padding: 24px var(--fj3-gutter) 0;
 }
 .indexBlock {
   margin: 32px var(--fj3-gutter) 0;
@@ -62,6 +57,7 @@
 .guidePair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
   padding: 24px var(--fj3-gutter) 8px;
 }

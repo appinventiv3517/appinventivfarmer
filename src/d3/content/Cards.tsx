@@ -23,36 +23,52 @@ function Tap({ to: path, children, className, label }: { to: string; children: R
   );
 }
 
-/* ---------- Cover story: full-bleed photo, headline set over it ---------- */
+/*
+ * Learn image template: every photo keeps its own shape, so nothing is ever
+ * cropped. Text sits below the photo, never over it. A photo taller than the
+ * card allows is shown whole on a plain sand mat.
+ */
 
-export function CoverStory({ item, kicker = 'Cover story', ratio = '4/5', bleed = true }: { item: ContentItem; kicker?: string; ratio?: Ratio; bleed?: boolean }) {
+/* ---------- Cover story: the lead photo at its own shape, headline beneath ---------- */
+
+export function CoverStory({ item, kicker = 'Cover story', bleed = true }: { item: ContentItem; kicker?: string; ratio?: Ratio; bleed?: boolean }) {
   return (
     <Tap to={contentPath(item)} className={`${s.cover} ${bleed ? s.bleed : ''}`}>
-      <Photo id={photoOf(item)} src={item.scene.src} ratio={ratio} shade="bottom" reveal label fit="contain">
-        <div className={s.coverText}>
-          <p className={s.coverKicker}>
-            <span>{kicker}</span> {category(item)}
-          </p>
-          <h3 className={s.coverTitle}>{item.title}</h3>
-          <p className={s.coverMeta}>
-            {formatRelative(item.publishedAt)} · {contentMeta(item)}
-          </p>
-        </div>
-        {item.kind === 'video' && (
-          <span className={s.playBig} aria-hidden>
-            <Play fill="currentColor" />
-          </span>
-        )}
-      </Photo>
+      <div className={s.coverMedia}>
+        <Photo id={photoOf(item)} src={item.scene.src} ratio="natural" minRatio={0.8} reveal label decorative>
+          {item.kind === 'video' && (
+            <span className={s.playBig} aria-hidden>
+              <Play fill="currentColor" />
+            </span>
+          )}
+        </Photo>
+      </div>
+      <div className={s.coverText}>
+        <p className={s.coverKicker}>
+          <span>{kicker}</span> {category(item)}
+        </p>
+        <h3 className={s.coverTitle}>{item.title}</h3>
+        <p className={s.coverMeta}>
+          {formatRelative(item.publishedAt)} · {contentMeta(item)}
+        </p>
+      </div>
     </Tap>
   );
 }
 
-/* ---------- Story row: magazine list item, image on either side ---------- */
+/* ---------- Story card: photo at its own shape, text beneath; laid out in a two-column masonry ---------- */
 
-export function StoryRow({ item, flip, index }: { item: ContentItem; flip?: boolean; index?: number }) {
+export function StoryRow({ item, index }: { item: ContentItem; flip?: boolean; index?: number }) {
   return (
-    <Tap to={contentPath(item)} className={`${s.row} ${flip ? s.rowFlip : ''}`}>
+    <Tap to={contentPath(item)} className={s.row}>
+      <div className={s.rowMedia}>
+        <Photo id={photoOf(item)} src={item.scene.src} ratio="natural" minRatio={0.75} decorative />
+        {item.kind === 'video' && (
+          <span className={s.playSmall} aria-hidden>
+            <Play fill="currentColor" />
+          </span>
+        )}
+      </div>
       <div className={s.rowText}>
         <p className={s.kicker}>
           {index !== undefined && <span className={s.num}>{String(index).padStart(2, '0')}</span>}
@@ -63,13 +79,29 @@ export function StoryRow({ item, flip, index }: { item: ContentItem; flip?: bool
           {formatRelative(item.publishedAt)} · {contentMeta(item)}
         </p>
       </div>
-      <div className={s.rowMedia}>
-        <Photo id={photoOf(item)} src={item.scene.src} ratio={flip ? '3/4' : '1/1'} decorative fit="contain" />
+    </Tap>
+  );
+}
+
+/* ---------- Story line: compact list row (search, bookmarks), thumbnail at its own shape ---------- */
+
+export function StoryLine({ item }: { item: ContentItem }) {
+  return (
+    <Tap to={contentPath(item)} className={s.line}>
+      <div className={s.lineMedia}>
+        <Photo id={photoOf(item)} src={item.scene.src} ratio="natural" minRatio={0.75} decorative />
         {item.kind === 'video' && (
           <span className={s.playSmall} aria-hidden>
             <Play fill="currentColor" />
           </span>
         )}
+      </div>
+      <div className={s.rowText}>
+        <p className={s.kicker}>{category(item)}</p>
+        <h3 className={s.rowTitle}>{item.title}</h3>
+        <p className={s.meta}>
+          {formatRelative(item.publishedAt)} · {contentMeta(item)}
+        </p>
       </div>
     </Tap>
   );
@@ -91,41 +123,34 @@ export function IndexStory({ item, index }: { item: ContentItem; index: number }
   );
 }
 
-/* ---------- Video tile: cinematic, in several aspect ratios ---------- */
+/* ---------- Video tile: poster at its own shape, play and length on it, title beneath ---------- */
 
-export function VideoTile({ item, ratio = '16/9', width, night }: { item: ContentItem; ratio?: Ratio; width?: number; night?: boolean }) {
+export function VideoTile({ item, width, night }: { item: ContentItem; ratio?: Ratio; width?: number; night?: boolean }) {
   return (
     <div style={width ? { width } : undefined}>
       <Tap to={contentPath(item)} className={`${s.video} ${night ? s.videoNight : ''}`} label={`${item.title}, ${contentMeta(item)}`}>
-        <Photo id={photoOf(item)} src={item.scene.src} ratio={ratio} shade="bottom" decorative fit="contain">
+        <Photo id={photoOf(item)} src={item.scene.src} ratio="natural" minRatio={0.8} decorative>
           <span className={s.videoPlay} aria-hidden>
             <Play fill="currentColor" />
           </span>
           <span className={s.videoDur}>{contentMeta(item).replace(' watch', '')}</span>
-          {ratio === '9/16' || ratio === '3/4' ? (
-            <span className={s.videoOverTitle} aria-hidden>
-              {item.title}
-            </span>
-          ) : null}
         </Photo>
-        {ratio !== '9/16' && ratio !== '3/4' && (
-          <span className={s.videoText} aria-hidden>
-            <span className={s.kicker}>{category(item)}</span>
-            <span className={s.videoTitle}>{item.title}</span>
-          </span>
-        )}
+        <span className={s.videoText} aria-hidden>
+          <span className={s.kicker}>{category(item)}</span>
+          <span className={s.videoTitle}>{item.title}</span>
+        </span>
       </Tap>
     </div>
   );
 }
 
-/* ---------- Guide card: tall photo, title beneath ---------- */
+/* ---------- Guide card: photo at its own shape, title beneath ---------- */
 
 export function GuideCard({ item, width = 220 }: { item: ContentItem; width?: number | string }) {
   return (
     <div style={{ width }}>
       <Tap to={contentPath(item)} className={s.guide}>
-        <Photo id={photoOf(item)} src={item.scene.src} ratio="3/4" decorative fit="contain" />
+        <Photo id={photoOf(item)} src={item.scene.src} ratio="natural" minRatio={0.75} decorative />
         <span className={s.kicker}>{category(item)}</span>
         <span className={s.guideTitle}>{item.title}</span>
         <span className={s.meta}>{contentMeta(item)}</span>

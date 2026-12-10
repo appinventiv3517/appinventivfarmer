@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
-import { motion, useTransform } from 'framer-motion';
 import { ArrowRight, Bookmark, Lightbulb, Share2 } from 'lucide-react';
 import type { ContentItem } from '@/types';
 import { api } from '@/services/api';
@@ -8,13 +7,14 @@ import { useQuery } from '@/services/query';
 import { actions, useStore } from '@/services/store';
 import { formatDate } from '@/lib/format';
 import { slotFor } from '../../photo/catalog';
+import { PHOTO_RATIOS } from '../../photo/ratios';
 import { Photo, PhotoCredit } from '../../photo/Photo';
-import { Screen, useScreenScroll } from '../../layout/Screen';
+import { Screen } from '../../layout/Screen';
 import { RevealText } from '../../motion/Reveal';
 import { Button, IconButton } from '../../ui/Button';
 import { Avatar, ErrorState, SectionHead, Skel } from '../../ui/Blocks';
 import { useToast } from '../../ui/Toast';
-import { IndexStory, StoryRow } from '../../content/Cards';
+import { IndexStory, StoryLine } from '../../content/Cards';
 import { category, contentMeta, photoOf } from '../../content/meta';
 import { ShareSheet, shareOrOpen, shareUrl } from '../../content/Share';
 import { useNav } from '../../nav';
@@ -22,30 +22,36 @@ import s from './Story.module.css';
 
 const HERO = 540;
 
+/** Height the floating header treats as photo: the lead photo at its own shape on a typical phone. */
+function heroHeight(item: ContentItem) {
+  const r = item.scene.src ? 4 / 3 : PHOTO_RATIOS[photoOf(item)] ?? 4 / 3;
+  return Math.round(400 / Math.max(r, HERO_MIN_RATIO));
+}
+const HERO_MIN_RATIO = 0.75;
+
+/**
+ * Article header: the lead photo at its own shape (never cropped), headline
+ * beneath it. More photos swipe sideways in the same frame, each shown whole.
+ */
 function Hero({ item }: { item: ContentItem }) {
-  const scrollY = useScreenScroll();
-  const y = useTransform(scrollY, [0, HERO], [0, 160]);
   const slides = item.gallery?.length ? item.gallery : [item.scene];
   const [index, setIndex] = useState(0);
   return (
     <header className={s.hero}>
-      <motion.div className={s.heroMedia} style={{ y }}>
+      <div className={s.heroMedia}>
         <div className={s.slides} onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} aria-label={slides.length > 1 ? `Photo ${index + 1} of ${slides.length}` : undefined}>
-          {slides.map((sc, i) => (
-            <div key={i} className={s.slide}>
-              <Photo id={i === 0 ? photoOf(item) : slotFor(sc)} src={sc.src} ratio="fill" shade="full" label="hero" fit="contain" priority={i === 0} />
-            </div>
-          ))}
+          {slides.map((sc, i) =>
+            i === 0 ? (
+              <div key={i} className={s.slide}>
+                <Photo id={photoOf(item)} src={sc.src} ratio="natural" minRatio={HERO_MIN_RATIO} shade="top" label="hero" priority />
+              </div>
+            ) : (
+              <div key={i} className={`${s.slide} ${s.slideMore}`}>
+                <Photo id={slotFor(sc)} src={sc.src} ratio="fill" fit="contain" />
+              </div>
+            ),
+          )}
         </div>
-      </motion.div>
-      <div className={s.heroText}>
-        <p className={s.heroKicker}>
-          <span>{item.kind === 'article' ? 'Article' : 'News'}</span> {category(item)}
-        </p>
-        <RevealText text={item.title} className={s.title} delay={0.15} stagger={0.04} />
-        <p className={s.heroMeta}>
-          {formatDate(item.publishedAt)} · {contentMeta(item)}
-        </p>
         {slides.length > 1 && (
           <div className={s.dots} aria-hidden>
             {slides.map((_, i) => (
@@ -54,6 +60,15 @@ function Hero({ item }: { item: ContentItem }) {
             <span className={s.swipe}>Swipe for more photos</span>
           </div>
         )}
+      </div>
+      <div className={s.heroText}>
+        <p className={s.heroKicker}>
+          <span>{item.kind === 'article' ? 'Article' : 'News'}</span> {category(item)}
+        </p>
+        <RevealText text={item.title} className={s.title} delay={0.15} stagger={0.04} />
+        <p className={s.heroMeta}>
+          {formatDate(item.publishedAt)} · {contentMeta(item)}
+        </p>
       </div>
     </header>
   );
@@ -133,7 +148,7 @@ export default function Story() {
     <Screen
       title={item?.title ?? ''}
       variant={item ? 'overlay' : 'detail'}
-      heroHeight={HERO}
+      heroHeight={item ? heroHeight(item) : HERO}
       backTo="/learn"
       progress={!!item}
       actions={(onImage) => (
@@ -197,7 +212,7 @@ export default function Story() {
           {related.length > 0 && (
             <section className={s.related} aria-label="Read next">
               <SectionHead title="Read next" inset={false} />
-              <StoryRow item={related[0]} />
+              <StoryLine item={related[0]} />
               {related.slice(1).map((r, i) => (
                 <IndexStory key={r.id} item={r} index={i + 1} />
               ))}

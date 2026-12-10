@@ -7,7 +7,7 @@ import { Screen } from '../../layout/Screen';
 import { SearchBox } from '../../ui/SearchBox';
 import { Chip, ChipRow } from '../../ui/Controls';
 import { EmptyState, ErrorState, SectionHead, SkelList } from '../../ui/Blocks';
-import { StoryRow } from '../../content/Cards';
+import { StoryLine } from '../../content/Cards';
 import { Photo } from '../../photo/Photo';
 import s from './Search.module.css';
 
@@ -60,7 +60,7 @@ export default function Search() {
           <div className={s.topics}>
             {TOPICS.map((t) => (
               <button key={t.label} type="button" className={s.topic} onClick={() => setQ(t.q)}>
-                <Photo id={t.photo} ratio="4/3" shade="bottom" decorative fit="contain" />
+                <Photo id={t.photo} ratio="natural" decorative />
                 <span>{t.label}</span>
               </button>
             ))}
@@ -93,7 +93,7 @@ export default function Search() {
                     {total} {total === 1 ? 'result' : 'results'} for “{debounced}”
                   </p>
                   {total === 0 && <EmptyState animation="search" title="No matches" body="Try a shorter word, or one of the topics." compact />}
-                  {hits.map((h, i) => <StoryRow key={h.id} item={h} flip={i % 2 === 1} />)}
+                  {hits.map((h) => <StoryLine key={h.id} item={h} />)}
                 </>
               )}
             </motion.div>

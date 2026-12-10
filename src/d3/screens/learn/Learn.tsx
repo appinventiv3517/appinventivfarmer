@@ -15,6 +15,7 @@ import { CoverStory, GuideCard, IndexStory, StoryRow, VideoTile } from '../../co
 import { JournalNav } from '../../content/JournalNav';
 import { InView } from '../../motion/Reveal';
 import s from './Learn.module.css';
+import c from '../../content/Cards.module.css';
 
 const PARAM_TO_KIND: Record<string, ContentKind> = { news: 'news', videos: 'video', articles: 'article' };
 const KIND_TO_PARAM: Record<ContentKind, string> = { news: 'news', video: 'videos', article: 'articles' };
@@ -25,17 +26,17 @@ function NewsLayout({ items }: { items: ContentItem[] }) {
   return (
     <>
       {lead && <CoverStory item={lead} />}
-      <div className={s.mag}>
-        {rest.slice(0, 3).map((n, i) => (
+      <div className={`${s.mag} ${c.masonry}`}>
+        {rest.slice(0, 4).map((n, i) => (
           <InView key={n.id}>
             <StoryRow item={n} flip={i % 2 === 1} />
           </InView>
         ))}
       </div>
-      {rest.length > 3 && (
+      {rest.length > 4 && (
         <section className={s.indexBlock} aria-label="More news">
           <SectionHead title="Also in this issue" inset={false} />
-          {rest.slice(3).map((n, i) => (
+          {rest.slice(4).map((n, i) => (
             <InView key={n.id}>
               <IndexStory item={n} index={i + 1} />
             </InView>
@@ -90,7 +91,7 @@ function GuideLayout({ items }: { items: ContentItem[] }) {
     <>
       {lead && (
         <div className={s.guideLead}>
-          <CoverStory item={lead} kicker="Article" ratio="4/5" bleed={false} />
+          <CoverStory item={lead} kicker="Article" bleed={false} />
         </div>
       )}
       {/* Two equal cards side by side; a single one spans the row. */}
@@ -101,7 +102,7 @@ function GuideLayout({ items }: { items: ContentItem[] }) {
           ))}
         </div>
       )}
-      <div className={s.mag}>
+      <div className={`${s.mag} ${c.masonry}`}>
         {rest.map((g, i) => (
           <InView key={g.id}>
             <StoryRow item={g} flip={i % 2 === 0} />
@@ -204,7 +205,7 @@ export default function Learn() {
           {results.status === 'success' &&
             items.length > 0 &&
             (filtered ? (
-              <div className={s.mag}>
+              <div className={`${s.mag} ${c.masonry}`}>
                 {items.map((i, n) => (
                   <StoryRow key={i.id} item={i} flip={n % 2 === 1} />
                 ))}
