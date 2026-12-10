@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { Info, MessageSquareText, Phone, RefreshCw, Truck } from 'lucide-react';
 import { api } from '@/services/api';
 import { useQuery } from '@/services/query';
-import { KISANI_DIDI } from '@/data/people';
 import { formatCurrency, formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { formatQuantity, orderTotals } from '@/lib/pricing';
 import { Screen } from '../../layout/Screen';
@@ -11,12 +10,14 @@ import { Button } from '../../ui/Button';
 import { Avatar, ErrorState, Note, Receipt, Skel, StatusTag, Tracker, type TrackStep } from '../../ui/Blocks';
 import { dispatchLabel } from '../../content/Cards';
 import { orderMeta } from '../../content/meta';
-import { KD_CONTACT, useUI } from '../../providers';
+import { useHelpContact, useMyDidi, useUI } from '../../providers';
 import s from './Orders.module.css';
 
 export default function OrderDetail() {
   const { id = '' } = useParams();
   const { openContact } = useUI();
+  const help = useHelpContact();
+  const didi = useMyDidi();
   const q = useQuery(`order:${id}`, () => api.getOrder(id));
   const o = q.data;
 
@@ -101,12 +102,12 @@ export default function OrderDetail() {
               )}
 
               <section className={s.help}>
-                <Avatar name={KISANI_DIDI.name} size={48} />
+                <Avatar name={help.name} size={48} />
                 <div className={s.helpText}>
                   <strong>Questions about this order?</strong>
-                  {KISANI_DIDI.name}, your Kisani Didi, can help.
+                  {didi ? `${didi.name}, your Kisani Didi, can help.` : 'Kisani Urjaa support can help.'}
                 </div>
-                <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => openContact({ ...KD_CONTACT, message: `Namaste, I have a question about my FOM order ${o.id}.` })}>
+                <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => openContact({ ...help, message: `Namaste, I have a question about my FOM order ${o.id}.` })}>
                   Contact
                 </Button>
               </section>

@@ -37,7 +37,7 @@ export default function CreatePassword() {
     actions.createAccount({ userId: flow.userId!, phone: flow.phone, passwordHash: await hashPassword(flow.userId!, pw) }, !!flow.verified);
     endFlow();
     setSaving(false);
-    toast({ message: 'Account created. Now complete your profile.', tone: 'success' });
+    toast({ message: 'Account created. Now complete your profile.', tone: 'success', carry: true });
     nav('/profile/setup/1', { replace: true });
   };
 

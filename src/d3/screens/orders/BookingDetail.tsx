@@ -6,7 +6,6 @@ import type { Booking, BookingOperation } from '@/types';
 import { api } from '@/services/api';
 import { invalidate, useQuery } from '@/services/query';
 import { actions } from '@/services/store';
-import { KISANI_DIDI } from '@/data/people';
 import { formatDate, formatPhone } from '@/lib/format';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
@@ -17,7 +16,7 @@ import { useToast } from '../../ui/Toast';
 import { Photo } from '../../photo/Photo';
 import { bookingMeta } from '../../content/meta';
 import { bookingCrop, bookingLandPhoto, bookingSlot } from '../../content/Cards';
-import { KD_CONTACT, useUI } from '../../providers';
+import { useHelpContact, useMyDidi, useUI } from '../../providers';
 import s from './BookingDetail.module.css';
 
 const OP_STATUS: Record<BookingOperation['status'], { label: string; tone: 'warning' | 'info' | 'success' }> = {
@@ -88,6 +87,8 @@ function CancelSheet({ booking, open, onClose }: { booking: Booking; open: boole
 export default function BookingDetail() {
   const { id = '' } = useParams();
   const { openContact } = useUI();
+  const help = useHelpContact();
+  const didi = useMyDidi();
   const q = useQuery(`booking:${id}`, () => api.getBooking(id));
   const [cancelOpen, setCancelOpen] = useState(false);
   const b = q.data;
@@ -290,12 +291,12 @@ export default function BookingDetail() {
           )}
 
           <section className={s.help}>
-            <Avatar name={KISANI_DIDI.name} size={44} />
+            <Avatar name={help.name} size={44} />
             <div className={s.helpText}>
               <strong>Need to change the date?</strong>
-              Ask {KISANI_DIDI.name.split(' ')[0]}, your Kisani Didi.
+              {didi ? `Ask ${didi.name.split(' ')[0]}, your Kisani Didi.` : 'Kisani Urjaa support can help.'}
             </div>
-            <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => openContact({ ...KD_CONTACT, message: `Namaste, I want to change booking #${b.id}.` })}>
+            <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => openContact({ ...help, message: `Namaste, I want to change booking #${b.id}.` })}>
               Contact
             </Button>
           </section>

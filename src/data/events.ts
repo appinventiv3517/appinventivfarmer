@@ -50,6 +50,8 @@ export function buildEvents(now = new Date()): FarmEvent[] {
         { time: '10:45 AM', title: 'FOM: timing and spreading' },
         { time: '11:30 AM', title: 'Decomposer demo and questions' },
       ],
+      registration: 'open',
+      seats: { total: 40, left: 12 },
       bring: ['A notebook', 'Your Soil Health Card if you have one'],
     },
     {
@@ -67,6 +69,37 @@ export function buildEvents(now = new Date()): FarmEvent[] {
         'The session covers pheromone traps, safe spraying and choosing the right product.',
       ],
       bring: ['Affected leaves or stems in a paper bag'],
+      registration: 'closed',
+    },
+    {
+      id: 'e-water-meet',
+      title: 'Water saving with drip and mulching',
+      summary: 'See drip lines and straw mulch on a working plot, and the cost of setting them up.',
+      topic: 'Water',
+      start: at(5, 10),
+      end: at(5, 12),
+      postponedFrom: at(1, 10),
+      state: 'postponed',
+      location: { name: 'Jadhav farm', village: 'Dhad', district: 'Buldhana', mapsQuery: 'Dhad, Buldhana' },
+      organizer,
+      scene: { kind: 'village', seed: 27, time: 'morning' },
+      description: ['Moved by four days because of rain. Everyone who said they are interested has been told the new date.', 'Advisors will explain subsidy options for drip irrigation.'],
+      registration: 'full',
+      seats: { total: 30, left: 0 },
+    },
+    {
+      id: 'e-tractor-safety',
+      title: 'Tractor and baler safety session',
+      summary: 'Safe operation of tractors, balers and trolleys during the residue season.',
+      topic: 'Machinery',
+      start: at(3, 15),
+      end: at(3, 17),
+      state: 'cancelled',
+      cancelReason: 'The trainer is unavailable. A new date will be shared soon.',
+      location: { name: 'Village Hall', village: 'Ratanpur', district: 'Buldhana', mapsQuery: 'Village Hall, Ratanpur, Buldhana' },
+      organizer,
+      scene: { kind: 'harvest', seed: 63, time: 'day' },
+      description: ['A practical session for farmers and operators on safe machine use.'],
     },
     {
       id: 'e-soil-camp',
@@ -83,6 +116,8 @@ export function buildEvents(now = new Date()): FarmEvent[] {
         'Take samples a day or two before the camp and dry them in the shade.',
       ],
       bring: ['Half a kilogram of dry soil per field, in a labelled cloth bag', 'Your mobile number for the report'],
+      registration: 'open',
+      seats: { total: 60, left: 41 },
     },
     {
       id: 'e-fom-field-day',
@@ -105,6 +140,7 @@ export function buildEvents(now = new Date()): FarmEvent[] {
         'Side-by-side plots showed the difference organic manure makes to soil structure and moisture.',
         'Thank you to every farmer who joined and shared their experience.',
       ],
+      attended: true,
     },
     {
       id: 'e-rabi-planning',
@@ -125,6 +161,11 @@ export function buildEvents(now = new Date()): FarmEvent[] {
       description: ['Farmers planned wheat, gram and mustard sowing and booked machinery early to avoid delays.'],
     },
   ];
+}
+
+/** Cancelled events never happen, so they are listed with past events. */
+export function isPastOrCancelled(ev: FarmEvent, now = new Date()) {
+  return ev.state === 'cancelled' || eventStatus(ev, now) === 'completed';
 }
 
 export function eventStatus(ev: FarmEvent, now = new Date()): EventStatus {

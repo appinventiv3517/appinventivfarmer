@@ -14,7 +14,7 @@ import { AuthShell } from './AuthShell';
 import { PasswordField, PhoneField, UserIdField } from './fields';
 import { startFlow } from './flow';
 import { useDemoLogin } from './DemoLogin';
-import { DEMO_ACCOUNT } from '@/data/people';
+import { DEMO_ACCOUNT, DEMO_ACCOUNT_NO_DIDI } from '@/data/people';
 import { SWAP } from '../../motion/tokens';
 import s from './Onboarding.module.css';
 
@@ -37,7 +37,7 @@ export default function Login() {
   const sendOtp = async () => {
     const err = validatePhone(digits);
     if (err) return setErrors({ phone: err });
-    if (getState().account?.phone !== digits && digits !== DEMO_ACCOUNT.phone) return setErrors({ phone: 'No account found for this number. Check it, or sign up.' });
+    if (getState().account?.phone !== digits && digits !== DEMO_ACCOUNT.phone && digits !== DEMO_ACCOUNT_NO_DIDI.phone) return setErrors({ phone: 'No account found for this number. Check it, or sign up.' });
     setBusy(true);
     try {
       await api.sendOtp(digits);
@@ -54,6 +54,7 @@ export default function Login() {
     const next = { userId: userId.trim() ? null : 'Enter your User ID.', pw: pw ? null : 'Enter your password.' };
     setErrors(next);
     if (next.userId || next.pw) return;
+    if (userId.trim().toLowerCase() === DEMO_ACCOUNT_NO_DIDI.userId && pw === DEMO_ACCOUNT_NO_DIDI.password && getState().account?.userId.toLowerCase() !== DEMO_ACCOUNT_NO_DIDI.userId) return demoLogin(true);
     if (userId.trim().toLowerCase() === DEMO_ACCOUNT.userId && pw === DEMO_ACCOUNT.password && getState().account?.userId.toLowerCase() !== DEMO_ACCOUNT.userId) return demoLogin();
     setBusy(true);
     const account = getState().account;

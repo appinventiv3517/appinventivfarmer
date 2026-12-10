@@ -8,7 +8,7 @@ import { useNav } from '../../nav';
 import { AuthShell } from './AuthShell';
 import { PhoneField } from './fields';
 import { startFlow } from './flow';
-import { DEMO_ACCOUNT } from '@/data/people';
+import { DEMO_ACCOUNT, DEMO_ACCOUNT_NO_DIDI } from '@/data/people';
 
 /** Forgot password / forgot User ID: registered mobile number, then an OTP. */
 export function ForgotMobile({ kind }: { kind: 'password' | 'user-id' }) {
@@ -21,7 +21,7 @@ export function ForgotMobile({ kind }: { kind: 'password' | 'user-id' }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const err = validatePhone(digits) ?? (getState().account?.phone !== digits && digits !== DEMO_ACCOUNT.phone ? 'No account found for this number. Check it, or sign up.' : null);
+    const err = validatePhone(digits) ?? (getState().account?.phone !== digits && digits !== DEMO_ACCOUNT.phone && digits !== DEMO_ACCOUNT_NO_DIDI.phone ? 'No account found for this number. Check it, or sign up.' : null);
     setError(err);
     if (err) return;
     setBusy(true);

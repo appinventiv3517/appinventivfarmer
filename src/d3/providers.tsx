@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Copy, Lock, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { useStore } from '@/services/store';
-import { KISANI_DIDI } from '@/data/people';
+import { KISANI_DIDI, SUPPORT } from '@/data/people';
 import { formatPhone } from '@/lib/format';
 import { Sheet } from './ui/Sheet';
 import { Button } from './ui/Button';
@@ -34,6 +34,23 @@ export function useUI(): UI {
 }
 
 export const KD_CONTACT: ContactPerson = { name: KISANI_DIDI.name, role: 'Your Kisani Didi', phone: KISANI_DIDI.phone };
+export const SUPPORT_CONTACT: ContactPerson = { name: 'Kisani Urjaa support', role: `Toll-free · ${SUPPORT.hours}`, phone: SUPPORT.phone };
+
+/**
+ * The farmer's Kisani Didi, or null when none is assigned yet: the demo
+ * farmer without a Didi, or an account whose profile has no Didi chosen.
+ */
+export function useMyDidi() {
+  const demo = useStore((st) => st.session.demo);
+  const noDidi = useStore((st) => st.session.noDidi);
+  const chosen = useStore((st) => !!st.profileDetails.didiId);
+  return (demo ? !noDidi : chosen) ? KISANI_DIDI : null;
+}
+
+/** Who to call for help: the Kisani Didi when assigned, otherwise Kisani Urjaa support. */
+export function useHelpContact(): ContactPerson {
+  return useMyDidi() ? KD_CONTACT : SUPPORT_CONTACT;
+}
 
 export function UIProvider({ children }: { children: ReactNode }) {
   const nav = useNav();
@@ -44,7 +61,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [contact, setContact] = useState<ContactPerson | null>(null);
 
   const requireVerified = useCallback((reason: string, action: () => void) => (verified ? action() : setGate(reason)), [verified]);
-  const openContact = useCallback((p?: ContactPerson) => setContact(p ?? KD_CONTACT), []);
+  const help = useHelpContact();
+  const openContact = useCallback((p?: ContactPerson) => setContact(p ?? help), [help]);
   const value = useMemo<UI>(() => ({ openCreate: () => setCreateOpen(true), createOpen, requireVerified, openContact }), [createOpen, requireVerified, openContact]);
 
   const go = (path: string, needsVerified: boolean, reason: string) => {
@@ -114,10 +132,10 @@ export function UIProvider({ children }: { children: ReactNode }) {
               icon={<Phone aria-hidden />}
               onClick={() => {
                 setGate(null);
-                setContact(KD_CONTACT);
+                setContact(help);
               }}
             >
-              Contact Kisani Didi
+              {help === KD_CONTACT ? 'Contact Kisani Didi' : 'Contact support'}
             </Button>
             <Button variant="ghost" block onClick={() => setGate(null)}>
               Not now

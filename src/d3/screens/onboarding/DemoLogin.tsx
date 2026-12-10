@@ -13,8 +13,8 @@ export function formatDemoPhone() {
 /** Signs in as the sample farmer and opens Home. */
 export function useDemoLogin() {
   const nav = useNav();
-  return () => {
-    actions.signInDemo();
+  return (noDidi = false) => {
+    actions.signInDemo(noDidi);
     endFlow();
     nav('/home', { replace: true });
   };
@@ -24,7 +24,7 @@ export function useDemoLogin() {
 export function DemoNote() {
   const login = useDemoLogin();
   return (
-    <Note tone="info" icon={<FlaskConical aria-hidden />} title="Demo account" action={<Button size="sm" variant="secondary" onClick={login}>Log in as demo farmer</Button>}>
+    <Note tone="info" icon={<FlaskConical aria-hidden />} title="Demo account" action={<Button size="sm" variant="secondary" onClick={() => login()}>Log in as demo farmer</Button>}>
       User ID <strong>{DEMO_ACCOUNT.userId}</strong> · password <strong>{DEMO_ACCOUNT.password}</strong>, or mobile <strong>{formatDemoPhone()}</strong> with OTP 123456.
     </Note>
   );

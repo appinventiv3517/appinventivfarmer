@@ -85,6 +85,15 @@ export interface FarmEvent {
   media?: SceneSpec[];
   agenda?: { time: string; title: string }[];
   bring?: string[];
+  /** Set by the organiser when plans change. */
+  state?: 'cancelled' | 'postponed';
+  /** For a postponed event: the date it was first planned for. */
+  postponedFrom?: string;
+  cancelReason?: string;
+  registration?: 'open' | 'closed' | 'full';
+  seats?: { total: number; left: number };
+  /** Past events: the farmer was marked present. */
+  attended?: boolean;
 }
 
 /* ---------- Orders (FOM) ---------- */

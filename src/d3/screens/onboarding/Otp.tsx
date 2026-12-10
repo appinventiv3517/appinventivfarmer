@@ -9,7 +9,7 @@ import { AuthShell } from './AuthShell';
 import { Done } from './Done';
 import { OtpForm } from './OtpForm';
 import { readFlow, updateFlow, endFlow } from './flow';
-import { DEMO_ACCOUNT } from '@/data/people';
+import { DEMO_ACCOUNT, DEMO_ACCOUNT_NO_DIDI } from '@/data/people';
 import s from './Onboarding.module.css';
 
 const BACK: Record<string, string> = { signup: '/auth', login: '/login', 'forgot-password': '/auth/forgot-password', 'forgot-user-id': '/auth/forgot-user-id' };
@@ -26,8 +26,8 @@ export default function Otp() {
     if (f.purpose === 'signup') nav('/auth/user-id', { replace: true });
     else if (f.purpose === 'forgot-password') nav('/auth/reset-password', { replace: true });
     else if (f.purpose === 'forgot-user-id') nav('/auth/enter-password', { replace: true });
-    else if (f.phone === DEMO_ACCOUNT.phone && getState().account?.phone !== f.phone) {
-      actions.signInDemo();
+    else if ((f.phone === DEMO_ACCOUNT.phone || f.phone === DEMO_ACCOUNT_NO_DIDI.phone) && getState().account?.phone !== f.phone) {
+      actions.signInDemo(f.phone === DEMO_ACCOUNT_NO_DIDI.phone);
       endFlow();
       nav('/home', { replace: true });
     } else {

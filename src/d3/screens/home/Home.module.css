@@ -571,3 +571,48 @@
   color: var(--fj3-fg-2);
   white-space: nowrap;
 }
+
+/* ---------- No Kisani Didi assigned yet ---------- */
+.noDidi {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  margin: var(--fj3-section) var(--fj3-gutter) 0;
+  padding: 18px 16px 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-night);
+  color: var(--fj3-on-night);
+}
+.noDidiIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--fj3-night-line);
+  color: var(--fj3-hl-ink);
+}
+.noDidiIcon svg {
+  width: 24px;
+  height: 24px;
+}
+.noDidiText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.noDidiTitle {
+  font: var(--fj3-headline);
+  letter-spacing: -0.024em;
+}
+.noDidiBody {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-on-night-2);
+}
+.noDidiCta {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  justify-content: center;
+}

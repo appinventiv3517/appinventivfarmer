@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Booking, Crop, FomOrder, Interest, Land, Machinery, Profile, AppNotification } from '@/types';
 import { readJSON, writeJSON, removeKey } from '@/lib/storage';
-import { DEFAULT_PROFILE, DEMO_ACCOUNT } from '@/data/people';
+import { DEFAULT_PROFILE, DEMO_ACCOUNT, DEMO_ACCOUNT_NO_DIDI } from '@/data/people';
 import { buildLands } from '@/data/lands';
 import { INITIALLY_UNREAD } from '@/data/notifications';
 
@@ -17,6 +17,8 @@ export interface Session {
   location: 'unknown' | 'granted' | 'denied' | 'skipped';
   /** Signed in as the built-in demo farmer (Ver 3), not the account made on this device. */
   demo?: boolean;
+  /** Demo farmer who has no Kisani Didi assigned yet. */
+  noDidi?: boolean;
 }
 
 export type TextSize = 'xsmall' | 'small' | 'default' | 'large';
@@ -309,16 +311,17 @@ export const actions = {
   signIn(phone: string, verified: boolean) {
     setState((s) => ({
       ...s,
-      session: { ...s.session, onboarded: true, signedIn: true, verified, phone: phone || s.session.phone, demo: false },
+      session: { ...s.session, onboarded: true, signedIn: true, verified, phone: phone || s.session.phone, demo: false, noDidi: false },
       profile: profileForAccount(s, phone),
     }));
   },
   /** Ver 3: sign in as the built-in demo farmer (sample profile, profile setup already done). */
-  signInDemo() {
+  signInDemo(noDidi = false) {
+    const acc = noDidi ? DEMO_ACCOUNT_NO_DIDI : DEMO_ACCOUNT;
     setState((s) => ({
       ...s,
-      session: { ...s.session, onboarded: true, signedIn: true, verified: true, phone: DEMO_ACCOUNT.phone, demo: true },
-      profile: { ...DEFAULT_PROFILE, phone: DEMO_ACCOUNT.phone, username: DEMO_ACCOUNT.userId },
+      session: { ...s.session, onboarded: true, signedIn: true, verified: true, phone: acc.phone, demo: true, noDidi },
+      profile: { ...DEFAULT_PROFILE, ...(noDidi ? { name: DEMO_ACCOUNT_NO_DIDI.name, farmerId: 'KU-F-10288' } : {}), phone: acc.phone, username: acc.userId },
       // The demo farmer's own details, so My profile shows a filled-in example.
       profileDetails: s.profileDetails.relationName ? s.profileDetails : { ...s.profileDetails, gender: 'male', dob: '1980-03-14', relation: 'father', relationName: 'Shivram Yadav', altPhone: '9000012346', education: 'High school' },
     }));
@@ -337,7 +340,7 @@ export const actions = {
       profileDetails: EMPTY_PROFILE_DETAILS,
       livestock: NO_LIVESTOCK,
       family: [],
-      session: { ...s.session, onboarded: true, signedIn: true, verified, phone: account.phone, demo: false },
+      session: { ...s.session, onboarded: true, signedIn: true, verified, phone: account.phone, demo: false, noDidi: false },
       profile: { ...DEFAULT_PROFILE, farmerId: `KU-F-${account.phone.slice(-5)}`, phone: account.phone, username: account.userId, memberSince: new Date().toISOString().slice(0, 10) },
     }));
   },

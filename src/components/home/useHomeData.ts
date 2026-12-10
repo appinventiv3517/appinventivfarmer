@@ -31,7 +31,7 @@ export function useHomeData() {
 
   const nextEvent = useMemo(() => {
     const list = events.data ?? [];
-    return list.find((e) => eventStatus(e) === 'live') ?? list.find((e) => eventStatus(e) === 'upcoming');
+    return list.find((e) => e.state !== 'cancelled' && eventStatus(e) === 'live') ?? list.find((e) => e.state !== 'cancelled' && eventStatus(e) === 'upcoming');
   }, [events.data]);
 
   const activeCycle = (forms.data ?? []).find((f) => !cycleProgress(f).complete) ?? forms.data?.[0];

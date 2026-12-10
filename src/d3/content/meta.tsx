@@ -75,3 +75,13 @@ export function eventMeta(status: EventStatus): StatusMeta {
   if (status === 'completed') return { tone: 'neutral', label: 'Ended', icon: <CheckCircle2 aria-hidden />, explain: 'This event has ended.' };
   return { tone: 'info', label: 'Upcoming', icon: <CircleDashed aria-hidden />, explain: 'Coming up.' };
 }
+
+/** The status a farmer sees on an event card: plan changes first, then timing. */
+export function eventCardMeta(ev: FarmEvent, status: EventStatus): StatusMeta {
+  if (ev.state === 'cancelled') return { tone: 'danger', label: 'Cancelled', icon: <XCircle aria-hidden />, explain: ev.cancelReason ?? 'This event has been cancelled.' };
+  if (ev.state === 'postponed' && status === 'upcoming') return { tone: 'warning', label: 'Postponed', icon: <Clock3 aria-hidden />, explain: 'This event has moved to a new date.' };
+  if (status === 'upcoming' && ev.registration === 'full') return { tone: 'warning', label: 'Seats full', icon: <CircleDashed aria-hidden />, explain: 'All seats are taken.' };
+  if (status === 'upcoming' && ev.registration === 'closed') return { tone: 'neutral', label: 'Registration closed', icon: <CircleDashed aria-hidden />, explain: 'Registration has closed.' };
+  if (status === 'completed' && ev.attended) return { tone: 'success', label: 'Attended', icon: <CheckCircle2 aria-hidden />, explain: 'You attended this event.' };
+  return eventMeta(status);
+}

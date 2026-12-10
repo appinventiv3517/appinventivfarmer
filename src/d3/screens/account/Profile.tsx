@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, Check, Circle, GraduationCap, Mail, Pencil, Phone, Plus, Trash2, UserRound, Users } from 'lucide-react';
 import { FAMILY_RELATIONS, actions, getState, useStore, type FamilyMember } from '@/services/store';
 import { KISANI_DIDI } from '@/data/people';
+import { useMyDidi } from '../../providers';
 import { formatDate, formatPhone, initials } from '@/lib/format';
 import { validateDob, validateEmail, validatePersonName, validatePhone, validatePincode, validatePlaceName } from '@/lib/validation';
 import { Screen, PageTitle } from '../../layout/Screen';
@@ -92,6 +93,7 @@ export default function Profile() {
   const d = useStore((st) => st.profileDetails);
   const family = useStore((st) => st.family);
   const phone = useStore((st) => st.session.phone || st.profile.phone);
+  const didi = useMyDidi();
   const [edit, setEdit] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [member, setMember] = useState<FamilyMember | 'new' | null>(null);
@@ -287,6 +289,9 @@ export default function Profile() {
                 )}
               </Section>
               <Section title="My Kisani Didi" id="pkd">
+                {!didi ? (
+                  <p className={s.familyEmpty}>Not assigned yet. A Kisani Didi from your area will be assigned to you soon.</p>
+                ) : (
                 <div className={s.managerCard}>
                   <span className={s.managerIcon} aria-hidden>
                     <Users />
@@ -301,6 +306,7 @@ export default function Profile() {
                     Call
                   </Button>
                 </div>
+                )}
               </Section>
               <Section title="Address" id="pa">
                 <Facts

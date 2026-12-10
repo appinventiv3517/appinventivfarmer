@@ -11,7 +11,7 @@ import { Button } from '../../ui/Button';
 import { DateRangeSheet, rangeLabel, type DateRange } from '../../ui/DateRange';
 import { EmptyState, ErrorState, Skel, StaleNote } from '../../ui/Blocks';
 import { BookingTicket, OrderTicket } from '../../content/Cards';
-import { KD_CONTACT, useUI } from '../../providers';
+import { useUI } from '../../providers';
 import { useNav } from '../../nav';
 import s from './Orders.module.css';
 import { BookingFilterSheet, NO_BOOKING_FILTER, applyBookingFilter, countFilters, type BookingFilter } from './BookingFilters';
@@ -76,7 +76,7 @@ export default function Orders() {
             action={
               <>
                 <Button onClick={() => nav('/account/verify')}>Verify now</Button>
-                <Button variant="secondary" icon={<Phone aria-hidden />} onClick={() => openContact(KD_CONTACT)}>
+                <Button variant="secondary" icon={<Phone aria-hidden />} onClick={() => openContact()}>
                   Ask Kisani Didi
                 </Button>
               </>

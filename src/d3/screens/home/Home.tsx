@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
-import { ArrowUpRight, Bell, Languages, BellRing, CalendarCheck, ChevronRight, ClipboardList, Lock, Mic, Package, Phone, QrCode, ShieldAlert, Plus } from 'lucide-react';
+import { ArrowUpRight, Bell, Languages, BellRing, CalendarCheck, ChevronRight, ClipboardList, Lock, Mic, Package, Phone, QrCode, ShieldAlert, Plus, UserRoundSearch } from 'lucide-react';
 import { LANGUAGE_NAMES, useStore } from '@/services/store';
 import { eventStatus } from '@/data/events';
 import { cycleProgress } from '@/data/forms';
@@ -19,7 +19,7 @@ import { Button, IconButton } from '../../ui/Button';
 import { Segments, SectionHead, Skel } from '../../ui/Blocks';
 import { Sheet } from '../../ui/Sheet';
 import { CoverStory, EventPoster, FieldTile, StoryRow } from '../../content/Cards';
-import { KD_CONTACT, useUI } from '../../providers';
+import { KD_CONTACT, SUPPORT_CONTACT, useMyDidi, useUI } from '../../providers';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { WeatherPanel, WeatherSheet } from './Weather';
@@ -72,6 +72,7 @@ export default function Home() {
   const nav = useNav();
   const t = useHomeT();
   const { openContact, requireVerified } = useUI();
+  const didi = useMyDidi();
   const profile = useStore((st) => st.profile);
   const d = useHomeData();
   const { verified, unread, weather, content } = d;
@@ -182,8 +183,8 @@ export default function Home() {
                 <Button size="sm" onClick={() => nav('/account/verify')}>
                   {t.verifyNow}
                 </Button>
-                <Button size="sm" variant="ghost" icon={<Phone aria-hidden />} onClick={() => openContact(KD_CONTACT)}>
-                  {t.askDidi}
+                <Button size="sm" variant="ghost" icon={<Phone aria-hidden />} onClick={() => openContact(didi ? KD_CONTACT : SUPPORT_CONTACT)}>
+                  {didi ? t.askDidi : t.contactSupport}
                 </Button>
               </div>
             </div>
@@ -209,6 +210,22 @@ export default function Home() {
           </ul>
         </section>
 
+        {!didi ? (
+          <InView className={s.noDidi}>
+            <span className={s.noDidiIcon} aria-hidden>
+              <UserRoundSearch />
+            </span>
+            <div className={s.noDidiText}>
+              <p className={s.didiKicker}>{t.noDidiKicker}</p>
+              <p className={s.noDidiTitle}>{t.noDidiTitle}</p>
+              <p className={s.noDidiBody}>{t.noDidiBody}</p>
+              <p className={s.noDidiBody}>{t.noDidiHelp}</p>
+            </div>
+            <Button size="sm" variant="secondary" icon={<Phone aria-hidden />} onClick={() => openContact(SUPPORT_CONTACT)} className={s.noDidiCta}>
+              {t.contactSupport}
+            </Button>
+          </InView>
+        ) : (
         <InView className={s.didi}>
           <Photo id="village-meeting" ratio="3/4" className={s.didiPhoto} alt={`${KISANI_DIDI.name}, ${t.didiRole}`} />
           <div className={s.didiPanel}>
@@ -240,6 +257,7 @@ export default function Home() {
             </div>
           </div>
         </InView>
+        )}
 
         {(d.events.status === 'loading' || next) && (
           <section className={s.section}>

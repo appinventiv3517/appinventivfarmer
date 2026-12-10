@@ -249,7 +249,7 @@ export default function ProfileSetup() {
       pincode: d.pincode,
       username: st.account?.userId ?? st.profile.username,
     });
-    toast({ message: 'Profile submitted. Your Kisani Didi will verify your details.', tone: 'success' });
+    toast({ message: 'Profile submitted. Your Kisani Didi will verify your details.', tone: 'success', carry: true });
     nav('/home', { replace: true });
   };
 

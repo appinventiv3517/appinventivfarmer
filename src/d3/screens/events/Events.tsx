@@ -1,28 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { FarmEvent } from '@/types';
 import { api } from '@/services/api';
 import { usePrime, useQuery } from '@/services/query';
-import { eventStatus } from '@/data/events';
+import { isPastOrCancelled } from '@/data/events';
 import { addDays, isSameDay, startOfDay } from '@/lib/dates';
 import { formatDate, monthShort, monthYear, weekdayShort } from '@/lib/format';
 import { Screen, PageTitle } from '../../layout/Screen';
-import { CalendarRange } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import { useStore } from '@/services/store';
-import { Chip, ChipRow, Toggle } from '../../ui/Controls';
-import { DateRangeSheet, rangeLabel, type DateRange } from '../../ui/DateRange';
+import { Toggle } from '../../ui/Controls';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, Skel, SkelList, StaleNote } from '../../ui/Blocks';
 import { EventLine, EventPoster } from '../../content/Cards';
 import { InView } from '../../motion/Reveal';
+import { EventFilterSheet, NO_EVENT_FILTER, TAB_FILTER_STATUSES, applyEventFilter, countEventFilters, type EventFilter } from './EventFilters';
+import o from '../orders/Orders.module.css';
 import s from './Events.module.css';
 
 type Tab = 'upcoming' | 'other';
-/** Status filter: when the event is, and the farmer's own reply. */
-type StatusFilter = 'all' | 'live' | 'upcoming' | 'completed' | 'interested' | 'not_interested';
-const STATUS_LABEL: Record<StatusFilter, string> = { all: 'All', live: 'Happening now', upcoming: 'Upcoming', completed: 'Completed', interested: 'Interested', not_interested: 'Not interested' };
-const TAB_STATUSES: Record<Tab, StatusFilter[]> = { upcoming: ['all', 'live', 'upcoming', 'interested', 'not_interested'], other: ['all', 'completed', 'interested', 'not_interested'] };
 
 function byMonth(list: FarmEvent[]) {
   const out: { label: string; items: FarmEvent[] }[] = [];
@@ -39,23 +36,18 @@ export default function Events() {
   const [params, setParams] = useSearchParams();
   const tab: Tab = params.get('tab') === 'other' ? 'other' : 'upcoming';
   const [day, setDay] = useState<Date | null>(null);
-  const [status, setStatus] = useState<StatusFilter>('all');
-  const [range, setRange] = useState<DateRange>({});
-  const [dateOpen, setDateOpen] = useState(false);
+  const [filter, setFilter] = useState<EventFilter>(NO_EVENT_FILTER);
+  const [filterOpen, setFilterOpen] = useState(false);
+  useEffect(() => setFilter(NO_EVENT_FILTER), [tab]);
   const interest = useStore((st) => st.eventInterest);
   const q = useQuery('events', () => api.listEvents());
   usePrime('event:', q.data);
   const all = q.data ?? [];
-  const keep = (e: FarmEvent) => {
-    if (status === 'interested' || status === 'not_interested') {
-      if (interest[e.id] !== status) return false;
-    } else if (status !== 'all' && eventStatus(e) !== status) return false;
-    const d = e.start.slice(0, 10);
-    return !range.from || !range.to || (d >= range.from && d <= range.to);
-  };
-  const upcoming = all.filter((e) => eventStatus(e) !== 'completed').filter(keep);
-  const past = all.filter((e) => eventStatus(e) === 'completed').reverse().filter(keep);
-  const filtered = status !== 'all' || !!range.from;
+  const upcoming = applyEventFilter(all.filter((e) => !isPastOrCancelled(e)), filter, interest);
+  const past = applyEventFilter(all.filter((e) => isPastOrCancelled(e)).sort((a, b) => b.start.localeCompare(a.start)), filter, interest);
+  const nFilters = countEventFilters(filter);
+  const filtered = nFilters > 0;
+  const clear = () => setFilter(NO_EVENT_FILTER);
   const days = useMemo(() => Array.from({ length: 21 }, (_, i) => addDays(startOfDay(new Date()), i)), []);
   const has = (d: Date) => upcoming.some((e) => isSameDay(new Date(e.start), d));
   const visible = day ? upcoming.filter((e) => isSameDay(new Date(e.start), day)) : upcoming;
@@ -72,7 +64,7 @@ export default function Events() {
           onChange={(v) => {
             setParams(v === 'other' ? { tab: 'other' } : {}, { replace: true });
             setDay(null);
-            setStatus('all');
+            setFilter(NO_EVENT_FILTER);
           }}
           options={[
             { value: 'upcoming', label: 'Upcoming' },
@@ -82,18 +74,25 @@ export default function Events() {
       </div>
 
       {q.status === 'success' && (
-        <ChipRow label="Filter events" className={s.filters}>
-          <Chip selected={!!range.from} icon={<CalendarRange aria-hidden />} onClick={() => setDateOpen(true)}>
-            {rangeLabel(range) ?? 'Any date'}
-          </Chip>
-          {TAB_STATUSES[tab].map((v) => (
-            <Chip key={v} selected={status === v} onClick={() => setStatus(v)}>
-              {STATUS_LABEL[v]}
-            </Chip>
-          ))}
-        </ChipRow>
+        <div className={o.filterBar}>
+          <span aria-live="polite">
+            {(() => {
+              const n = tab === 'upcoming' ? upcoming.length : past.length;
+              return `${n} ${n === 1 ? 'event' : 'events'}`;
+            })()}
+          </span>
+          {filtered && (
+            <Button size="sm" variant="ghost" onClick={clear}>
+              Clear
+            </Button>
+          )}
+          <button type="button" className={o.filterBtn} onClick={() => setFilterOpen(true)} aria-haspopup="dialog">
+            <SlidersHorizontal aria-hidden /> Filter
+            {nFilters > 0 && <b>{nFilters}</b>}
+          </button>
+        </div>
       )}
-      <DateRangeSheet open={dateOpen} onClose={() => setDateOpen(false)} value={range} onApply={(r) => (setRange(r), setDay(null))} title="Events between" allowFuture maxDays={180} />
+      <EventFilterSheet open={filterOpen} onClose={() => setFilterOpen(false)} value={filter} onApply={(f) => (setFilter(f), setDay(null))} statuses={TAB_FILTER_STATUSES[tab]} />
 
       {tab === 'upcoming' && q.status === 'success' && !filtered && upcoming.length > 0 && (
         <div className={s.ribbon} role="group" aria-label="Pick a date">
@@ -135,7 +134,7 @@ export default function Events() {
                   animation="calendar"
                   title={day ? `Nothing on ${formatDate(day, 'weekday')}` : filtered ? 'No events match these filters' : 'No upcoming events'}
                   body={day ? 'Pick another date or see all dates.' : filtered ? 'Change the status or date filter.' : 'Your Kisani Didi will post workshops and camps here.'}
-                  action={day ? <Button onClick={() => setDay(null)}>Show all dates</Button> : filtered ? <Button onClick={() => (setStatus('all'), setRange({}))}>Clear filters</Button> : undefined}
+                  action={day ? <Button onClick={() => setDay(null)}>Show all dates</Button> : filtered ? <Button onClick={clear}>Clear filters</Button> : undefined}
                 />
               )}
               {featured && (
@@ -161,7 +160,7 @@ export default function Events() {
           )}
           {q.status === 'success' && tab === 'other' && (
             <>
-              {past.length === 0 && (filtered ? <EmptyState animation="calendar" title="No events match these filters" body="Change the status or date filter." action={<Button onClick={() => (setStatus('all'), setRange({}))}>Clear filters</Button>} /> : <EmptyState animation="calendar" title="No other events" body="Events will be listed here after they end, with their photos." />)}
+              {past.length === 0 && (filtered ? <EmptyState animation="calendar" title="No events match these filters" body="Change the status or date filter." action={<Button onClick={clear}>Clear filters</Button>} /> : <EmptyState animation="calendar" title="No other events" body="Events will be listed here after they end, with their photos." />)}
               <ol className={s.timeline}>
                 {past.map((e) => (
                   <li key={e.id} className={s.tlItem}>

@@ -12,13 +12,14 @@ import { Button } from '../../ui/Button';
 import { ErrorState, Note, SectionHead, Segments, Skel, Timeline } from '../../ui/Blocks';
 import { FieldTile } from '../../content/Cards';
 import { photoOf } from '../../content/meta';
-import { KD_CONTACT, useUI } from '../../providers';
+import { useHelpContact, useUI } from '../../providers';
 import { RevealText } from '../../motion/Reveal';
 import s from './Forms.module.css';
 
 export default function FormDetail() {
   const { id = '' } = useParams();
   const { openContact } = useUI();
+  const help = useHelpContact();
   const q = useQuery(`form:${id}`, () => api.getForm(id));
   const lands = useStore((st) => st.lands);
   const c = q.data;
@@ -108,7 +109,7 @@ export default function FormDetail() {
             </section>
           )}
 
-          <Button variant="secondary" icon={<Phone aria-hidden />} onClick={() => openContact({ ...KD_CONTACT, message: `Namaste, I have a question about form cycle #${c.number}.` })}>
+          <Button variant="secondary" icon={<Phone aria-hidden />} onClick={() => openContact({ ...help, message: `Namaste, I have a question about form cycle #${c.number}.` })}>
             Question about this record?
           </Button>
         </motion.div>

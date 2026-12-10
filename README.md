@@ -28,7 +28,7 @@ npm run dev        # http://localhost:5173 (phone-sized frame on desktop)
 | `npm run typecheck` | TypeScript only |
 | `npm test` | Unit tests for pricing, validation, formatting, weather advice, filtering, season-record totals |
 
-**Demo login (Ver 3):** User ID `demo` with password `demo1234`, or mobile `90000 12345` with OTP `123456`. The app itself shows no demo or prototype labels; these details are only for testers. No SMS is sent yet: every OTP is `123456` until the SMS service is connected. In development builds (`npm run dev`), Account → `/account/prototype` still has the network and empty-state switches. Everything created is stored on the device only.
+**Demo login (Ver 3):** User ID `demo` with password `demo1234`, or mobile `90000 12345` with OTP `123456`. A second demo farmer with no Kisani Didi assigned yet: User ID `demo2` with password `demo1234`, or mobile `90000 54321` with OTP `123456`. The app itself shows no demo or prototype labels; these details are only for testers. No SMS is sent yet: every OTP is `123456` until the SMS service is connected. In development builds (`npm run dev`), Account → `/account/prototype` still has the network and empty-state switches. Everything created is stored on the device only.
 
 ## What's inside
 

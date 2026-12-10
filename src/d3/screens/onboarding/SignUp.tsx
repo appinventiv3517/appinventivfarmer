@@ -9,8 +9,8 @@ import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
 import { PhoneField } from './fields';
-import { startFlow } from './flow';
-import { DEMO_ACCOUNT } from '@/data/people';
+import { startFlow, updateFlow } from './flow';
+import { DEMO_ACCOUNT, DEMO_ACCOUNT_NO_DIDI } from '@/data/people';
 import s from './Onboarding.module.css';
 
 /** Sign up, step 1: mobile number, then an OTP. */
@@ -23,6 +23,30 @@ export default function SignUp() {
   const [sending, setSending] = useState(false);
   const digits = phone.replace(/\D/g, '');
 
+  /** Checks the number; returns false (and shows why) when it can't be used. */
+  const check = () => {
+    const err = validatePhone(digits);
+    setError(err);
+    setTouched(true);
+    if (err) {
+      toast({ message: 'Invalid mobile number', tone: 'error' });
+      return false;
+    }
+    if (digits === DEMO_ACCOUNT.phone || digits === DEMO_ACCOUNT_NO_DIDI.phone || getState().account?.phone === digits) {
+      setError('This number already has an account. Log in instead.');
+      return false;
+    }
+    return true;
+  };
+
+  /** Skip OTP: create the account now and verify the number later from Home. */
+  const skip = () => {
+    if (!check()) return;
+    startFlow('signup', digits);
+    updateFlow({ skipped: true, verified: false });
+    nav('/auth/user-id');
+  };
+
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
     const err = validatePhone(digits);
@@ -32,7 +56,7 @@ export default function SignUp() {
       toast({ message: 'Invalid mobile number', tone: 'error' });
       return;
     }
-    if (digits === DEMO_ACCOUNT.phone) {
+    if (digits === DEMO_ACCOUNT.phone || digits === DEMO_ACCOUNT_NO_DIDI.phone) {
       setError('This number already has an account. Log in instead.');
       return;
     }
@@ -69,6 +93,10 @@ export default function SignUp() {
       <Button type="submit" size="lg" block loading={sending}>
         {sending ? 'Sending OTP…' : 'Get OTP'}
       </Button>
+      <Button size="lg" block variant="secondary" onClick={skip} disabled={sending}>
+        Skip OTP
+      </Button>
+      <p className={s.choiceHint}>You can verify your number later from Home. Ordering FOM and booking services need a verified number.</p>
       <p className={s.switchLine}>
         Already have an account?<Link to={to('/login')}>Log in</Link>
       </p>

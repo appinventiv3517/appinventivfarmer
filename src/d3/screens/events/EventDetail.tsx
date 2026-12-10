@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useTransform } from 'framer-motion';
-import { Check, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Phone, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { Ban, CalendarClock, Check, CheckCircle2, Users, ChevronLeft, ChevronRight, ExternalLink, Phone, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import type { EventStatus, FarmEvent, SceneSpec } from '@/types';
 import { api } from '@/services/api';
 import { useQuery } from '@/services/query';
@@ -14,10 +14,10 @@ import { Photo, PhotoCredit } from '../../photo/Photo';
 import { slotFor } from '../../photo/catalog';
 import { RevealText } from '../../motion/Reveal';
 import { Button, IconButton } from '../../ui/Button';
-import { ErrorState, Note, SectionHead, Skel, StatusTag, Timeline } from '../../ui/Blocks';
+import { ErrorState, Note, SectionHead, Skel, StatusTag } from '../../ui/Blocks';
 import { useToast } from '../../ui/Toast';
 import { overlayRoot } from '../../ui/Sheet';
-import { eventMeta, photoOf } from '../../content/meta';
+import { eventCardMeta, photoOf } from '../../content/meta';
 import { useUI } from '../../providers';
 import s from './EventDetail.module.css';
 import { TAP } from '../../motion/tokens';
@@ -114,7 +114,7 @@ export default function EventDetail() {
                 <span className={s.tValue}>
                   {formatDate(ev.start, 'long')}
                   <small>
-                    {formatTimeRange(ev.start, ev.end)} · {status === 'completed' ? 'ended' : status === 'live' ? `on until ${formatTime(ev.end)}` : formatDayDistance(ev.start).toLowerCase()}
+                    {formatTimeRange(ev.start, ev.end)} · {ev.state === 'cancelled' ? 'cancelled' : status === 'completed' ? 'ended' : status === 'live' ? `on until ${formatTime(ev.end)}` : formatDayDistance(ev.start).toLowerCase()}
                   </small>
                 </span>
               </div>
@@ -144,7 +144,27 @@ export default function EventDetail() {
               </div>
             </div>
 
-            {status !== 'completed' ? (
+            {ev.state === 'cancelled' && (
+              <Note tone="danger" icon={<Ban aria-hidden />} title="This event has been cancelled">
+                {ev.cancelReason ?? 'Your Kisani Didi will share any new date.'}
+              </Note>
+            )}
+            {ev.state === 'postponed' && status !== 'completed' && (
+              <Note tone="warning" icon={<CalendarClock aria-hidden />} title="Postponed to a new date">
+                {ev.postponedFrom ? `First planned for ${formatDate(ev.postponedFrom, 'long')}. ` : ''}Now on {formatDate(ev.start, 'long')}, {formatTimeRange(ev.start, ev.end)}.
+              </Note>
+            )}
+            {ev.state !== 'cancelled' && status !== 'completed' && ev.registration && (
+              <Note tone={ev.registration === 'open' ? 'info' : 'neutral'} icon={<Users aria-hidden />} title={ev.registration === 'open' ? 'Registration open' : ev.registration === 'full' ? 'Seats full' : 'Registration closed'}>
+                {ev.registration === 'open'
+                  ? `${ev.seats ? `${ev.seats.left} of ${ev.seats.total} seats left. ` : ''}Mark yourself as interested to keep a seat.`
+                  : ev.registration === 'full'
+                    ? 'All seats are taken. Mark yourself as interested and your Kisani Didi will tell you if one opens.'
+                    : 'New registrations have closed. You can still tell us whether you are coming.'}
+              </Note>
+            )}
+
+            {ev.state === 'cancelled' ? null : status !== 'completed' ? (
               <section className={s.rsvp} aria-labelledby="fj3-rsvp">
                 <h2 id="fj3-rsvp" className={s.h2}>
                   Will you come?
@@ -162,16 +182,9 @@ export default function EventDetail() {
                 <p className={s.small}>Your answer helps your Kisani Didi plan seats and materials. You can change it until the event starts.</p>
               </section>
             ) : (
-              <Note tone="neutral" icon={<CheckCircle2 aria-hidden />} title="This event has ended">
+              <Note tone="neutral" icon={<CheckCircle2 aria-hidden />} title={ev.attended ? 'You attended this event' : 'This event has ended'}>
                 {interest ? `You said you were ${interest === 'interested' ? 'interested' : 'not interested'}. ` : ''}Replies are closed.
               </Note>
-            )}
-
-            {ev.agenda && (
-              <section>
-                <SectionHead title="Agenda" inset={false} />
-                <Timeline items={ev.agenda.map((a) => ({ title: a.title, meta: a.time, state: status === 'completed' ? 'done' : 'upcoming' }))} />
-              </section>
             )}
 
             {ev.media && ev.media.length > 0 && (
@@ -197,11 +210,11 @@ export default function EventDetail() {
 function ParallaxHero({ ev, d, status }: { ev: FarmEvent; d: Date; status: EventStatus }) {
   const scrollY = useScreenScroll();
   const y = useTransform(scrollY, [0, HERO], [0, 150]);
-  const meta = eventMeta(status);
+  const meta = eventCardMeta(ev, status);
   return (
     <header className={s.hero}>
       <motion.div className={s.heroMedia} style={{ y }}>
-        <Photo id={photoOf(ev)} src={ev.scene.src} ratio="fill" shade="full" drift priority label="hero" muted={status === 'completed'} />
+        <Photo id={photoOf(ev)} src={ev.scene.src} ratio="fill" shade="full" drift priority label="hero" muted={status === 'completed' || ev.state === 'cancelled'} />
       </motion.div>
       <div className={s.heroDate} aria-hidden>
         <motion.span className={s.bigDay} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}>

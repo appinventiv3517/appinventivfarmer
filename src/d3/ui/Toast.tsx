@@ -11,6 +11,8 @@ export interface ToastOptions {
   tone?: 'success' | 'error' | 'info';
   action?: { label: string; onClick: () => void };
   duration?: number;
+  /** Keep it through the next screen change, for a toast raised just before navigating. */
+  carry?: boolean;
 }
 
 interface Item extends ToastOptions {
@@ -40,7 +42,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timers.current.forEach((t) => clearTimeout(t));
     timers.current.clear();
   }, []);
-  useEffect(clear, [pathname, clear]);
+  // On a screen change, toasts raised with `carry` stay once; everything else goes.
+  useEffect(() => {
+    setItems((l) => {
+      l.filter((t) => !t.carry).forEach((t) => {
+        clearTimeout(timers.current.get(t.id));
+        timers.current.delete(t.id);
+      });
+      return l.filter((t) => t.carry).map((t) => ({ ...t, carry: false }));
+    });
+  }, [pathname]);
 
   const dismiss = useCallback((id: number) => {
     setItems((l) => l.filter((t) => t.id !== id));
@@ -52,7 +63,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (t: ToastOptions) => {
       const id = next.current++;
       const duration = t.duration ?? (t.action ? 6000 : 3800);
-      setItems((l) => [...l.slice(-1), { ...t, id, duration }]);
+      // Confirmations usually come right before a screen change, so they carry over once; errors stay with their screen.
+      setItems((l) => [...l.slice(-1), { ...t, id, duration, carry: t.carry ?? t.tone !== 'error' }]);
       timers.current.set(id, setTimeout(() => dismiss(id), duration));
     },
     [dismiss],

@@ -168,6 +168,11 @@ const en = {
   message: 'Message',
   askDidi: 'Ask Didi',
   askDidiHint: 'Speak, don’t type',
+  noDidiKicker: 'Kisani Didi',
+  noDidiTitle: 'Not assigned yet',
+  noDidiBody: 'A Kisani Didi from your area will be assigned to you soon. She will visit, verify your farm and help with orders and bookings.',
+  noDidiHelp: 'Until then, Kisani Urjaa support can help.',
+  contactSupport: 'Contact support',
 
   /* Voice */
   voice: {
@@ -360,6 +365,11 @@ const hi: HomeDict = {
   message: 'संदेश',
   askDidi: 'दीदी से पूछें',
   askDidiHint: 'लिखें नहीं, बोलें',
+  noDidiKicker: 'किसानी दीदी',
+  noDidiTitle: 'अभी नियुक्त नहीं',
+  noDidiBody: 'आपके क्षेत्र की किसानी दीदी जल्द ही आपको दी जाएंगी। वे आपके खेत पर आकर जांच करेंगी और ऑर्डर व बुकिंग में मदद करेंगी।',
+  noDidiHelp: 'तब तक किसानी ऊर्जा सहायता मदद कर सकती है।',
+  contactSupport: 'सहायता से संपर्क करें',
 
   voice: {
     title: 'किसानी दीदी से पूछें',
@@ -547,6 +557,11 @@ const mr: HomeDict = {
   message: 'संदेश',
   askDidi: 'दीदींना विचारा',
   askDidiHint: 'लिहू नका, बोला',
+  noDidiKicker: 'किसानी दीदी',
+  noDidiTitle: 'अजून नेमलेल्या नाहीत',
+  noDidiBody: 'तुमच्या भागातील किसानी दीदी लवकरच तुमच्यासाठी नेमल्या जातील. त्या शेताला भेट देऊन पडताळणी करतील आणि ऑर्डर व बुकिंगमध्ये मदत करतील.',
+  noDidiHelp: 'तोपर्यंत किसानी ऊर्जा सहायता मदत करू शकते.',
+  contactSupport: 'सहायताशी संपर्क करा',
 
   voice: {
     title: 'किसानी दीदींना विचारा',

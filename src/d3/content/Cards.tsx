@@ -10,7 +10,7 @@ import { Photo, type Ratio } from '../photo/Photo';
 import { slotFor } from '../photo/catalog';
 import { StatusTag } from '../ui/Blocks';
 import { to } from '../paths';
-import { bookingMeta, category, contentMeta, contentPath, eventMeta, orderMeta, photoOf } from './meta';
+import { bookingMeta, category, contentMeta, contentPath, eventCardMeta, orderMeta, photoOf } from './meta';
 import s from './Cards.module.css';
 import { TAP } from '../motion/tokens';
 
@@ -164,7 +164,7 @@ export function GuideCard({ item, width = 220 }: { item: ContentItem; width?: nu
 
 export function EventPoster({ event, ratio = '4/5' }: { event: FarmEvent; ratio?: Ratio }) {
   const st = eventStatus(event);
-  const meta = eventMeta(st);
+  const meta = eventCardMeta(event, st);
   const d = new Date(event.start);
   return (
     <Tap to={`/events/${event.id}`} className={s.poster}>
@@ -201,7 +201,7 @@ export function EventPoster({ event, ratio = '4/5' }: { event: FarmEvent; ratio?
 
 export function EventLine({ event }: { event: FarmEvent }) {
   const st = eventStatus(event);
-  const meta = eventMeta(st);
+  const meta = eventCardMeta(event, st);
   const d = new Date(event.start);
   return (
     <Tap to={`/events/${event.id}`} className={s.eventLine}>
@@ -215,14 +215,14 @@ export function EventLine({ event }: { event: FarmEvent }) {
         <span className={s.meta}>
           {formatTime(event.start)} · {event.location.village}
         </span>
-        {st !== 'upcoming' && (
+        {meta.label !== 'Upcoming' && (
           <span style={{ marginTop: 6 }}>
             <StatusTag tone={meta.tone}>{meta.label}</StatusTag>
           </span>
         )}
       </span>
       <span className={s.eventThumb}>
-        <Photo id={photoOf(event)} src={event.scene.src} ratio="3/4" decorative muted={st === 'completed'} />
+        <Photo id={photoOf(event)} src={event.scene.src} ratio="3/4" decorative muted={st === 'completed' || event.state === 'cancelled'} />
       </span>
     </Tap>
   );

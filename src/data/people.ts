@@ -42,3 +42,11 @@ export const DEMO_ACCOUNT = {
   password: 'demo1234',
   phone: '9000012345',
 } as const;
+
+/** Second demo login: a farmer with no Kisani Didi assigned yet. */
+export const DEMO_ACCOUNT_NO_DIDI = {
+  userId: 'demo2',
+  password: 'demo1234',
+  phone: '9000054321',
+  name: 'Ganesh Jadhav',
+} as const;
