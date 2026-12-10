@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Info, MessageSquareText, Phone, RefreshCw, Smartphone, Truck } from 'lucide-react';
+import { Info, MessageSquareText, Phone, RefreshCw, Truck } from 'lucide-react';
 import { api } from '@/services/api';
 import { useQuery } from '@/services/query';
 import { KISANI_DIDI } from '@/data/people';
@@ -68,11 +68,6 @@ export default function OrderDetail() {
               {o.status === 'rejected' && (
                 <Note tone="danger" title="Why it was rejected" action={<Button size="sm" icon={<RefreshCw aria-hidden />} to="/orders/fom/new">Place a new order</Button>}>
                   {o.rejectionReason ?? 'No reason was given. Your Kisani Didi can explain.'}
-                </Note>
-              )}
-              {o.origin === 'device' && (
-                <Note tone="info" icon={<Smartphone aria-hidden />} title="Prototype order">
-                  Created in the prototype and saved on this phone only. It has not been sent to Kisani Urjaa.
                 </Note>
               )}
 

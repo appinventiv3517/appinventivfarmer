@@ -38,7 +38,7 @@ export default function Password() {
     setSaving(true);
     await new Promise((r) => setTimeout(r, 600));
     setSaving(false);
-    toast({ message: 'Password changed (prototype: nothing was sent)', tone: 'success' });
+    toast({ message: 'Password changed', tone: 'success' });
     nav(-1);
   };
   return (

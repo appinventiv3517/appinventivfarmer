@@ -1,6 +1,5 @@
 import { useLocation, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Smartphone } from 'lucide-react';
 import type { FomOrder } from '@/types';
 import { api } from '@/services/api';
 import { useQuery } from '@/services/query';
@@ -10,7 +9,7 @@ import { formatQuantity, orderTotals } from '@/lib/pricing';
 import { FjLottie } from '../../lottie/Lottie';
 import { RevealText } from '../../motion/Reveal';
 import { Button } from '../../ui/Button';
-import { Note, Receipt, Tracker } from '../../ui/Blocks';
+import { Receipt, Tracker } from '../../ui/Blocks';
 import { useNav } from '../../nav';
 import { Photo } from '../../photo/Photo';
 import s from './Orders.module.css';
@@ -52,9 +51,6 @@ export default function OrderPlaced() {
             ]}
           />
         )}
-        <Note tone="info" icon={<Smartphone aria-hidden />} title="Prototype">
-          Saved on this phone only. No order was sent and nothing was charged.
-        </Note>
         <div className={s.successActions}>
           <Button size="lg" block onClick={() => nav(`/orders/fom/${id}`, { replace: true })}>
             Track this order

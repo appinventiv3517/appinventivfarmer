@@ -159,7 +159,7 @@ export default function Home() {
         <Hero slot={slot} greeting={t.greeting(dayPart(), firstName)} unread={unread} village={profile.village} t={t} onLang={() => setLangOpen(true)} />
 
         <div className={s.instrument}>
-          <WeatherPanel weather={weather.data} loading={weather.status === 'loading'} onOpen={() => setWxOpen(true)} t={t} />
+          <WeatherPanel weather={weather.data} loading={weather.status === 'loading'} onOpen={() => setWxOpen(true)} onRetry={weather.refetch} t={t} />
         </div>
 
         <InView className={s.qrWrap}>
@@ -293,7 +293,6 @@ export default function Home() {
             <span>{t.browseLearn}</span>
             <ArrowUpRight aria-hidden />
           </Link>
-          {t.reviewNote && <p className={s.reviewNote}>{t.reviewNote}</p>}
         </div>
       </div>
 

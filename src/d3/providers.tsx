@@ -150,7 +150,6 @@ export function UIProvider({ children }: { children: ReactNode }) {
                 WhatsApp
               </Button>
             </div>
-            <p className={s.contactNote}>Calls open your phone’s dialer. Sample number in this prototype.</p>
           </div>
         )}
       </Sheet>

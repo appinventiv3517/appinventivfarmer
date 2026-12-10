@@ -105,7 +105,6 @@ function ScanTile({ side, docType, onError }: { side: 'front' | 'back'; docType:
   const [url, setUrl] = useState(() => scans.get(key) ?? '');
   const [bad, setBad] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const toast = useToast();
   useEffect(() => setUrl(scans.get(key) ?? ''), [key]);
   const pick = (file?: File) => {
     if (!file) return;
@@ -118,8 +117,6 @@ function ScanTile({ side, docType, onError }: { side: 'front' | 'back'; docType:
     scans.set(key, u);
     setUrl(u);
     setBad(false);
-    // No document reading in this prototype: say so, as the design's failure state does.
-    if (side === 'front') toast({ message: 'Could not read details. Please enter manually.', tone: 'info' });
   };
   const label = `${side === 'front' ? 'Front' : 'Back'} side of ${DOC_SHORT[docType] ?? 'document'}`;
   return (

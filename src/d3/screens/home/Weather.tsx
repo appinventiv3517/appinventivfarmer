@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets, Info, MapPin, RefreshCw, Sun, ThermometerSun, Wind } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CloudOff, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets, Info, MapPin, RefreshCw, Sun, ThermometerSun, Wind } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Weather } from '@/types';
 import { conditionIcon, sprayKind, type ConditionIcon, type SprayKind } from '@/lib/weather';
@@ -25,7 +25,24 @@ export function WeatherGlyph({ code, className }: { code: number; className?: st
 }
 
 /** The home "instrument panel": temperature as a large thin numeral, spray advice beside it, then rain, humidity, wind and the next days. */
-export function WeatherPanel({ weather, loading, onOpen, t }: { weather?: Weather; loading: boolean; onOpen: () => void; t: HomeT }) {
+export function WeatherPanel({ weather, loading, onOpen, onRetry, t }: { weather?: Weather; loading: boolean; onOpen: () => void; onRetry?: () => void; t: HomeT }) {
+  // Only live weather is shown. When it can't be loaded, say so and offer a retry.
+  if (!loading && weather?.source === 'sample')
+    return (
+      <div className={`${s.panel} ${s.unavailable}`} role="status">
+        <div className={s.full}>
+          <p className={s.unTitle}>
+            <CloudOff aria-hidden /> {t.weatherUnavailable}
+          </p>
+          <p className={s.unBody}>{t.weatherUnavailableBody}</p>
+          {onRetry && (
+            <Button size="sm" variant="secondary" icon={<RefreshCw aria-hidden />} onClick={onRetry}>
+              {t.tryAgain}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
   if (loading || !weather)
     return (
       <div className={s.panel} aria-busy="true" aria-label={t.loadingWeather}>
@@ -91,18 +108,18 @@ export function WeatherPanel({ weather, loading, onOpen, t }: { weather?: Weathe
           <b>{t.kph(weather.current.windKph)}</b>
         </span>
       </span>
-      <span className={`${s.source} ${weather.source === 'sample' ? s.sourceSample : ''}`}>{weather.source === 'live' ? `${t.live} · Open-Meteo` : t.sample}</span>
+      <span className={s.source}>{`${t.live} · Open-Meteo`}</span>
     </motion.button>
   );
 }
 
-export function WeatherSheet({ open, onClose, weather, onRetry, t, tokens }: { open: boolean; onClose: () => void; weather?: Weather; onRetry: () => void; t: HomeT; tokens: string }) {
-  if (!weather) return <Sheet open={open} onClose={onClose} title={t.weather} />;
+export function WeatherSheet({ open, onClose, weather, t, tokens }: { open: boolean; onClose: () => void; weather?: Weather; onRetry: () => void; t: HomeT; tokens: string }) {
+  if (!weather || weather.source !== 'live') return <Sheet open={open} onClose={onClose} title={t.weather} />;
   const spray = spraySummary(weather, t);
   const max = Math.max(...weather.daily.map((d) => d.maxC));
   const min = Math.min(...weather.daily.map((d) => d.minC));
   return (
-    <Sheet open={open} onClose={onClose} kicker={`${weather.source === 'live' ? t.live : t.sample} · ${t.updated(t.ago(weather.updatedAt))}`} title={weather.locationName}>
+    <Sheet open={open} onClose={onClose} kicker={`${t.live} · ${t.updated(t.ago(weather.updatedAt))}`} title={weather.locationName}>
       <div className={`${s.sheet} ${tokens}`} lang={t.contentLang}>
         <div className={s.now}>
           <span className={s.nowTemp}>
@@ -172,16 +189,7 @@ export function WeatherSheet({ open, onClose, weather, onRetry, t, tokens }: { o
             })}
           </ul>
         </section>
-        {weather.source === 'sample' ? (
-          <div className={s.sourceRow}>
-            <p>{t.sampleLong}</p>
-            <Button variant="secondary" size="sm" icon={<RefreshCw aria-hidden />} onClick={onRetry}>
-              {t.tryLive}
-            </Button>
-          </div>
-        ) : (
-          <p className={s.sourceRow}>{t.source}</p>
-        )}
+        <p className={s.sourceRow}>{t.source}</p>
       </div>
     </Sheet>
   );

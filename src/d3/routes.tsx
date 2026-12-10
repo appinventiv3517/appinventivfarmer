@@ -60,8 +60,9 @@ const Contact = page(() => import('./screens/account/Contact'));
 const About = page(() => import('./screens/account/About'));
 const Legal = page(() => import('./screens/account/Legal'));
 const Verify = page(() => import('./screens/account/Verify'));
-const PrototypeControls = page(() => import('./screens/account/PrototypeControls'));
-const DesignSystem = page(() => import('./screens/system/DesignSystem'));
+/** Development only: reviewer switches and the design system page are left out of release builds. */
+const PrototypeControls = import.meta.env.DEV ? lazy(() => import('./screens/account/PrototypeControls')) : null;
+const DesignSystem = import.meta.env.DEV ? lazy(() => import('./screens/system/DesignSystem')) : null;
 const MyQr = page(() => import('./screens/myqr/MyQr'));
 const NotFound = page(() => import('./screens/NotFound'));
 /** Development only: every component for the Figma export (scripts/figma). */
@@ -147,8 +148,8 @@ export function D3Routes({ location }: { location: Location }) {
         <Route path="account/about" element={authed(<About />)} />
         <Route path="account/legal/:doc" element={<Legal />} />
         <Route path="account/verify" element={authed(<Verify />)} />
-        <Route path="account/prototype" element={authed(<PrototypeControls />)} />
-        <Route path="design-system" element={<DesignSystem />} />
+        {PrototypeControls && <Route path="account/prototype" element={authed(<PrototypeControls />)} />}
+        {DesignSystem && <Route path="design-system" element={<DesignSystem />} />}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

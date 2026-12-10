@@ -1,6 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Camera } from 'lucide-react';
 import { useReducedMotion } from '@/lib/theme';
 import { resolvePhoto, type ToneField } from './catalog';
 import { PHOTO_RATIOS } from './ratios';
@@ -66,7 +65,7 @@ export function toneBackground(t: ToneField): string {
  * otherwise the slot's tonal field, which is also the blur-up placeholder
  * shown while a real photo loads.
  */
-export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift: driftProp, reveal, shade = 'none', className, style, children, priority, muted, fit = 'cover', minRatio = 0.75 }: PhotoProps) {
+export function Photo({ id, src, ratio = '4/5', alt, decorative, drift: driftProp, reveal, shade = 'none', className, style, children, priority, muted, fit = 'cover', minRatio = 0.75 }: PhotoProps) {
   const reduced = useReducedMotion();
   const photo = resolvePhoto(id, src);
   const natural = ratio === 'natural';
@@ -115,11 +114,6 @@ export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift: d
   const overlay = (
     <>
       {shade !== 'none' && <div className={`${s.shade} ${s[`shade_${shade}`]}`} aria-hidden />}
-      {label && !showImg && (
-        <span className={`${s.slug} ${label === 'hero' ? s.slugHero : ''}`} aria-hidden>
-          <Camera /> Photo slot · {photo.slot.short}
-        </span>
-      )}
       {children}
     </>
   );
@@ -152,26 +146,10 @@ export function Photo({ id, src, ratio = '4/5', alt, decorative, label, drift: d
   );
 }
 
-/** The editorial credit line under large images. */
-export function PhotoCredit({ id, className }: { id: string; className?: string }) {
-  const p = resolvePhoto(id);
-  return (
-    <p className={`${s.credit} ${className ?? ''}`}>
-      {p.src && p.credit?.ai ? (
-        <>
-          <Camera aria-hidden /> AI-generated concept image · real photo to come
-        </>
-      ) : p.src && p.credit ? (
-        <>
-          Photo: {p.credit.author} · {p.credit.source} · {p.credit.licence}
-        </>
-      ) : p.src ? (
-        <>Photo credit missing</>
-      ) : (
-        <>
-          <Camera aria-hidden /> Photo to be commissioned: {p.slot.short.toLowerCase()}
-        </>
-      )}
-    </p>
-  );
+/**
+ * Credit line under large images. Credits stay in credits.ts (and About in
+ * development builds); the app itself shows none.
+ */
+export function PhotoCredit(_props: { id: string; className?: string }) {
+  return null;
 }

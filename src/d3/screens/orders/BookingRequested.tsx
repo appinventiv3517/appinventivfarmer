@@ -1,6 +1,5 @@
 import { useLocation, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Smartphone } from 'lucide-react';
 import type { Booking } from '@/types';
 import { api } from '@/services/api';
 import { useQuery } from '@/services/query';
@@ -9,7 +8,7 @@ import { formatDate, formatTime } from '@/lib/format';
 import { FjLottie } from '../../lottie/Lottie';
 import { RevealText } from '../../motion/Reveal';
 import { Button } from '../../ui/Button';
-import { Note, Receipt } from '../../ui/Blocks';
+import { Receipt } from '../../ui/Blocks';
 import { useNav } from '../../nav';
 import { Photo } from '../../photo/Photo';
 import s from './Orders.module.css';
@@ -44,9 +43,6 @@ export default function BookingRequested() {
             ]}
           />
         )}
-        <Note tone="info" icon={<Smartphone aria-hidden />} title="Prototype">
-          Saved on this phone only. No request was sent.
-        </Note>
         <div className={s.successActions}>
           <Button size="lg" block onClick={() => nav(`/bookings/${id}`, { replace: true })}>
             View booking

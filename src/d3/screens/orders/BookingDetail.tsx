@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CalendarClock, CalendarDays, Hash, Info, Landmark, MapPin, MapPinned, Phone, RefreshCw, Ruler, Smartphone, Sprout, Tractor, UserRound, XCircle } from 'lucide-react';
+import { CalendarClock, CalendarDays, Hash, Info, Landmark, MapPin, MapPinned, Phone, RefreshCw, Ruler, Sprout, Tractor, UserRound, XCircle } from 'lucide-react';
 import type { Booking, BookingOperation } from '@/types';
 import { api } from '@/services/api';
 import { invalidate, useQuery } from '@/services/query';
@@ -174,11 +174,6 @@ export default function BookingDetail() {
           {b.cancellationReason && (
             <Note tone={b.status === 'cancelled' ? 'neutral' : 'warning'} icon={<Info aria-hidden />} title="Farmer cancellation reason">
               {b.cancellationReason}
-            </Note>
-          )}
-          {b.origin === 'device' && (
-            <Note tone="info" icon={<Smartphone aria-hidden />} title="Prototype booking">
-              Created in the prototype and saved on this phone only. It has not been sent.
             </Note>
           )}
 

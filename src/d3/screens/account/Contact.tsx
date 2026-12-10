@@ -23,7 +23,6 @@ export default function Contact() {
           <Row icon={<MessageCircle />} title="WhatsApp support" subtitle="Reply within a working day" onClick={() => openContact({ name: 'Kisani Urjaa support', role: 'WhatsApp', phone: SUPPORT.whatsapp })} />
           <Row icon={<Mail />} title="Email" subtitle={SUPPORT.email} onClick={() => (window.location.href = `mailto:${SUPPORT.email}`)} />
         </RowGroup>
-        <p className="fj3-caption fj3-c3">Contact details in this prototype are placeholders.</p>
       </div>
     </Screen>
   );

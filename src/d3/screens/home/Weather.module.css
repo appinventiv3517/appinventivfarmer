@@ -360,3 +360,28 @@
   font: var(--fj3-small);
   color: var(--fj3-fg-3);
 }
+
+/* Live weather couldn't be loaded. */
+.unavailable {
+  display: block;
+}
+.unavailable .full {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.unTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--fj3-sub);
+}
+.unTitle svg {
+  width: 20px;
+  height: 20px;
+  color: var(--fj3-fg-3);
+}
+.unBody {
+  font: var(--fj3-small);
+  color: var(--fj3-fg-2);
+}

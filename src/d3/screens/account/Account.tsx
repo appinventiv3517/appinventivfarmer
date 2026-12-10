@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { Type, Bell, BellRing, Bookmark, PawPrint, ClipboardList, FlaskConical, HelpCircle, Info, KeyRound, Languages, LayoutTemplate, LogOut, MessageCircle, Pencil, Repeat, ScrollText, ShieldCheck, Sprout, Tractor } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Type, Bell, BellRing, Bookmark, PawPrint, ClipboardList, HelpCircle, Info, KeyRound, Languages, LogOut, MessageCircle, Pencil, ScrollText, ShieldCheck, Sprout, Tractor } from 'lucide-react';
 import { actions, useStore, LANGUAGE_NAMES, TEXT_SIZES } from '@/services/store';
 import { Switch, Toggle } from '../../ui/Controls';
 import { useToast } from '../../ui/Toast';
 import { formatPhone, monthYear } from '@/lib/format';
-import { counterpartPath } from '@/app/DirectionSwitcher';
 import { Screen } from '../../layout/Screen';
 import { Avatar, Row, RowGroup, StatusTag } from '../../ui/Blocks';
 import { Button, IconButton } from '../../ui/Button';
@@ -18,8 +16,6 @@ import s from './Account.module.css';
 export default function Account() {
   const language = useStore((st) => st.prefs.language);
   const nav = useNav();
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
   const profile = useStore((st) => st.profile);
   const session = useStore((st) => st.session);
   const bookmarks = useStore((st) => st.bookmarks.length);
@@ -107,16 +103,9 @@ export default function Account() {
           <RowGroup title="Help">
             <Row icon={<HelpCircle />} title="Help & FAQs" to="/account/help" />
             <Row icon={<MessageCircle />} title="Contact us" to="/account/contact" />
-            <Row icon={<Info />} title="About Kisani Urjaa" subtitle="Credits and photo slots" to="/account/about" />
+            <Row icon={<Info />} title="About Kisani Urjaa" to="/account/about" />
             <Row icon={<ScrollText />} title="Privacy policy" to="/account/legal/privacy" />
             <Row icon={<ScrollText />} title="Terms & conditions" to="/account/legal/terms" />
-          </RowGroup>
-        </Rise>
-        <Rise>
-          <RowGroup title="Design review">
-            {import.meta.env.VITE_ONLY_D3 !== '1' && <Row icon={<Repeat />} title="Switch to Direction 01" subtitle="Same screen in the illustrated design" onClick={() => navigate(counterpartPath(pathname))} />}
-            <Row icon={<FlaskConical />} title="Prototype controls" subtitle="Verification, offline, slow network, empty states" to="/account/prototype" />
-            <Row icon={<LayoutTemplate />} title="Design system" subtitle="Field Journal colours, type, components, motion" to="/design-system" />
           </RowGroup>
         </Rise>
         <Rise>
@@ -124,7 +113,7 @@ export default function Account() {
             <Row icon={<LogOut />} title="Log out" danger onClick={() => setLogout(true)} chevron={false} />
           </RowGroup>
         </Rise>
-        <p className={s.version}>Kisani Urjaa 2.0 · Ver 3 “Field Journal v3” · prototype</p>
+        <p className={s.version}>Kisani Urjaa · Version 2.0</p>
       </Cascade>
 
       <Sheet

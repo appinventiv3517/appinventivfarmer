@@ -13,7 +13,7 @@ import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
 import { PasswordField, PhoneField, UserIdField } from './fields';
 import { startFlow } from './flow';
-import { DemoNote, useDemoLogin } from './DemoLogin';
+import { useDemoLogin } from './DemoLogin';
 import { DEMO_ACCOUNT } from '@/data/people';
 import { SWAP } from '../../motion/tokens';
 import s from './Onboarding.module.css';
@@ -121,7 +121,6 @@ export default function Login() {
       <p className={s.switchLine}>
         Don’t have an account?<Link to={to('/auth')}>Sign up</Link>
       </p>
-      <DemoNote />
     </AuthShell>
   );
 }

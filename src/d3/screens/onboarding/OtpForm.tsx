@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useAnimationControls } from 'framer-motion';
-import { Clock, Info } from 'lucide-react';
-import { api, ApiError, DEMO_OTP } from '@/services/api';
+import { Clock } from 'lucide-react';
+import { api, ApiError } from '@/services/api';
 import { Button } from '../../ui/Button';
-import { Note } from '../../ui/Blocks';
 import { useToast } from '../../ui/Toast';
 import s from './Onboarding.module.css';
 
@@ -143,9 +142,6 @@ export function OtpForm({ phone, action = 'Verify', onVerified }: { phone: strin
       <Button size="lg" block loading={pending} disabled={code.length < LENGTH || locked} onClick={() => submit(code)}>
         {pending ? 'Checking…' : action}
       </Button>
-      <Note tone="info" icon={<Info aria-hidden />} title="Prototype">
-        No SMS is sent. Use the code {DEMO_OTP}.
-      </Note>
     </>
   );
 }

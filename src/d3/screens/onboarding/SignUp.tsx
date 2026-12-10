@@ -33,7 +33,7 @@ export default function SignUp() {
       return;
     }
     if (digits === DEMO_ACCOUNT.phone) {
-      setError('This is the demo account’s number. Use your own number, or log in as the demo farmer.');
+      setError('This number already has an account. Log in instead.');
       return;
     }
     if (getState().account?.phone === digits) {

@@ -131,7 +131,7 @@ export function VideoPlayer({ src, title, poster, durationHint = 0 }: Props) {
             <motion.button type="button" className={s.bigPlay} onClick={toggle} aria-label={`Play ${title}`} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={TAP_ICON} transition={{ ...SPRING_SOFT, delay: 0.2 }}>
               <Play fill="currentColor" aria-hidden />
             </motion.button>
-            <span className={s.sample}>Sample clip · {formatDuration(durationHint)}</span>
+            <span className={s.sample}>{formatDuration(durationHint)}</span>
           </motion.div>
         )}
       </AnimatePresence>

@@ -7,8 +7,6 @@ import { StatusTag } from '../../ui/Blocks';
 import s from './Account.module.css';
 
 export default function About() {
-  const filled = SLOTS.filter((x) => hasFile(x.id) && !CREDITS[x.id]?.ai).length;
-  const ai = SLOTS.filter((x) => hasFile(x.id) && CREDITS[x.id]?.ai).length;
   return (
     <Screen title="About" backTo="/account">
       <PageTitle kicker="Kisani Urjaa" title="About" />
@@ -26,53 +24,37 @@ export default function About() {
             <strong>Typeface:</strong> Plus Jakarta Sans (SIL Open Font License)
           </p>
           <p>
-            <strong>Icons:</strong> Lucide (ISC License), plus navigation glyphs drawn for this app
+            <strong>Icons:</strong> Lucide (ISC License)
           </p>
           <p>
-            <strong>Animations:</strong> written in code for Direction 02 (lottie-web, MIT)
+            <strong>Animations:</strong> lottie-web (MIT)
           </p>
           <p>
-            <strong>Weather:</strong> Open-Meteo, with a sample forecast when offline
-          </p>
-          <p>
-            <strong>Sample videos:</strong> rendered placeholders; real footage to be supplied
+            <strong>Weather:</strong> Open-Meteo
           </p>
         </div>
-        <section className={s.prose} aria-labelledby="fj3-photos">
-          <h2 id="fj3-photos">Photography</h2>
-          <p>
-            {filled} of {SLOTS.length} photo slots have a licensed photograph. {ai} use an AI-generated concept image made for this design review: they don’t show real people or places, and each must be replaced with a licensed or commissioned photo before launch. The brief under each slot is the shot to commission.
-          </p>
-        </section>
-        <ul className={s.slots}>
-          {SLOTS.map((x) => {
-            const credit = CREDITS[x.id];
-            const file = hasFile(x.id);
-            return (
-              <li key={x.id} className={s.slotRow}>
-                <Photo id={x.id} ratio="1/1" decorative />
-                <div className={s.slotText}>
-                  <span className={s.slotId}>{x.id}</span>
-                  <span className={s.slotSubject}>{x.subject}</span>
-                  <span className={s.slotStatus}>
-                    {file && credit?.ai ? (
-                      <StatusTag tone="warning">AI concept · replace before launch</StatusTag>
-                    ) : file && credit ? (
-                      <StatusTag tone="success">
-                        {credit.author} · {credit.licence}
-                      </StatusTag>
-                    ) : file ? (
-                      <StatusTag tone="danger">Credit missing</StatusTag>
-                    ) : (
-                      <StatusTag tone="warning">Photo needed</StatusTag>
-                    )}
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="fj3-caption fj3-c3">Version 2.0 · Direction 02 prototype with sample data</p>
+        {/* The photo slot register (credits, briefs, what still needs replacing) is for the team only. */}
+        {import.meta.env.DEV && (
+          <ul className={s.slots}>
+            {SLOTS.map((x) => {
+              const credit = CREDITS[x.id];
+              const file = hasFile(x.id);
+              return (
+                <li key={x.id} className={s.slotRow}>
+                  <Photo id={x.id} ratio="1/1" decorative />
+                  <div className={s.slotText}>
+                    <span className={s.slotId}>{x.id}</span>
+                    <span className={s.slotSubject}>{x.subject}</span>
+                    <span className={s.slotStatus}>
+                      {file && credit?.ai ? <StatusTag tone="warning">AI concept · replace before launch</StatusTag> : file && credit ? <StatusTag tone="success">{credit.author} · {credit.licence}</StatusTag> : file ? <StatusTag tone="danger">Credit missing</StatusTag> : <StatusTag tone="warning">Photo needed</StatusTag>}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="fj3-caption fj3-c3">Kisani Urjaa · Version 2.0</p>
       </div>
     </Screen>
   );

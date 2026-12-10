@@ -271,7 +271,6 @@ export function OrderTicket({ order }: { order: FomOrder }) {
             <Truck aria-hidden /> {dispatchLabel(order.dispatchDate)} · {formatDate(order.dispatchDate, 'short')}
           </span>
         )}
-        {order.origin === 'device' && <span className={s.deviceNote}>Saved on this phone only</span>}
       </span>
       <span className={s.ticketPhoto}>
         <Photo id="fom-product" ratio="3/4" decorative muted={order.status === 'rejected'} />
@@ -343,7 +342,6 @@ export function BookingTicket({ booking: b }: { booking: Booking }) {
           {meta.label}
         </StatusTag>
       </span>
-      {b.origin === 'device' && <span className={s.deviceNote}>Saved on this phone only</span>}
     </Tap>
   );
 }

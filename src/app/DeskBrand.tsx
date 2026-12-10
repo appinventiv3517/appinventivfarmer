@@ -39,7 +39,8 @@ export function DeskBrand() {
         <Logo height={120} />
       </div>
       <p className={s.name}>Kisani Urjaa</p>
-      {confirming ? (
+      {/* Ver 3 is the release app: no reset control beside it. */}
+      {isD3Path(pathname) ? null : confirming ? (
         <div className={s.confirm} role="group" aria-label="Reset prototype">
           <p className={s.confirmText}>Clear every change and start again from the welcome screens?</p>
           <div className={s.confirmRow}>
