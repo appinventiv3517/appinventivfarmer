@@ -60,6 +60,11 @@ const CONTENT = buildContent(launch);
 const EVENTS = buildEvents(launch);
 const SERVER_ORDERS = buildOrders(launch);
 const SERVER_BOOKINGS = buildBookings(launch);
+/** Server bookings plus those made on this phone, with this phone's changes applied. */
+function allBookings(): Booking[] {
+  const st = getState();
+  return [...st.deviceBookings, ...SERVER_BOOKINGS].map((b) => (st.bookingUpdates[b.id] ? { ...b, ...st.bookingUpdates[b.id] } : b));
+}
 const FORMS = buildForms(launch);
 const SERVER_NOTIFICATIONS = buildNotifications(launch, {
   approved: SERVER_ORDERS.find((o) => o.status === 'approved')!.id,
@@ -206,18 +211,18 @@ export const api = {
   /* ---------- Bookings ---------- */
 
   listBookings() {
-    return simulate(() => (empty() ? [] : [...getState().deviceBookings, ...SERVER_BOOKINGS].sort((a, b) => b.createdAt.localeCompare(a.createdAt))));
+    return simulate(() => (empty() ? [] : allBookings().sort((a, b) => b.createdAt.localeCompare(a.createdAt))));
   },
 
   getBooking(id: string) {
     return simulate(() => {
-      const b = [...getState().deviceBookings, ...SERVER_BOOKINGS].find((x) => x.id === id);
+      const b = allBookings().find((x) => x.id === id);
       if (!b) throw apiError('not_found');
       return b;
     });
   },
 
-  createBooking(input: { land: Land; crop: string; acres: number; date: string; slot: string; notes?: string }) {
+  createBooking(input: { land: Land; crop: string; variety?: string; acres: number; date: string; slot: string; slotEnd?: string; sowingDate?: string; harvestDate?: string; notes?: string }) {
     return simulate(() => {
       const s = getState();
       const booking: Booking = {
@@ -226,9 +231,14 @@ export const api = {
         landId: input.land.id,
         landName: input.land.name,
         crop: input.crop,
+        variety: input.variety,
         acres: input.acres,
         date: input.date,
         slot: input.slot,
+        slotEnd: input.slotEnd,
+        sowingDate: input.sowingDate,
+        harvestDate: input.harvestDate,
+        address: input.land.address,
         status: 'pending',
         requestedBy: { name: s.profile.name, role: 'You' },
         notes: input.notes?.trim() || undefined,

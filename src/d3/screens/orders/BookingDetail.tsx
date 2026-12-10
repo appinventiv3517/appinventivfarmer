@@ -1,27 +1,120 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Phone, RefreshCw, Smartphone, UserRound } from 'lucide-react';
+import { CalendarClock, CalendarDays, Hash, Info, Landmark, MapPin, MapPinned, Phone, RefreshCw, Ruler, Smartphone, Sprout, Tractor, UserRound, XCircle } from 'lucide-react';
+import type { Booking, BookingOperation } from '@/types';
 import { api } from '@/services/api';
-import { useQuery } from '@/services/query';
+import { invalidate, useQuery } from '@/services/query';
+import { actions } from '@/services/store';
 import { KISANI_DIDI } from '@/data/people';
-import { formatDate, formatDayDistance, formatPhone, formatTime } from '@/lib/format';
+import { formatDate, formatPhone } from '@/lib/format';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
-import { Avatar, ErrorState, Note, Receipt, Skel, StatusTag, Tracker, type TrackStep } from '../../ui/Blocks';
+import { Avatar, ErrorState, Note, Skel, StatusTag } from '../../ui/Blocks';
+import { TextArea } from '../../ui/Field';
+import { Sheet } from '../../ui/Sheet';
+import { useToast } from '../../ui/Toast';
+import { Photo } from '../../photo/Photo';
 import { bookingMeta } from '../../content/meta';
+import { bookingCrop, bookingLandPhoto, bookingSlot } from '../../content/Cards';
 import { KD_CONTACT, useUI } from '../../providers';
-import s from './Orders.module.css';
+import s from './BookingDetail.module.css';
 
+const OP_STATUS: Record<BookingOperation['status'], { label: string; tone: 'warning' | 'info' | 'success' }> = {
+  pending: { label: 'Pending', tone: 'warning' },
+  in_progress: { label: 'In progress', tone: 'info' },
+  done: { label: 'Done', tone: 'success' },
+};
+
+const createdBy = (b: Booking) => (b.requestedBy.role === 'You' ? 'Self' : b.requestedBy.role === 'Admin' ? 'Admin' : `${b.requestedBy.name} (farm manager)`);
+const canCancel = (b: Booking) => b.status === 'pending' || b.status === 'approved';
+
+function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
+  return (
+    <div className={s.fact}>
+      <span className={s.factIcon} aria-hidden>
+        {icon}
+      </span>
+      <span>
+        <small>{label}</small>
+        <strong>{value}</strong>
+      </span>
+    </div>
+  );
+}
+
+/** Ask to cancel: a reason is required, as in the Kisani Urjaa app. */
+function CancelSheet({ booking, open, onClose }: { booking: Booking; open: boolean; onClose: () => void }) {
+  const toast = useToast();
+  const [reason, setReason] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const send = () => {
+    if (reason.trim().length < 5) return setErr('Tell us why you want to cancel (at least 5 characters).');
+    actions.requestBookingCancellation(booking.id, reason.trim());
+    invalidate('booking');
+    onClose();
+    setReason('');
+    toast({ message: 'Cancellation requested. Kisani Urjaa will confirm.', tone: 'success' });
+  };
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      kicker={`Booking #${booking.id}`}
+      title="Cancel this booking?"
+      description="Kisani Urjaa will review your request. The booking shows as Cancellation requested until it is confirmed."
+      footer={
+        <div className={s.footRow}>
+          <Button size="lg" variant="secondary" onClick={onClose}>
+            Keep booking
+          </Button>
+          <Button size="lg" block variant="danger" onClick={send}>
+            Request cancellation
+          </Button>
+        </div>
+      }
+    >
+      <TextArea label="Reason for cancelling" required placeholder="For example: the straw was already cleared" maxLength={200} value={reason} onChange={(e) => (setReason(e.target.value), setErr(null))} error={err} />
+    </Sheet>
+  );
+}
+
+/**
+ * Booking details, as in the Kisani Urjaa app: status and key facts, booked on,
+ * booking ID and who created it, the crop schedule, the land's address with a
+ * map link, the assigned operator with each task's status and the visit date,
+ * and any cancellation or rejection reason.
+ */
 export default function BookingDetail() {
   const { id = '' } = useParams();
   const { openContact } = useUI();
   const q = useQuery(`booking:${id}`, () => api.getBooking(id));
+  const [cancelOpen, setCancelOpen] = useState(false);
   const b = q.data;
+  const meta = b ? bookingMeta(b.status) : null;
+  const a = b?.address;
+  const mapUrl = a ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.line}, ${a.village}, ${a.taluka}, ${a.district}, ${a.state} ${a.pincode}`)}` : undefined;
+
   return (
-    <Screen title={b ? `Booking #${b.id}` : 'Booking'} backTo="/orders?tab=bookings">
+    <Screen
+      title="Booking details"
+      backTo="/orders?tab=bookings"
+      footer={
+        b && canCancel(b) ? (
+          <Button size="lg" block variant="secondary" icon={<XCircle aria-hidden />} onClick={() => setCancelOpen(true)}>
+            Cancel booking
+          </Button>
+        ) : b && (b.status === 'rejected' || b.status === 'expired' || b.status === 'cancelled') ? (
+          <Button size="lg" block icon={<RefreshCw aria-hidden />} to="/bookings/new">
+            Book again
+          </Button>
+        ) : undefined
+      }
+    >
       {q.status === 'loading' && (
         <div className={s.page}>
-          <Skel h={220} r="var(--r-xl)" />
+          <Skel h={260} r="var(--r-xl)" />
+          <Skel h={120} r="var(--r-xl)" />
           <Skel h={220} r="var(--r-xl)" />
         </div>
       )}
@@ -30,88 +123,190 @@ export default function BookingDetail() {
           <ErrorState error={q.error} onRetry={q.refetch} />
         </div>
       )}
-      {b &&
-        (() => {
-          const meta = bookingMeta(b.status);
-          const steps: TrackStep[] = [
-            { label: 'Requested', meta: formatDate(b.createdAt, 'short'), state: 'done' },
-            b.status === 'pending' ? { label: 'Approval', meta: 'In review', state: 'current' } : b.status === 'approved' ? { label: 'Approved', meta: b.operator?.name, state: 'done' } : { label: 'Rejected', meta: b.decidedAt ? formatDate(b.decidedAt, 'short') : undefined, state: 'failed' },
-            ...(b.status !== 'rejected' ? [{ label: 'Field visit', meta: formatDate(b.date, 'short'), state: 'upcoming' } as TrackStep] : []),
-          ];
-          return (
-            <motion.div className={s.page} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
-              <section className={s.statusHero}>
-                <div className={s.statusTop}>
-                  <StatusTag tone={meta.tone} icon={meta.icon} size="lg">
-                    {meta.label}
-                  </StatusTag>
-                  <span className={s.statusId}>#{b.id}</span>
-                </div>
-                <p className={s.bigTitle}>
-                  {b.crop} · {b.acres} acres
-                </p>
-                <p className={s.explain}>
-                  {b.landName} · {formatDate(b.date, 'weekday')}, {formatTime(b.slot)}
-                </p>
-                <Tracker steps={steps} />
-              </section>
+      {b && meta && (
+        <motion.div className={s.page} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
+          <section className={s.card} aria-label="Booking">
+            <div className={s.head}>
+              <span className={s.thumb}>
+                <Photo id={bookingLandPhoto(b)} ratio="1/1" decorative />
+              </span>
+              <h2 className={s.title}>
+                {b.crop} – {b.landName}
+              </h2>
+            </div>
+            <div className={s.statusRow}>
+              <span>Status</span>
+              <StatusTag tone={meta.tone} icon={meta.icon}>
+                {meta.label}
+              </StatusTag>
+            </div>
+            <div className={s.facts}>
+              <Fact icon={<Ruler />} label="Booked land size" value={`${b.acres} ${b.acres === 1 ? 'acre' : 'acres'}`} />
+              <Fact icon={<Sprout />} label="Crop" value={bookingCrop(b)} />
+              <Fact icon={<CalendarClock />} label="Slot date & time" value={`${formatDate(b.date)} · ${bookingSlot(b)}`} />
+            </div>
+            <dl className={s.metaRow}>
+              <div>
+                <dt>Booked on</dt>
+                <dd>{formatDate(b.createdAt)}</dd>
+              </div>
+              <div>
+                <dt>Booking ID</dt>
+                <dd>#{b.id}</dd>
+              </div>
+              <div>
+                <dt>Created by</dt>
+                <dd>{createdBy(b)}</dd>
+              </div>
+            </dl>
+          </section>
 
-              {b.status === 'rejected' && (
-                <Note tone="danger" title="Why it was rejected" action={<Button size="sm" icon={<RefreshCw aria-hidden />} to="/bookings/new">Book another date</Button>}>
-                  {b.rejectionReason ?? 'No reason was given. Your Kisani Didi can explain.'}
-                </Note>
-              )}
-              {b.origin === 'device' && (
-                <Note tone="info" icon={<Smartphone aria-hidden />} title="Prototype booking">
-                  Created in the prototype and saved on this phone only. It has not been sent.
-                </Note>
-              )}
-              {b.status === 'approved' && b.operator && (
-                <section className={s.help}>
-                  <Avatar name={b.operator.name} size={48} />
-                  <div className={s.helpText}>
+          {b.status === 'rejected' && (
+            <Note tone="danger" icon={<Info aria-hidden />} title="Why it was rejected">
+              {b.rejectionReason ?? 'No reason was given. Your Kisani Didi can explain.'}
+            </Note>
+          )}
+          {b.status === 'expired' && (
+            <Note tone="neutral" icon={<Info aria-hidden />} title="This booking expired">
+              The slot date passed before it was approved. Book again for a new date.
+            </Note>
+          )}
+          {b.cancellationReason && (
+            <Note tone={b.status === 'cancelled' ? 'neutral' : 'warning'} icon={<Info aria-hidden />} title="Farmer cancellation reason">
+              {b.cancellationReason}
+            </Note>
+          )}
+          {b.origin === 'device' && (
+            <Note tone="info" icon={<Smartphone aria-hidden />} title="Prototype booking">
+              Created in the prototype and saved on this phone only. It has not been sent.
+            </Note>
+          )}
+
+          {(b.sowingDate || b.harvestDate) && (
+            <section className={s.section} aria-label="Crop schedule">
+              <h3 className={s.sectionTitle}>Crop schedule</h3>
+              <div className={s.pair}>
+                <Fact icon={<Sprout />} label="Sowing date" value={b.sowingDate ? formatDate(b.sowingDate) : '—'} />
+                <Fact icon={<CalendarDays />} label="Harvest date" value={b.harvestDate ? formatDate(b.harvestDate) : '—'} />
+              </div>
+            </section>
+          )}
+
+          {a && (
+            <section className={s.section} aria-label="Land address details">
+              <div className={s.sectionHead}>
+                <h3 className={s.sectionTitle}>Land address details</h3>
+                {mapUrl && (
+                  <a href={mapUrl} target="_blank" rel="noreferrer" className={s.mapLink}>
+                    <MapPinned aria-hidden /> Open in map
+                  </a>
+                )}
+              </div>
+              <div className={s.address}>
+                <div className={s.full}>
+                  <small>
+                    <MapPin aria-hidden /> Complete address
+                  </small>
+                  <strong>{a.line}</strong>
+                </div>
+                <div>
+                  <small>
+                    <Landmark aria-hidden /> State
+                  </small>
+                  <strong>{a.state}</strong>
+                </div>
+                <div>
+                  <small>
+                    <Landmark aria-hidden /> Mandal
+                  </small>
+                  <strong>{a.taluka}</strong>
+                </div>
+                <div>
+                  <small>
+                    <Landmark aria-hidden /> District
+                  </small>
+                  <strong>{a.district}</strong>
+                </div>
+                <div>
+                  <small>
+                    <Landmark aria-hidden /> Village
+                  </small>
+                  <strong>{a.village}</strong>
+                </div>
+                <div>
+                  <small>
+                    <Hash aria-hidden /> Pincode
+                  </small>
+                  <strong>{a.pincode}</strong>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {b.operator ? (
+            <section className={s.section} aria-label="Assigned operator">
+              <h3 className={s.sectionTitle}>Assigned operator</h3>
+              <div className={s.operator}>
+                <div className={s.opHead}>
+                  <Avatar name={b.operator.name} size={44} />
+                  <span className={s.opText}>
                     <strong>{b.operator.name}</strong>
-                    Machine operator · {formatPhone(b.operator.phone)}
-                  </div>
+                    <small>{formatPhone(b.operator.phone)}</small>
+                  </span>
                   <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => openContact({ name: b.operator!.name, role: 'Machine operator', phone: b.operator!.phone })}>
                     Call
                   </Button>
-                </section>
-              )}
-
-              <section className={s.card}>
-                <p className={s.cardKicker}>Details</p>
-                <Receipt
-                  rows={[
-                    { label: 'Field', value: b.landName },
-                    { label: 'Crop', value: b.crop },
-                    { label: 'Area', value: `${b.acres} acres` },
-                    { label: 'Date', value: `${formatDate(b.date, 'long')}`, formula: formatDayDistance(b.date) },
-                    { label: 'Time', value: formatTime(b.slot) },
-                    ...(b.notes ? [{ label: 'Notes', value: b.notes, stacked: true }] : []),
-                  ]}
-                />
-              </section>
-
-              {b.requestedBy.role === 'Farm manager' && (
-                <Note icon={<UserRound aria-hidden />} title="Requested on your behalf">
-                  {b.requestedBy.name}, your farm manager, made this request.
-                </Note>
-              )}
-
-              <section className={s.help}>
-                <Avatar name={KISANI_DIDI.name} size={48} />
-                <div className={s.helpText}>
-                  <strong>Need to change the date?</strong>
-                  Ask {KISANI_DIDI.name.split(' ')[0]}, your Kisani Didi.
                 </div>
-                <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => openContact({ ...KD_CONTACT, message: `Namaste, I want to change booking #${b.id}.` })}>
-                  Contact
-                </Button>
-              </section>
-            </motion.div>
-          );
-        })()}
+                {b.operations && b.operations.length > 0 && (
+                  <ul className={s.ops}>
+                    {b.operations.map((o) => (
+                      <li key={o.task}>
+                        <span>
+                          <Tractor aria-hidden /> {o.task}
+                        </span>
+                        <StatusTag tone={OP_STATUS[o.status].tone}>{OP_STATUS[o.status].label}</StatusTag>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {b.visitDate && (
+                  <div className={s.visit}>
+                    <CalendarDays aria-hidden />
+                    <span>
+                      <small>Visit date</small>
+                      <strong>{formatDate(b.visitDate, 'long')}</strong>
+                    </span>
+                  </div>
+                )}
+              </div>
+            </section>
+          ) : (
+            (b.status === 'pending' || b.status === 'cancellation_requested') && (
+              <Note icon={<UserRound aria-hidden />} title="Operator">
+                An operator is assigned once the booking is approved.
+              </Note>
+            )
+          )}
+
+          {b.notes && (
+            <Note icon={<Info aria-hidden />} title="Your notes">
+              {b.notes}
+            </Note>
+          )}
+
+          <section className={s.help}>
+            <Avatar name={KISANI_DIDI.name} size={44} />
+            <div className={s.helpText}>
+              <strong>Need to change the date?</strong>
+              Ask {KISANI_DIDI.name.split(' ')[0]}, your Kisani Didi.
+            </div>
+            <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => openContact({ ...KD_CONTACT, message: `Namaste, I want to change booking #${b.id}.` })}>
+              Contact
+            </Button>
+          </section>
+          <CancelSheet booking={b} open={cancelOpen} onClose={() => setCancelOpen(false)} />
+        </motion.div>
+      )}
     </Screen>
   );
 }

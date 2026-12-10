@@ -4,9 +4,10 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, MapPin, Play, Truck } from 'lucide-react';
 import type { Booking, ContentItem, FarmEvent, FomOrder, Land } from '@/types';
 import { eventStatus } from '@/data/events';
-import { formatCurrency, formatDate, formatDayDistance, formatRelative, formatTime, monthShort, weekdayShort } from '@/lib/format';
+import { formatCurrency, formatDate, formatDayDistance, formatRelative, formatTime, formatTimeRange, monthShort, weekdayShort } from '@/lib/format';
 import { formatQuantity, orderTotals } from '@/lib/pricing';
 import { Photo, type Ratio } from '../photo/Photo';
+import { slotFor } from '../photo/catalog';
 import { StatusTag } from '../ui/Blocks';
 import { to } from '../paths';
 import { bookingMeta, category, contentMeta, contentPath, eventMeta, orderMeta, photoOf } from './meta';
@@ -284,35 +285,65 @@ export function bookingPhoto(b: Booking) {
   return BOOKING_PHOTO[b.crop.split(' ')[0]] ?? 'harvest-bales';
 }
 
-export function BookingTicket({ booking }: { booking: Booking }) {
-  const meta = bookingMeta(booking.status);
-  const d = new Date(booking.date);
+/** "Cotton · AKH-081". */
+export function bookingCrop(b: Booking) {
+  return b.variety ? `${b.crop} · ${b.variety}` : b.crop;
+}
+/** "7:00 AM – 10:00 AM", or the start time when there is no end. */
+export function bookingSlot(b: Booking) {
+  return b.slotEnd ? formatTimeRange(b.slot, b.slotEnd) : formatTime(b.slot);
+}
+/** The booked land's own photo when it has one, else one for the crop. */
+export function bookingLandPhoto(b: Booking) {
+  const own = slotFor(undefined, b.landId);
+  return own !== 'dawn-field' ? own : bookingPhoto(b);
+}
+
+/**
+ * Booking card, as in the Kisani Urjaa app: the land, then crop, booked land
+ * size, slot date and time, booking ID, and the status at the foot. No names.
+ */
+export function BookingTicket({ booking: b }: { booking: Booking }) {
+  const meta = bookingMeta(b.status);
+  const muted = b.status === 'rejected' || b.status === 'cancelled' || b.status === 'expired';
   return (
-    <Tap to={`/bookings/${booking.id}`} className={`${s.ticket} ${s[`ticket_${meta.tone}`]}`} label={`Booking ${booking.id}, ${booking.crop}, ${booking.acres} acres, ${meta.label}`}>
-      <span className={s.ticketRail} aria-hidden />
-      <span className={s.ticketDate} aria-hidden>
-        <span className={s.eventDay}>{booking.date.slice(8, 10)}</span>
-        <span className={s.eventWd}>{monthShort(d)}</span>
-      </span>
-      <span className={s.ticketMain}>
-        <span className={s.ticketTop}>
-          <StatusTag tone={meta.tone} icon={meta.icon}>
-            {meta.label}
-          </StatusTag>
-          <span className={s.ticketId}>#{booking.id}</span>
+    <Tap to={`/bookings/${b.id}`} className={s.bk} label={`Booking ${b.id}, ${b.landName}, ${b.crop}, ${b.acres} acres, ${meta.label}`}>
+      <span className={s.bkHead}>
+        <span className={s.bkThumb}>
+          <Photo id={bookingLandPhoto(b)} ratio="1/1" decorative muted={muted} />
         </span>
-        <span className={s.ticketTitle}>
-          {booking.crop} · {booking.acres} acres
-        </span>
-        <span className={s.meta}>
-          {booking.landName} · {formatTime(booking.slot)}
-          {booking.requestedBy.role === 'Farm manager' ? ` · by ${booking.requestedBy.name}` : ''}
-        </span>
-        {booking.origin === 'device' && <span className={s.deviceNote}>Saved on this phone only</span>}
+        <span className={s.bkLand}>{b.landName}</span>
+        <ArrowUpRight className={s.bkArrow} aria-hidden />
       </span>
-      <span className={s.ticketPhoto}>
-        <Photo id={bookingPhoto(booking)} ratio="3/4" decorative muted={booking.status === 'rejected'} />
+      <span className={s.bkGrid}>
+        <span className={s.bkCell}>
+          <small>Crop</small>
+          <strong>{bookingCrop(b)}</strong>
+        </span>
+        <span className={s.bkCell}>
+          <small>Booked land size</small>
+          <strong>{b.acres} {b.acres === 1 ? 'acre' : 'acres'}</strong>
+        </span>
+        <span className={s.bkCell}>
+          <small>Slot date</small>
+          <strong>{formatDate(b.date)}</strong>
+        </span>
+        <span className={s.bkCell}>
+          <small>Slot time</small>
+          <strong>{bookingSlot(b)}</strong>
+        </span>
+        <span className={s.bkCell}>
+          <small>Booking ID</small>
+          <strong>#{b.id}</strong>
+        </span>
       </span>
+      <span className={s.bkFoot}>
+        <span>Status</span>
+        <StatusTag tone={meta.tone} icon={meta.icon}>
+          {meta.label}
+        </StatusTag>
+      </span>
+      {b.origin === 'device' && <span className={s.deviceNote}>Saved on this phone only</span>}
     </Tap>
   );
 }

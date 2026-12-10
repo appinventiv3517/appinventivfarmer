@@ -37,10 +37,37 @@ export function orderMeta(status: OrderStatus): StatusMeta {
   return { tone: 'warning', label: 'Pending approval', icon: <Clock3 aria-hidden />, explain: 'The Kisani Urjaa team is checking stock and delivery for your village.' };
 }
 
+export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
+  pending: 'Requested',
+  approved: 'Approved',
+  in_progress: 'In progress',
+  completed: 'Completed',
+  rejected: 'Rejected',
+  cancellation_requested: 'Cancellation requested',
+  cancelled: 'Cancelled',
+  expired: 'Expired',
+};
+
 export function bookingMeta(status: BookingStatus): StatusMeta {
-  if (status === 'approved') return { tone: 'success', label: 'Approved', icon: <CheckCircle2 aria-hidden />, explain: 'Approved, and an operator is assigned.' };
-  if (status === 'rejected') return { tone: 'danger', label: 'Rejected', icon: <XCircle aria-hidden />, explain: 'This booking could not be accepted. The reason is below.' };
-  return { tone: 'warning', label: 'Awaiting approval', icon: <Clock3 aria-hidden />, explain: 'Your request is with the team. You’ll be notified when it’s approved.' };
+  const label = BOOKING_STATUS_LABEL[status];
+  switch (status) {
+    case 'approved':
+      return { tone: 'success', label, icon: <CheckCircle2 aria-hidden />, explain: 'Approved, and an operator is assigned.' };
+    case 'in_progress':
+      return { tone: 'info', label, icon: <CircleDashed aria-hidden />, explain: 'The operator is working on your field.' };
+    case 'completed':
+      return { tone: 'success', label, icon: <CheckCircle2 aria-hidden />, explain: 'All the work on this booking is done.' };
+    case 'rejected':
+      return { tone: 'danger', label, icon: <XCircle aria-hidden />, explain: 'This booking could not be accepted. The reason is below.' };
+    case 'cancellation_requested':
+      return { tone: 'warning', label, icon: <Clock3 aria-hidden />, explain: 'You asked to cancel. Kisani Urjaa will confirm.' };
+    case 'cancelled':
+      return { tone: 'neutral', label, icon: <XCircle aria-hidden />, explain: 'This booking was cancelled.' };
+    case 'expired':
+      return { tone: 'danger', label, icon: <Clock3 aria-hidden />, explain: 'The slot passed before the booking was approved.' };
+    default:
+      return { tone: 'warning', label, icon: <Clock3 aria-hidden />, explain: 'Your request is with the team. You’ll be notified when it’s approved.' };
+  }
 }
 
 export function eventMeta(status: EventStatus): StatusMeta {

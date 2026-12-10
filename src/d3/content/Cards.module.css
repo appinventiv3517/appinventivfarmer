@@ -554,3 +554,71 @@
   height: 100%;
   border-radius: var(--r-md);
 }
+
+/* ---------- Booking card ---------- */
+.bk {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px 12px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
+}
+.bkHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fj3-line);
+}
+.bkThumb {
+  flex: none;
+  width: 44px;
+}
+.bkThumb > div {
+  border-radius: var(--r-sm);
+}
+.bkLand {
+  flex: 1;
+  min-width: 0;
+  font: var(--fj3-sub);
+}
+.bkArrow {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--fj3-primary);
+}
+.bkGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+.bkCell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.bkCell small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-3);
+}
+.bkCell strong {
+  font: var(--fj3-label);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.bkFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--fj3-line);
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-3);
+}

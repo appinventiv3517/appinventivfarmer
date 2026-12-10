@@ -111,7 +111,19 @@ export interface FomOrder {
 
 /* ---------- Bookings ---------- */
 
-export type BookingStatus = 'pending' | 'approved' | 'rejected';
+/**
+ * Booking statuses, as in the Kisani Urjaa app: requested (pending),
+ * approved, in progress, completed, rejected, cancellation requested,
+ * cancelled, and expired (the slot passed without a visit).
+ */
+export type BookingStatus = 'pending' | 'approved' | 'in_progress' | 'completed' | 'rejected' | 'cancellation_requested' | 'cancelled' | 'expired';
+
+/** Work the operator does on a booking, each with its own status. */
+export type BookingTask = 'Slashing' | 'Raking' | 'Baling' | 'Trolley';
+export interface BookingOperation {
+  task: BookingTask;
+  status: 'pending' | 'in_progress' | 'done';
+}
 
 export interface Booking {
   id: string;
@@ -119,13 +131,28 @@ export interface Booking {
   landId: string;
   landName: string;
   crop: string;
+  /** Crop variety, shown as "Cotton - AKH-081". */
+  variety?: string;
   acres: number;
   date: string; // yyyy-mm-dd
-  slot: string; // HH:mm
+  slot: string; // HH:mm, slot start
+  /** Slot end, HH:mm. */
+  slotEnd?: string;
   status: BookingStatus;
-  requestedBy: { name: string; role: 'You' | 'Farm manager' };
+  requestedBy: { name: string; role: 'You' | 'Farm manager' | 'Admin' };
+  /** Crop schedule for the booked crop. */
+  sowingDate?: string;
+  harvestDate?: string;
+  /** Address of the booked land. */
+  address?: Address;
   operator?: { name: string; phone: string };
+  /** The operator's tasks on this booking, each with its status. */
+  operations?: BookingOperation[];
+  /** Day the operator is scheduled to visit. */
+  visitDate?: string;
   rejectionReason?: string;
+  /** Reason the farmer gave when asking to cancel. */
+  cancellationReason?: string;
   notes?: string;
   decidedAt?: string;
   origin: 'server' | 'device';

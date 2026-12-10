@@ -169,6 +169,8 @@ export interface AppState {
   /** Created in this prototype; stored on this device only. */
   deviceOrders: FomOrder[];
   deviceBookings: Booking[];
+  /** Changes the farmer made to a booking on this phone, e.g. asking to cancel. */
+  bookingUpdates: Record<string, Partial<Booking>>;
   deviceNotifications: AppNotification[];
   lands: Land[];
   machinery: Machinery;
@@ -205,6 +207,7 @@ export function initialState(): AppState {
     eventInterest: { 'e-training': 'interested' },
     deviceOrders: [],
     deviceBookings: [],
+    bookingUpdates: {},
     deviceNotifications: [],
     lands: buildLands(),
     machinery: DEFAULT_MACHINERY,
@@ -409,6 +412,10 @@ export const actions = {
   },
   removeCrop(landId: string, cropId: string) {
     setState((s) => ({ ...s, lands: s.lands.map((l) => (l.id === landId ? { ...l, crops: l.crops.filter((c) => c.id !== cropId) } : l)) }));
+  },
+  /** Ask to cancel a booking: it shows as Cancellation requested until Kisani Urjaa confirms. */
+  requestBookingCancellation(id: string, reason: string) {
+    setState((s) => ({ ...s, bookingUpdates: { ...s.bookingUpdates, [id]: { ...s.bookingUpdates[id], status: 'cancellation_requested', cancellationReason: reason } } }));
   },
   setMachinery(machinery: Machinery) {
     setState((s) => ({ ...s, machinery }));

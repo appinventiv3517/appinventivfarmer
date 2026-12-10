@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarRange, Phone, Plus } from 'lucide-react';
+import { CalendarRange, Phone, Plus, SlidersHorizontal } from 'lucide-react';
 import { api } from '@/services/api';
 import { usePrime, useQuery } from '@/services/query';
 import { useStore } from '@/services/store';
@@ -14,6 +14,7 @@ import { BookingTicket, OrderTicket } from '../../content/Cards';
 import { KD_CONTACT, useUI } from '../../providers';
 import { useNav } from '../../nav';
 import s from './Orders.module.css';
+import { BookingFilterSheet, NO_BOOKING_FILTER, applyBookingFilter, countFilters, type BookingFilter } from './BookingFilters';
 import { TAP } from '../../motion/tokens';
 
 type Tab = 'fom' | 'bookings';
@@ -35,6 +36,8 @@ export default function Orders() {
   const [status, setStatus] = useState<Status | 'all'>('all');
   const [range, setRange] = useState<DateRange>({});
   const [dateOpen, setDateOpen] = useState(false);
+  const [bf, setBf] = useState<BookingFilter>(NO_BOOKING_FILTER);
+  const [bfOpen, setBfOpen] = useState(false);
 
   const orders = useQuery('orders:all', () => api.listOrders(), { enabled: verified });
   const bookings = useQuery('bookings:all', () => api.listBookings(), { enabled: verified });
@@ -50,14 +53,16 @@ export default function Orders() {
   }, [tab, orders.data, bookings.data]);
 
   const vOrders = (orders.data ?? []).filter((o) => (status === 'all' || o.status === status) && inRange(o.createdAt, range));
-  const vBookings = (bookings.data ?? []).filter((b) => (status === 'all' || b.status === status) && inRange(b.date, range));
+  const vBookings = applyBookingFilter(bookings.data ?? [], bf);
+  const bookingCrops = useMemo(() => [...new Set((bookings.data ?? []).map((b) => b.crop))], [bookings.data]);
   const count = tab === 'fom' ? vOrders.length : vBookings.length;
-  const filtered = status !== 'all' || !!range.from;
+  const filtered = tab === 'fom' ? status !== 'all' || !!range.from : countFilters(bf) > 0;
   const newPath = tab === 'fom' ? '/orders/fom/new' : '/bookings/new';
   const newLabel = tab === 'fom' ? 'New order' : 'New booking';
   const clear = () => {
     setStatus('all');
     setRange({});
+    setBf(NO_BOOKING_FILTER);
   };
 
   if (!verified)
@@ -107,6 +112,21 @@ export default function Orders() {
         ]}
       />
 
+      {tab === 'bookings' ? (
+        <div className={s.filterBar}>
+          <span aria-live="polite">{bookings.data ? `${vBookings.length} ${vBookings.length === 1 ? 'booking' : 'bookings'}` : ''}</span>
+          {filtered && (
+            <Button size="sm" variant="ghost" onClick={clear}>
+              Clear
+            </Button>
+          )}
+          <button type="button" className={s.filterBtn} onClick={() => setBfOpen(true)} aria-haspopup="dialog">
+            <SlidersHorizontal aria-hidden /> Filter
+            {countFilters(bf) > 0 && <b>{countFilters(bf)}</b>}
+          </button>
+        </div>
+      ) : (
+      <>
       <div className={s.ledger} role="group" aria-label="Filter by status">
         {(['pending', 'approved', 'rejected'] as Status[]).map((k) => (
           <motion.button key={k} type="button" whileTap={TAP} className={`${s.ledgerCell} ${s[`l_${k}`]} ${status === k ? s.ledgerOn : ''}`} aria-pressed={status === k} onClick={() => setStatus(status === k ? 'all' : k)}>
@@ -127,8 +147,10 @@ export default function Orders() {
           All statuses
         </Chip>
       </ChipRow>
+      </>
+      )}
 
-      {filtered && active.status === 'success' && (
+      {filtered && tab === 'fom' && active.status === 'success' && (
         <div className={s.summary} aria-live="polite">
           <span>
             {count} {count === 1 ? 'result' : 'results'}
@@ -142,7 +164,7 @@ export default function Orders() {
       <StaleNote error={active.data ? active.error : undefined} />
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={`${tab}-${status}-${range.from ?? ''}`} className={s.list} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}>
+        <motion.div key={`${tab}-${status}-${range.from ?? ''}-${JSON.stringify(bf)}`} className={s.list} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}>
           {active.status === 'loading' && [0, 1, 2].map((i) => <Skel key={i} h={150} r="var(--r-xl)" />)}
           {active.status === 'error' && <ErrorState error={active.error} onRetry={active.refetch} />}
           {active.status === 'success' && count === 0 && (
@@ -176,6 +198,7 @@ export default function Orders() {
         </motion.div>
       </AnimatePresence>
 
+      <BookingFilterSheet open={bfOpen} onClose={() => setBfOpen(false)} value={bf} onApply={setBf} crops={bookingCrops} />
       <DateRangeSheet open={dateOpen} onClose={() => setDateOpen(false)} value={range} onApply={setRange} title={tab === 'fom' ? 'Orders placed between' : 'Bookings dated between'} allowFuture={tab === 'bookings'} />
     </Screen>
   );

@@ -204,7 +204,7 @@ function farmAlerts(input: Required<Omit<AlertInput, 'weather'>>): HomeAlert[] {
     }
   }
   const upcoming = bookings
-    .filter((b) => b.status !== 'rejected' && daysUntil(b.date) >= 0 && daysUntil(b.date) <= THRESHOLDS.bookingSoonDays)
+    .filter((b) => (b.status === 'pending' || b.status === 'approved') && daysUntil(b.date) >= 0 && daysUntil(b.date) <= THRESHOLDS.bookingSoonDays)
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   if (upcoming) {
     push({
