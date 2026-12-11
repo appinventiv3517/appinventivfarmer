@@ -34,7 +34,7 @@ export function useUI(): UI {
 }
 
 export const KD_CONTACT: ContactPerson = { name: KISANI_DIDI.name, role: 'Your Kisani Didi', phone: KISANI_DIDI.phone };
-export const SUPPORT_CONTACT: ContactPerson = { name: 'Kisani Urjaa support', role: `Toll-free · ${SUPPORT.hours}`, phone: SUPPORT.phone };
+export const SUPPORT_CONTACT: ContactPerson = { name: 'Kisani Urjaa support', role: 'Toll-free helpline', phone: SUPPORT.phone };
 
 /**
  * The farmer's Kisani Didi, or null when none is assigned yet: the demo
@@ -86,6 +86,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
     { photo: 'paddy-field', title: 'Add a field', sub: 'Register land and the crops on it', path: '/lands/new', locked: false, reason: '' },
   ];
 
+  // Toll-free numbers take calls only: no +91 prefix and no WhatsApp.
+  const tollFree = !!contact?.phone.startsWith('1800');
   return (
     <Ctx.Provider value={value}>
       {children}
@@ -155,18 +157,20 @@ export function UIProvider({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div className={s.number}>
-              <span>{formatPhone(contact.phone)}</span>
+              <span>{tollFree ? `${contact.phone.slice(0, 4)} ${contact.phone.slice(4, 7)} ${contact.phone.slice(7)}` : formatPhone(contact.phone)}</span>
               <button type="button" onClick={() => copy(contact.phone)} aria-label="Copy number">
                 <Copy aria-hidden />
               </button>
             </div>
             <div className={s.contactActions}>
-              <Button variant="accent" size="lg" block icon={<Phone aria-hidden />} onClick={() => (window.location.href = `tel:+91${contact.phone}`)}>
+              <Button variant="accent" size="lg" block icon={<Phone aria-hidden />} onClick={() => (window.location.href = tollFree ? `tel:${contact.phone}` : `tel:+91${contact.phone}`)}>
                 Call
               </Button>
+              {!tollFree && (
               <Button variant="night" size="lg" block icon={<MessageCircle aria-hidden />} href={`https://wa.me/91${contact.phone}?text=${encodeURIComponent(contact.message ?? 'Namaste, I need help with my Kisani Urjaa account.')}`}>
                 WhatsApp
               </Button>
+              )}
             </div>
           </div>
         )}

@@ -132,6 +132,12 @@ export type BookingTask = 'Slashing' | 'Raking' | 'Baling' | 'Trolley';
 export interface BookingOperation {
   task: BookingTask;
   status: 'pending' | 'in_progress' | 'done';
+  /** Set when this task has its own operator; otherwise the booking's operator does it. */
+  operator?: { name: string; phone: string };
+  /** Day and time this operator comes, when it differs from the booking's visit. */
+  visitDate?: string;
+  slot?: string;
+  slotEnd?: string;
 }
 
 export interface Booking {

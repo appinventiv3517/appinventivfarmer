@@ -1,4 +1,4 @@
-import { Mail, MessageCircle, Phone, UserRound } from 'lucide-react';
+import { Mail, Phone, UserRound } from 'lucide-react';
 import { SUPPORT } from '@/data/people';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { Row, RowGroup } from '../../ui/Blocks';
@@ -24,8 +24,7 @@ export default function Contact() {
           )}
         </RowGroup>
         <RowGroup title="Support team">
-          <Row icon={<Phone />} title={`Call ${SUPPORT.phoneLabel}`} subtitle={`Toll-free · ${SUPPORT.hours}`} onClick={() => openContact({ name: 'Kisani Urjaa support', role: SUPPORT.hours, phone: SUPPORT.phone })} />
-          <Row icon={<MessageCircle />} title="WhatsApp support" subtitle="Reply within a working day" onClick={() => openContact({ name: 'Kisani Urjaa support', role: 'WhatsApp', phone: SUPPORT.whatsapp })} />
+          <Row icon={<Phone />} title={`Call ${SUPPORT.phoneLabel}`} subtitle="Toll-free" onClick={() => openContact({ name: 'Kisani Urjaa support', role: 'Toll-free helpline', phone: SUPPORT.phone })} />
           <Row icon={<Mail />} title="Email" subtitle={SUPPORT.email} onClick={() => (window.location.href = `mailto:${SUPPORT.email}`)} />
         </RowGroup>
       </div>

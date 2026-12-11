@@ -32,6 +32,7 @@ export default function NewBooking() {
   const { requireVerified } = useUI();
   const verified = useStore((st) => st.session.verified);
   const lands = useQuery('lands', () => api.listLands());
+  const existing = useQuery('bookings', () => api.listBookings());
   const [step, setStep] = useState(1);
   const [dir, setDir] = useState(1);
   const [land, setLand] = useState<Land | null>(null);
@@ -95,6 +96,10 @@ export default function NewBooking() {
     }
     if (step === 2) {
       if (!date) e.date = 'Choose a date.';
+      else {
+        const clash = (existing.data ?? []).find((x) => x.landId === land?.id && x.date === date && ['pending', 'approved', 'in_progress', 'cancellation_requested'].includes(x.status));
+        if (clash) e.date = `You already have booking #${clash.id} for ${land!.name} on this date. Pick another date.`;
+      }
       if (!slot) e.slot = 'Choose a time.';
     }
     setErrors(e);

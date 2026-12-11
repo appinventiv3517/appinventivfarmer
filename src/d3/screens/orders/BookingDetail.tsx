@@ -6,7 +6,7 @@ import type { Booking, BookingOperation } from '@/types';
 import { api } from '@/services/api';
 import { invalidate, useQuery } from '@/services/query';
 import { actions } from '@/services/store';
-import { formatDate, formatPhone } from '@/lib/format';
+import { formatDate, formatPhone, formatTimeRange } from '@/lib/format';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { Avatar, ErrorState, Note, Skel, StatusTag } from '../../ui/Blocks';
@@ -240,42 +240,7 @@ export default function BookingDetail() {
           )}
 
           {b.operator ? (
-            <section className={s.section} aria-label="Assigned operator">
-              <h3 className={s.sectionTitle}>Assigned operator</h3>
-              <div className={s.operator}>
-                <div className={s.opHead}>
-                  <Avatar name={b.operator.name} size={44} />
-                  <span className={s.opText}>
-                    <strong>{b.operator.name}</strong>
-                    <small>{formatPhone(b.operator.phone)}</small>
-                  </span>
-                  <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => openContact({ name: b.operator!.name, role: 'Machine operator', phone: b.operator!.phone })}>
-                    Call
-                  </Button>
-                </div>
-                {b.operations && b.operations.length > 0 && (
-                  <ul className={s.ops}>
-                    {b.operations.map((o) => (
-                      <li key={o.task}>
-                        <span>
-                          <Tractor aria-hidden /> {o.task}
-                        </span>
-                        <StatusTag tone={OP_STATUS[o.status].tone}>{OP_STATUS[o.status].label}</StatusTag>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {b.visitDate && (
-                  <div className={s.visit}>
-                    <CalendarDays aria-hidden />
-                    <span>
-                      <small>Visit date</small>
-                      <strong>{formatDate(b.visitDate, 'long')}</strong>
-                    </span>
-                  </div>
-                )}
-              </div>
-            </section>
+            <Operators b={b} onCall={(op) => openContact({ name: op.name, role: 'Machine operator', phone: op.phone, message: `Namaste, I am calling about booking #${b.id}.` })} />
           ) : (
             (b.status === 'pending' || b.status === 'cancellation_requested') && (
               <Note icon={<UserRound aria-hidden />} title="Operator">
@@ -304,5 +269,121 @@ export default function BookingDetail() {
         </motion.div>
       )}
     </Screen>
+  );
+}
+
+type Op = { name: string; phone: string };
+interface OperatorGroup {
+  operator: Op;
+  tasks: BookingOperation[];
+  visitDate?: string;
+  slot?: string;
+  slotEnd?: string;
+}
+
+/** Group the four tasks by who does them. One group means a single operator does everything. */
+export function operatorGroups(b: Booking): OperatorGroup[] {
+  const out: OperatorGroup[] = [];
+  (b.operations ?? []).forEach((o) => {
+    const op = o.operator ?? b.operator!;
+    const g = out.find((x) => x.operator.phone === op.phone);
+    if (g) g.tasks.push(o);
+    else out.push({ operator: op, tasks: [o], visitDate: o.visitDate ?? b.visitDate, slot: o.slot ?? b.slot, slotEnd: o.slotEnd ?? b.slotEnd });
+  });
+  if (out.length === 0 && b.operator) out.push({ operator: b.operator, tasks: [], visitDate: b.visitDate, slot: b.slot, slotEnd: b.slotEnd });
+  return out;
+}
+
+function groupState(tasks: BookingOperation[]): BookingOperation['status'] {
+  if (tasks.length && tasks.every((t) => t.status === 'done')) return 'done';
+  if (tasks.some((t) => t.status !== 'pending')) return 'in_progress';
+  return 'pending';
+}
+
+function Operators({ b, onCall }: { b: Booking; onCall: (op: Op) => void }) {
+  const groups = operatorGroups(b);
+  const ops = b.operations ?? [];
+  const done = ops.filter((o) => o.status === 'done').length;
+  const multi = groups.length > 1;
+  return (
+    <section className={s.section} aria-label={multi ? 'Assigned operators' : 'Assigned operator'}>
+      <div className={s.sectionHead}>
+        <h3 className={s.sectionTitle}>{multi ? 'Assigned operators' : 'Assigned operator'}</h3>
+        {multi && <span className={s.opCount}>{groups.length} operators</span>}
+      </div>
+
+      {multi && ops.length > 0 && (
+        <div className={s.workflow} aria-label={`${done} of ${ops.length} tasks done`}>
+          <div className={s.workflowHead}>
+            <strong>
+              {done} of {ops.length} tasks done
+            </strong>
+            <small>Each operator comes for their own tasks</small>
+          </div>
+          <ol className={s.flow}>
+            {ops.map((o) => {
+              const who = groups.findIndex((g) => g.tasks.includes(o)) + 1;
+              return (
+                <li key={o.task} className={s[`flow_${o.status}`]}>
+                  <span className={s.flowBar} aria-hidden />
+                  <span className={s.flowTask}>{o.task}</span>
+                  <span className={s.flowWho}>
+                    Operator {who} · {OP_STATUS[o.status].label}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+
+      {groups.map((g, i) => {
+        const st = groupState(g.tasks);
+        return (
+          <div key={g.operator.phone} className={`${s.operator} ${multi ? s.operatorMulti : ''}`}>
+            {multi && (
+              <div className={s.opKickerRow}>
+                <span className={s.opKicker}>
+                  Operator {i + 1} · {g.tasks.map((t) => t.task).join(' + ')}
+                </span>
+                <StatusTag tone={OP_STATUS[st].tone}>{OP_STATUS[st].label}</StatusTag>
+              </div>
+            )}
+            <div className={s.opHead}>
+              <Avatar name={g.operator.name} size={44} />
+              <span className={s.opText}>
+                <strong>{g.operator.name}</strong>
+                <small>{formatPhone(g.operator.phone)}</small>
+              </span>
+              <Button size="sm" variant="tonal" icon={<Phone aria-hidden />} onClick={() => onCall(g.operator)}>
+                Call
+              </Button>
+            </div>
+            {g.tasks.length > 0 && (
+              <ul className={s.ops}>
+                {g.tasks.map((o) => (
+                  <li key={o.task}>
+                    <span>
+                      <Tractor aria-hidden /> {o.task}
+                    </span>
+                    <StatusTag tone={OP_STATUS[o.status].tone}>{OP_STATUS[o.status].label}</StatusTag>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {g.visitDate && (
+              <div className={s.visit}>
+                <CalendarDays aria-hidden />
+                <span>
+                  <small>Visit date</small>
+                  <strong>{formatDate(g.visitDate, 'long')}</strong>
+                  {multi && g.slot && <small>{g.slotEnd ? formatTimeRange(g.slot, g.slotEnd) : g.slot}</small>}
+                </span>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </section>
   );
 }
