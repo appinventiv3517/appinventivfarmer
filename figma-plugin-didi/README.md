@@ -1,6 +1,6 @@
 # Kisani Partner · Figma builder
 
-A Figma plugin that builds the Kisani Partner app in a Figma file. The app data is inside the plugin, so no other file is needed.
+A Figma plugin that builds the Kisani Partner app in a Figma file. The app data is the `kisani-partner.figma.json` file in this folder; you pick it in the plugin window.
 
 ## Install (Figma desktop app)
 
@@ -11,7 +11,8 @@ A Figma plugin that builds the Kisani Partner app in a Figma file. The app data 
 ## Build
 
 1. Open a new, empty Figma design file.
-2. **Plugins → Development → Kisani Partner · Figma builder → Build in this file**. It takes a few minutes; keep the plugin window open.
+2. **Plugins → Development → Kisani Partner · Figma builder**. In the plugin window choose (or drop) `kisani-partner.figma.json` from this folder, then click **Build in this file**. It takes a few minutes; keep the plugin window open.
+   (The data is a separate file because Figma will not start a plugin whose `ui.html` is several MB.)
 
 ## What you get
 

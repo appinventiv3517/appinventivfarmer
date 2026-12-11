@@ -1,5 +1,5 @@
 /*
- * Packs the Kisani Partner Figma plugin with its data:
+ * Packs the Kisani Partner Figma plugin and its data file:
  *   node scripts/figma/bundle-didi-plugin.cjs [json] → dist-figma/kisani-partner-figma-plugin/ and .zip
  */
 const fs = require('fs');
@@ -15,9 +15,10 @@ JSON.parse(data); // must be valid
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of ['manifest.json', 'code.js', 'README.md']) fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
-// "</" would end the script tag early; "<\/" is the same JSON string.
-const ui = fs.readFileSync(path.join(SRC, 'ui.template.html'), 'utf8').replace('__DATA__', () => data.replace(/<\//g, '<\\/'));
-fs.writeFileSync(path.join(OUT, 'ui.html'), ui);
+// Figma loads ui.html into the plugin as one string (__html__); a multi-MB file
+// stops the plugin from starting, so the data ships beside it as its own file.
+fs.copyFileSync(path.join(SRC, 'ui.template.html'), path.join(OUT, 'ui.html'));
+fs.writeFileSync(path.join(OUT, 'kisani-partner.figma.json'), data);
 const zip = OUT + '.zip';
 fs.rmSync(zip, { force: true });
 execFileSync('zip', ['-qr', zip, '.'], { cwd: OUT });

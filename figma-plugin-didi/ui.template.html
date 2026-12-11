@@ -18,27 +18,27 @@
   <li><b>Components</b> · every component and its variants, empty and error states</li>
   <li><b>Screens</b> · every screen and state, one Section per flow</li>
 </ul>
-<label id="drop">Choose kisani-partner.figma.json<input id="file" type="file" accept=".json,application/json" /></label>
+<label id="drop">Choose or drop kisani-partner.figma.json<br><small>(it is in the same folder as this plugin)</small><input id="file" type="file" accept=".json,application/json" /></label>
 <button id="go">Build in this file</button>
 <div class="bar"><span id="bar"></span></div>
 <div id="log"></div>
-<script type="application/json" id="kp-data">__DATA__</script>
 <script>
   const go = document.getElementById('go');
   const log = (m) => { document.getElementById('log').textContent = m; };
-  let text = document.getElementById('kp-data').textContent.trim();
-  if (!text || text === '__DATA' + '__') {
-    text = null;
-    go.disabled = true;
-    document.getElementById('drop').style.display = 'block';
-  }
-  document.getElementById('file').addEventListener('change', async (e) => {
-    const f = e.target.files[0];
+  const drop = document.getElementById('drop');
+  let text = null;
+  go.disabled = true;
+  drop.style.display = 'block';
+  async function take(f) {
     if (!f) return;
-    document.getElementById('drop').firstChild.textContent = f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)';
+    drop.firstChild.textContent = f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)';
     text = await f.text();
     go.disabled = false;
-  });
+    log('Ready. Click Build in this file.');
+  }
+  document.getElementById('file').addEventListener('change', (e) => take(e.target.files[0]));
+  drop.addEventListener('dragover', (e) => e.preventDefault());
+  drop.addEventListener('drop', (e) => { e.preventDefault(); take(e.dataTransfer.files[0]); });
   go.addEventListener('click', () => {
     go.disabled = true;
     log('Starting… this takes a few minutes. Keep this window open.');
