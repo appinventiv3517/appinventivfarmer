@@ -24,6 +24,8 @@ export default defineConfig(({ mode }) => ({
         mode === 'demo2' ? html.replace('<title>Kisani Urjaa</title>', '<title>Kisani Urjaa Field Journal</title>') : mode === 'demo3' ? html.replace('<title>Kisani Urjaa</title>', '<title>Kisani Urjaa Ver 3</title>') : html,
     },
   ],
+  // The artifact preview (desktop standalone) can't reach any weather service, so it shows a sample forecast instead of the error.
+  define: { __WEATHER_PREVIEW__: JSON.stringify(STANDALONE && !MOBILE) },
   base: './',
   resolve: {
     alias: [

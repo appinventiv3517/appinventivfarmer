@@ -7,7 +7,7 @@ import { Screen, PageTitle } from '../../layout/Screen';
 import { EmptyState, Skel } from '../../ui/Blocks';
 import { Button } from '../../ui/Button';
 import { useNav } from '../../nav';
-import { DayView, Forecast3 } from './Weather';
+import { credit, DayView, Forecast3 } from './Weather';
 import s from './Weather.module.css';
 import h from './Home.module.css';
 
@@ -29,7 +29,7 @@ export default function WeatherDay() {
         {w && w.source === 'live' && day && (
           <>
             <DayView key={date} weather={w} idx={idx} t={t} after={<Forecast3 weather={w} t={t} current={idx} onOpenDay={(d) => d !== date && nav(`/weather/${d}`, { replace: true })} />} />
-            <p className={s.sourceRow}>{t.wx.poweredBy(w.provider ?? 'WeatherAPI.com')}</p>
+            <p className={s.sourceRow}>{credit(w, t)}</p>
           </>
         )}
         {q.status !== 'loading' && (!w || w.source !== 'live' || !day) && (

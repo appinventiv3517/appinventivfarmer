@@ -368,7 +368,7 @@ export interface Weather {
   locationName: string;
   updatedAt: string;
   /** Who supplied the forecast, for the attribution line. */
-  provider?: 'WeatherAPI.com' | 'Open-Meteo';
+  provider?: 'WeatherAPI.com' | 'Open-Meteo' | 'Sample forecast';
   current: WeatherReading;
   /** Tonight's reading (9 PM), for the Day / Night switch. */
   night?: WeatherReading;

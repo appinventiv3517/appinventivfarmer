@@ -27,7 +27,7 @@ import { buildForms } from '@/data/forms';
 import { buildNotifications } from '@/data/notifications';
 import { HOME_COORDS } from '@/data/people';
 import { FOM_PRICE_PER_KG, FOM_SHIPPING, formatQuantity } from '@/lib/pricing';
-import { openMeteoUrl, parseOpenMeteo, sampleWeather } from '@/lib/weather';
+import { openMeteoUrl, parseOpenMeteo, previewWeather, sampleWeather } from '@/lib/weather';
 import { fromISODate, startOfDay } from '@/lib/dates';
 import { actions, getState } from './store';
 
@@ -321,6 +321,7 @@ export const api = {
       }
     }
     await sleep(300);
+    if (__WEATHER_PREVIEW__) return previewWeather(label);
     return sampleWeather(label);
   },
 };

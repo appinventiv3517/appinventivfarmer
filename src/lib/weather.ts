@@ -385,3 +385,43 @@ export function openMeteoUrl(latitude: number, longitude: number): string {
   });
   return `https://api.open-meteo.com/v1/forecast?${p.toString()}`;
 }
+
+/**
+ * The preview's stand-in for WeatherAPI.com, with the values from the
+ * client's WeatherAPI screen, so every field of the design can be reviewed.
+ */
+export function previewWeather(locationName: string, now = new Date()): Weather {
+  const today = startOfDay(now);
+  const read = (x: Partial<WeatherReading>): WeatherReading => ({ tempC: 20, feelsLikeC: 16, code: 0, conditionText: 'Sunny', humidity: 36, windKph: 15.5, rainChance: 5, visibilityKm: 10, uv: 3.4, dewPointC: 4, cloud: 0, windDeg: 306, windDir: 'NW', gustKph: 27.4, ...x });
+  const night = (x: Partial<WeatherReading>) => read({ tempC: 11, feelsLikeC: 9, code: 0, conditionText: 'Clear', humidity: 58, rainChance: 6, uv: 0, windKph: 11.2, windDeg: 310, gustKph: 23.1, ...x });
+  const days: [number, number, number, number, string, string, Partial<WeatherReading>][] = [
+    [0, 20, 11, 5, '07:04', '17:25', {}],
+    [2, 21, 10, 4, '07:05', '17:25', { tempC: 21, code: 2, conditionText: 'Partly cloudy', humidity: 40, cloud: 30, uv: 3.6, rainChance: 4 }],
+    [3, 21, 10, 4, '07:05', '17:26', { tempC: 21, code: 3, conditionText: 'Cloudy', humidity: 44, cloud: 70, uv: 2.8, visibilityKm: 9, rainChance: 4 }],
+  ];
+  const daily: WeatherDay[] = days.map(([code, maxC, minC, rainChance, sunrise, sunset, x], i) => ({
+    date: toISODate(addDays(today, i)),
+    code,
+    maxC,
+    minC,
+    rainChance,
+    rainMm: 0,
+    snowCm: 0,
+    sunrise,
+    sunset,
+    dayReading: read(x),
+    nightReading: night({ tempC: minC + 1, rainChance: rainChance + 2 }),
+  }));
+  const current = read({});
+  return {
+    source: 'live',
+    provider: 'Sample forecast',
+    locationName,
+    updatedAt: now.toISOString(),
+    current,
+    night: night({}),
+    daily,
+    hourly: [],
+    advisory: sprayAdvisory(current, 5),
+  };
+}

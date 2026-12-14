@@ -96,7 +96,7 @@ export function WeatherPanel({ weather, loading, onOpen, onRetry, t }: { weather
           <b>{weather.current.rainChance}%</b>
         </span>
       </span>
-      <span className={s.source}>{t.wx.poweredBy(weather.provider ?? 'WeatherAPI.com')}</span>
+      <span className={s.source}>{credit(weather, t)}</span>
     </motion.button>
   );
 }
@@ -129,6 +129,11 @@ function condName(r: WeatherReading, t: HomeT) {
 }
 
 /** Weather details: exactly what WeatherAPI.com returns — today (day or night), 3 days, sun hours and precipitation. */
+/** Attribution line. The preview's sample data is labelled as such, never as a provider's. */
+export function credit(weather: Weather, t: HomeT) {
+  return weather.provider === 'Sample forecast' ? 'Sample forecast · preview only' : t.wx.poweredBy(weather.provider ?? 'WeatherAPI.com');
+}
+
 export function dayTitle(t: HomeT, date: string) {
   return `${t.weekday(date, 'long')} · ${date.slice(8, 10)}/${date.slice(5, 7)}`;
 }
@@ -302,10 +307,10 @@ export function Forecast3({ weather, t, onOpenDay, current }: { weather: Weather
 export function WeatherSheet({ open, onClose, weather, t, tokens, onOpenDay }: { open: boolean; onClose: () => void; weather?: Weather; onRetry: () => void; t: HomeT; tokens: string; onOpenDay: (date: string) => void }) {
   if (!weather || weather.source !== 'live') return <Sheet open={open} onClose={onClose} title={t.wx.title} />;
   return (
-    <Sheet open={open} onClose={onClose} kicker={`${t.live} · ${t.updated(t.ago(weather.updatedAt))}`} title={t.wx.title}>
+    <Sheet open={open} onClose={onClose} kicker={weather.provider === 'Sample forecast' ? 'Sample forecast · preview' : `${t.live} · ${t.updated(t.ago(weather.updatedAt))}`} title={t.wx.title}>
       <div className={`${s.sheet} ${tokens}`} lang={t.contentLang}>
         <DayView weather={weather} idx={0} t={t} after={<Forecast3 weather={weather} t={t} onOpenDay={onOpenDay} />} />
-        <p className={s.sourceRow}>{t.wx.poweredBy(weather.provider ?? 'WeatherAPI.com')}</p>
+        <p className={s.sourceRow}>{credit(weather, t)}</p>
       </div>
     </Sheet>
   );
