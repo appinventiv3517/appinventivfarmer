@@ -319,6 +319,32 @@ export interface WeatherDay {
   rainMm?: number;
   /** Strongest wind expected that day in km/h, when the source provides it. */
   windMaxKph?: number;
+  /** Snow total for the day in cm. */
+  snowCm?: number;
+  /** Local times, HH:mm (24 h). */
+  sunrise?: string;
+  sunset?: string;
+}
+
+/** One reading: now, or tonight. Field names follow what WeatherAPI.com returns. */
+export interface WeatherReading {
+  tempC: number;
+  feelsLikeC: number;
+  code: number;
+  /** The provider's own words for the condition, e.g. "Sunny". */
+  conditionText?: string;
+  humidity: number;
+  windKph: number;
+  rainChance: number;
+  visibilityKm?: number;
+  uv?: number;
+  dewPointC?: number;
+  /** Cloud cover, %. */
+  cloud?: number;
+  /** Wind direction in degrees, and as a compass point (e.g. "WNW"). */
+  windDeg?: number;
+  windDir?: string;
+  gustKph?: number;
 }
 
 export interface WeatherHour {
@@ -338,7 +364,11 @@ export interface Weather {
   source: 'live' | 'sample';
   locationName: string;
   updatedAt: string;
-  current: { tempC: number; feelsLikeC: number; code: number; humidity: number; windKph: number; rainChance: number };
+  /** Who supplied the forecast, for the attribution line. */
+  provider?: 'WeatherAPI.com' | 'Open-Meteo';
+  current: WeatherReading;
+  /** Tonight's reading (9 PM), for the Day / Night switch. */
+  night?: WeatherReading;
   daily: WeatherDay[];
   hourly: WeatherHour[];
   advisory: Advisory;

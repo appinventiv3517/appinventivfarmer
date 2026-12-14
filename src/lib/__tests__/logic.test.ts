@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { orderTotals, formatQuantity, toKg } from '../pricing';
 import { validatePhone, validatePincode, validateQuantity, validateAcres } from '../validation';
 import { formatCurrency, formatDate, formatTime, formatRelative, formatPhone, formatDuration, formatRelativeInline } from '../format';
-import { sprayAdvisory, conditionLabel, parseOpenMeteo, sampleWeather } from '../weather';
+import { sprayAdvisory, conditionLabel, parseOpenMeteo, parseWeatherApi, sampleWeather, compass, uvLevel, to24h, daylightMinutes } from '../weather';
 import { addDays, diffDays, fromISODate, toISODate } from '../dates';
 import { filterContent } from '../../services/api';
 import { buildContent } from '../../data/content';
@@ -108,9 +108,24 @@ describe('weather advisory', () => {
       'Test village',
       now,
     );
-    expect(w).toMatchObject({ source: 'live', current: { tempC: 31, windKph: 7 }, daily: [{ maxC: 33, minC: 20 }] });
+    expect(w).toMatchObject({ source: 'live', current: { tempC: 31, windKph: 7.2 }, daily: [{ maxC: 33, minC: 20 }] });
     expect(w.advisory.tone).toBe('good');
     expect(() => parseOpenMeteo({}, 'x')).toThrow();
+  });
+  it('parses a WeatherAPI.com forecast with tonight, sun hours and precipitation', () => {
+    const reading = (temp: number, extra = {}) => ({ temp_c: temp, feelslike_c: temp - 4, condition: { text: 'Sunny ', code: 1000 }, humidity: 36, wind_kph: 15.5, wind_degree: 306, wind_dir: 'NW', gust_kph: 27.4, vis_km: 10, uv: 3.4, cloud: 0, dewpoint_c: 4, chance_of_rain: 1, ...extra });
+    const hour = Array.from({ length: 24 }, (_, h) => ({ ...reading(h === 21 ? 11 : 15), time: `2026-12-14 ${String(h).padStart(2, '0')}:00` }));
+    const day = (date: string) => ({ date, day: { maxtemp_c: 20.4, mintemp_c: 10.6, daily_chance_of_rain: 5, totalprecip_mm: 0, totalsnow_cm: 0, condition: { text: 'Sunny', code: 1000 } }, astro: { sunrise: '07:04 AM', sunset: '05:25 PM' }, hour });
+    const w = parseWeatherApi({ location: { name: 'Bagpur', region: 'Gautam Buddha Nagar' }, current: reading(20), forecast: { forecastday: [day('2026-12-14'), day('2026-12-15'), day('2026-12-16')] } }, undefined, new Date('2026-12-14T07:43:00Z'));
+    expect(w).toMatchObject({ provider: 'WeatherAPI.com', locationName: 'Bagpur, Gautam Buddha Nagar', current: { tempC: 20, feelsLikeC: 16, visibilityKm: 10, uv: 3.4, windDir: 'NW', gustKph: 27.4, conditionText: 'Sunny', rainChance: 5 }, night: { tempC: 11 } });
+    expect(w.daily).toHaveLength(3);
+    expect(w.daily[0]).toMatchObject({ maxC: 20, minC: 11, sunrise: '07:04', sunset: '17:25', rainMm: 0, snowCm: 0 });
+    expect(daylightMinutes('07:04', '17:25')).toBe(621);
+    expect(compass(306)).toBe('NW');
+    expect(compass(303)).toBe('WNW');
+    expect(uvLevel(3.4)).toBe('moderate');
+    expect(to24h('12:10 AM')).toBe('00:10');
+    expect(() => parseWeatherApi({}, 'x')).toThrow();
   });
   it('labels the offline forecast as a sample', () => {
     expect(sampleWeather('Ratanpur').source).toBe('sample');
