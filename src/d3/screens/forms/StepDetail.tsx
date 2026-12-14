@@ -98,9 +98,7 @@ export default function StepDetail() {
                 </small>
                 {prev.title}
               </Link>
-            ) : (
-              <span />
-            )}
+            ) : null}
             {next ? (
               <Link to={to(`/forms/${id}/steps/${next.id}`)} replace className={`${s.pagerLink} ${s.pagerNext}`}>
                 <small>
@@ -108,9 +106,7 @@ export default function StepDetail() {
                 </small>
                 {next.title}
               </Link>
-            ) : (
-              <span />
-            )}
+            ) : null}
           </nav>
         </motion.div>
       )}

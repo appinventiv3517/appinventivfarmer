@@ -54,7 +54,8 @@
   flex-direction: column;
   gap: 18px;
   margin: 0 calc(-1 * var(--fj3-gutter)) -20px;
-  padding: 28px var(--fj3-gutter) 24px;
+  /* Room at the top for the close button, which sits inside the card. */
+  padding: 68px var(--fj3-gutter) 24px;
   background: var(--fj3-night);
   color: var(--fj3-on-night);
 }

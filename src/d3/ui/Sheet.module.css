@@ -120,8 +120,10 @@
 }
 .closeFloat {
   position: absolute;
-  top: 18px;
+  /* Below the 24px grab bar, so it sits on the content, not across its edge. */
+  top: 40px;
   right: var(--fj3-gutter);
+  background: var(--fj3-surface);
   z-index: 2;
 }
 .body {

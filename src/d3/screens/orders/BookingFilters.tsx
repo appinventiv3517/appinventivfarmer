@@ -3,7 +3,8 @@ import { Sprout, CircleDot } from 'lucide-react';
 import type { Booking, BookingStatus } from '@/types';
 import { Sheet } from '../../ui/Sheet';
 import { Button } from '../../ui/Button';
-import { TextField } from '../../ui/Field';
+import { FieldError, GroupLabel } from '../../ui/Field';
+import { RangeCalendar } from '../../ui/DateRange';
 import { PickerField } from '../profile-setup/Picker';
 import { BOOKING_STATUS_LABEL } from '../../content/meta';
 import s from './Orders.module.css';
@@ -33,7 +34,8 @@ export function BookingFilterSheet({ open, onClose, value, onApply, crops }: { o
   }, [open, value]);
   const apply = () => {
     if (f.from && f.to && f.to < f.from) return setErr('The To date must be on or after the From date.');
-    onApply(f);
+    // Only a start date picked: filter that single day.
+    onApply(f.from && !f.to ? { ...f, to: f.from } : f);
     onClose();
   };
   return (
@@ -63,9 +65,10 @@ export function BookingFilterSheet({ open, onClose, value, onApply, crops }: { o
           sheetTitle="Status"
           icon={<CircleDot aria-hidden />}
         />
-        <div className={s.dateRow}>
-          <TextField label="From" type="date" value={f.from} onChange={(e) => (setF({ ...f, from: e.target.value }), setErr(null))} />
-          <TextField label="To" type="date" value={f.to} min={f.from || undefined} onChange={(e) => (setF({ ...f, to: e.target.value }), setErr(null))} error={err} />
+        <div className="fj3-stack" style={{ ['--gap' as string]: '8px' }}>
+          <GroupLabel id="bf-dates">Slot date</GroupLabel>
+          <RangeCalendar from={f.from || undefined} to={f.to || undefined} onChange={(r) => (setF({ ...f, from: r.from ?? '', to: r.to ?? '' }), setErr(null))} maxDays={366} allowFuture />
+          <FieldError>{err}</FieldError>
         </div>
       </div>
     </Sheet>

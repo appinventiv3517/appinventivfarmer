@@ -185,6 +185,10 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+/* Only Previous or only Next: one full-width link. */
+.pager > :only-child {
+  grid-column: 1 / -1;
+}
 .pagerLink {
   display: flex;
   flex-direction: column;
