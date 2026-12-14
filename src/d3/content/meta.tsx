@@ -1,6 +1,6 @@
 import { CheckCircle2, CircleDashed, Clock3, Radio, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { BookingStatus, ContentItem, EventStatus, FarmEvent, Land, OrderStatus } from '@/types';
+import type { BookingStatus, ContentItem, EventStatus, FarmEvent, GeoStatus, Land, OrderStatus } from '@/types';
 import { CATEGORY_LABEL, readMinutes } from '@/data/content';
 import { formatDuration } from '@/lib/format';
 import { slotFor } from '../photo/catalog';
@@ -84,4 +84,12 @@ export function eventCardMeta(ev: FarmEvent, status: EventStatus): StatusMeta {
   if (status === 'upcoming' && ev.registration === 'closed') return { tone: 'neutral', label: 'Registration closed', icon: <CircleDashed aria-hidden />, explain: 'Registration has closed.' };
   if (status === 'completed' && ev.attended) return { tone: 'success', label: 'Attended', icon: <CheckCircle2 aria-hidden />, explain: 'You attended this event.' };
   return eventMeta(status);
+}
+
+/** Field location status, as shown on field cards and the field page. */
+export const GEO_LABEL: Record<GeoStatus, string> = { geofenced: 'Geofenced', geotagged: 'Geotagged', none: 'Not geofenced' };
+export function geoMeta(status: GeoStatus = 'none'): StatusMeta {
+  if (status === 'geofenced') return { tone: 'success', label: GEO_LABEL.geofenced, icon: <CheckCircle2 aria-hidden />, explain: 'The field boundary was walked and mapped by your Kisani Didi.' };
+  if (status === 'geotagged') return { tone: 'info', label: GEO_LABEL.geotagged, icon: <CircleDashed aria-hidden />, explain: 'The field’s location is pinned. Your Kisani Didi will map its boundary on her next visit.' };
+  return { tone: 'warning', label: GEO_LABEL.none, icon: <Clock3 aria-hidden />, explain: 'No location or boundary yet. Your Kisani Didi will geofence it on her next visit.' };
 }

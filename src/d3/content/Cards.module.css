@@ -622,3 +622,9 @@
   font-weight: 500;
   color: var(--fj3-fg-3);
 }
+.fieldGeo {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  z-index: 2;
+}

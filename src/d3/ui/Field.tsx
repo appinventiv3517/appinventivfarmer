@@ -10,7 +10,7 @@ interface Common {
   optional?: boolean;
 }
 
-function Message({ id, error, hint }: { id: string; error?: string | null; hint?: ReactNode }) {
+export function Message({ id, error, hint }: { id: string; error?: string | null; hint?: ReactNode }) {
   return (
     <AnimatePresence initial={false} mode="wait">
       {error ? (
@@ -26,7 +26,7 @@ function Message({ id, error, hint }: { id: string; error?: string | null; hint?
   );
 }
 
-function Label({ htmlFor, label, optional, required, aside }: { htmlFor: string; label: string; optional?: boolean; required?: boolean; aside?: ReactNode }) {
+export function Label({ htmlFor, label, optional, required, aside }: { htmlFor: string; label: string; optional?: boolean; required?: boolean; aside?: ReactNode }) {
   const el = (
     <label htmlFor={htmlFor} className={s.label}>
       <span>

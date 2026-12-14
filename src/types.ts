@@ -184,6 +184,8 @@ export interface Crop {
   season: Season;
   areaAcres: number;
   sowingDate?: string;
+  /** Expected (or actual) harvest date. */
+  harvestDate?: string;
 }
 
 export interface Address {
@@ -195,10 +197,23 @@ export interface Address {
   pincode: string;
 }
 
+export type AreaUnit = 'acre' | 'hectare' | 'guntha' | 'bigha';
+/**
+ * geofenced: the boundary was walked and mapped by the Kisani Didi.
+ * geotagged: one location pin is saved, no boundary yet.
+ * none: neither (not geofenced).
+ */
+export type GeoStatus = 'geofenced' | 'geotagged' | 'none';
+
 export interface Land {
   id: string;
   name: string;
+  /** Always stored in acres; areaValue/areaUnit keep what the farmer typed. */
   areaAcres: number;
+  areaValue?: number;
+  areaUnit?: AreaUnit;
+  geo?: GeoStatus;
+  coords?: { latitude: number; longitude: number };
   ownership: 'Owned' | 'Leased';
   active: boolean;
   scene: SceneSpec;

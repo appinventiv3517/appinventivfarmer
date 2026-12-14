@@ -9,8 +9,9 @@ import { formatQuantity, orderTotals } from '@/lib/pricing';
 import { Photo, type Ratio } from '../photo/Photo';
 import { slotFor } from '../photo/catalog';
 import { StatusTag } from '../ui/Blocks';
+import { UNIT_LABEL } from '@/lib/landUnits';
 import { to } from '../paths';
-import { bookingMeta, category, contentMeta, contentPath, eventCardMeta, orderMeta, photoOf } from './meta';
+import { bookingMeta, category, contentMeta, contentPath, eventCardMeta, orderMeta, photoOf, geoMeta } from './meta';
 import s from './Cards.module.css';
 import { TAP } from '../motion/tokens';
 
@@ -352,12 +353,17 @@ export function FieldTile({ land, width = 240, ratio = '4/5' }: { land: Land; wi
   const crops = land.crops.map((c) => c.name.replace(/\s*\(.*\)/, '')).join(', ') || 'No crops yet';
   return (
     <div style={{ width }}>
-      <Tap to={`/lands/${land.id}`} className={s.field} label={`${land.name}, ${land.areaAcres} acres, ${crops}${land.active ? '' : ', inactive'}`}>
+      <Tap to={`/lands/${land.id}`} className={s.field} label={`${land.name}, ${land.areaAcres} acres, ${geoMeta(land.geo).label}, ${crops}${land.active ? '' : ', inactive'}`}>
         <Photo id={photoOf(land)} src={land.scene.src} ratio={ratio} shade="bottom" decorative muted={!land.active}>
           <span className={s.fieldShade} aria-hidden />
           <span className={s.fieldAcres}>
-            {land.areaAcres}
-            <small>acres</small>
+            {land.areaUnit && land.areaUnit !== 'acre' && land.areaValue != null ? land.areaValue : land.areaAcres}
+            <small>{land.areaUnit && land.areaUnit !== 'acre' && land.areaValue != null ? UNIT_LABEL[land.areaUnit].many : 'acres'}</small>
+          </span>
+          <span className={s.fieldGeo}>
+            <StatusTag tone={geoMeta(land.geo).tone} night>
+              {geoMeta(land.geo).label}
+            </StatusTag>
           </span>
           <span className={s.fieldText}>
             <span className={s.fieldName}>{land.name}</span>

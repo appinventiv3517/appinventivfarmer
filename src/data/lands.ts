@@ -15,6 +15,7 @@ export function buildLands(now = new Date()): Land[] {
   return [
     {
       id: 'l-paddy',
+      geo: 'geofenced', coords: { latitude: 20.53, longitude: 76.18 },
       name: 'Paddy Field',
       areaAcres: 12,
       ownership: 'Owned',
@@ -22,13 +23,14 @@ export function buildLands(now = new Date()): Land[] {
       scene: { kind: 'paddy', seed: 3, time: 'morning' },
       address: address('Survey no. 214, beside the Ratanpur canal'),
       crops: [
-        { id: 'c-rice', name: 'Rice', variety: 'IR-64', season: 'Kharif', areaAcres: 12, sowingDate: d(-112) },
+        { id: 'c-rice', name: 'Rice', variety: 'IR-64', season: 'Kharif', areaAcres: 12, sowingDate: d(-112), harvestDate: d(-1) },
         { id: 'c-gram', name: 'Chickpea (gram)', variety: 'Vijay', season: 'Rabi', areaAcres: 8 },
         { id: 'c-moong', name: 'Green gram (moong)', variety: 'BM-2003-2', season: 'Zaid', areaAcres: 4 },
       ],
     },
     {
       id: 'l-wheat',
+      geo: 'geotagged', coords: { latitude: 20.53, longitude: 76.18 },
       name: 'Wheat Field',
       areaAcres: 30,
       ownership: 'Leased',
@@ -39,16 +41,18 @@ export function buildLands(now = new Date()): Land[] {
     },
     {
       id: 'l-cotton',
+      geo: 'none',
       name: 'Cotton Field',
       areaAcres: 8,
       ownership: 'Owned',
       active: true,
       scene: { kind: 'cotton', seed: 9, time: 'day' },
       address: address('Survey no. 219, behind the school'),
-      crops: [{ id: 'c-cotton', name: 'Cotton', variety: 'AKH-081', season: 'Kharif', areaAcres: 8, sowingDate: d(-95) }],
+      crops: [{ id: 'c-cotton', name: 'Cotton', variety: 'AKH-081', season: 'Kharif', areaAcres: 8, sowingDate: d(-95), harvestDate: d(30) }],
     },
     {
       id: 'l-riverside',
+      geo: 'geofenced', coords: { latitude: 20.53, longitude: 76.18 },
       name: 'Riverside Plot',
       areaAcres: 4,
       ownership: 'Owned',

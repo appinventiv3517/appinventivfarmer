@@ -187,3 +187,132 @@
   width: 16px;
   height: 16px;
 }
+
+/* ---------- Add field: unit chips, address method ---------- */
+.placeChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.methods {
+  display: grid;
+  gap: 10px;
+}
+.method {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line-strong);
+  text-align: left;
+  color: var(--fj3-fg);
+}
+.method[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--fj3-primary);
+}
+.methodIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fj3-surface-2);
+  color: var(--fj3-primary);
+}
+.method[aria-checked='true'] .methodIcon {
+  background: var(--fj3-primary);
+  color: #fff;
+}
+.methodIcon svg {
+  width: 22px;
+  height: 22px;
+}
+.methodText {
+  display: grid;
+  gap: 2px;
+}
+.methodText strong {
+  font: var(--fj3-label);
+}
+.methodText small {
+  font: var(--fj3-caption);
+  color: var(--fj3-fg-3);
+}
+.spin {
+  animation: fj3-spin 0.9s linear infinite;
+}
+@keyframes fj3-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pinned {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--fj3-success-bg, var(--fj3-surface-2));
+  font: var(--fj3-caption);
+  font-weight: 600;
+  color: var(--fj3-success-fg, var(--fj3-fg));
+}
+.pinned svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Geo status ---------- */
+.geoChips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 var(--fj3-gutter) 4px;
+  scrollbar-width: none;
+}
+.geoRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-surface-2);
+}
+.geoRow div {
+  display: grid;
+  gap: 3px;
+  font: var(--fj3-small);
+  color: var(--fj3-fg-3);
+}
+.geoRow strong {
+  font: var(--fj3-label);
+  color: var(--fj3-fg);
+}
+.geoIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.geoIcon svg {
+  width: 22px;
+  height: 22px;
+}
+.geo_geofenced {
+  background: var(--fj3-success-bg, #e3efe1);
+  color: var(--fj3-success-fg, #2f6b3b);
+}
+.geo_geotagged {
+  background: var(--fj3-info-bg, #e3ecf3);
+  color: var(--fj3-info-fg, #2c5a7a);
+}
+.geo_none {
+  background: var(--fj3-warning-bg, #f7ead3);
+  color: var(--fj3-warning-fg, #8a5a12);
+}
