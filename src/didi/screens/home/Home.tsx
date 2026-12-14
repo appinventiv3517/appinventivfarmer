@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
-import { Bell, RefreshCw, CalendarClock, ChevronRight, CloudSun, Languages, LogIn, LogOut, MapPin, QrCode, Tractor, Trophy, Wallet } from 'lucide-react';
+import { Bell, CalendarClock, ChevronRight, Languages, LogIn, LogOut, QrCode, Tractor, Trophy, Wallet } from 'lucide-react';
 import { formatCurrency, formatTime, greeting, initials } from '@/lib/format';
 import { LANGUAGE_CATALOG } from '@/services/store';
 import { Sheet } from '@/d3/ui/Sheet';
 import { useToast } from '@/d3/ui/Toast';
-import { wxCondition, WX_SOURCE } from '../../data/weather';
-import { WxIcon } from '../../ui/WxIcon';
+import { WeatherPanel, WeatherSheet } from '../../weather/WeatherUI';
+import { wxT } from '../../weather/strings';
 import markUrl from '@/assets/brand/kisani-urjaa-mark.webp';
 import { Photo } from '@/d3/photo/Photo';
 import { RevealText, InView } from '@/d3/motion/Reveal';
@@ -16,7 +16,7 @@ import { TAP } from '@/d3/motion/tokens';
 import hs from '@/d3/screens/home/Home.module.css';
 import { Screen, useScreenScroll } from '../../layout/Screen';
 import { IconButton, Button } from '../../ui/Button';
-import { SectionHead, Skel, StatusTag } from '../../ui/Blocks';
+import { SectionHead, StatusTag } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
 import { didi, useDidi, useToday } from '../../store';
 import { LanguageList } from '../profile/LanguageList';
@@ -125,50 +125,27 @@ function AttendanceCard() {
   );
 }
 
+/** The Farmer App's Home weather card. It opens Weather details; each forecast day opens its own page. */
 function WeatherCard() {
   const w = useWeather();
-  if (!w)
-    return (
-      <div className={s.card} aria-busy="true" aria-label="Loading weather">
-        <Skel w={140} h={14} />
-        <Skel h={40} style={{ marginTop: 12 }} />
-      </div>
-    );
-  if (w === 'unavailable')
-    return (
-      <div className={`${s.card} ${s.wxOff}`}>
-        <CloudSun aria-hidden className={s.wxIcon} />
-        <span>
-          <strong>Weather isn’t available right now</strong>
-          <small>Check your internet connection and try again.</small>
-        </span>
-        <Button size="sm" variant="secondary" icon={<RefreshCw aria-hidden />} onClick={refreshWeather}>
-          Try again
-        </Button>
-      </div>
-    );
-  const x = w.isDayNow ? w.day : w.night;
-  const cond = wxCondition(x.code, x.isDay);
+  const nav = useNav();
+  const location = useLocation();
+  // Coming back from a day's weather page reopens Weather details, as in the Farmer App.
+  const [open, setOpen] = useState(() => !!(location.state as { wx?: boolean } | null)?.wx);
+  const live = w && w !== 'unavailable' ? w : undefined;
+  const close = () => {
+    setOpen(false);
+    if ((location.state as { wx?: boolean } | null)?.wx) nav('/home', { replace: true, state: {} });
+  };
+  const openDay = (date: string) => {
+    nav('/home', { replace: true, state: { wx: true } });
+    nav(`/weather/${date}`);
+  };
   return (
-    <Link to={to('/weather')} className={`${s.card} ${s.wxLink}`} aria-label={`Weather: ${x.tempC} °C, ${cond}. Open weather details`}>
-      <div className={s.wxTop}>
-        <span className={s.wxPlace}>
-          <MapPin aria-hidden /> {w.locationName}
-        </span>
-      </div>
-      <div className={s.wxMain}>
-        <span className={s.wxText}>
-          <span className={s.temp}>
-            {x.tempC}
-            <small> °C</small>
-          </span>
-          <strong>{cond}</strong>
-          <small>Real feel {x.feelsC} °C</small>
-        </span>
-        <WxIcon code={x.code} isDay={x.isDay} className={s.wxIcon} />
-      </div>
-      <span className={s.wxSource}>Powered by {WX_SOURCE}</span>
-    </Link>
+    <>
+      <WeatherPanel weather={live} loading={!w} unavailable={w === 'unavailable'} onOpen={() => setOpen(true)} onRetry={refreshWeather} t={wxT} />
+      <WeatherSheet open={open} onClose={close} weather={live} t={wxT} onOpenDay={openDay} />
+    </>
   );
 }
 
@@ -309,7 +286,7 @@ export default function Home() {
         </section>
 
         <section className={s.section} aria-labelledby="wx-h">
-          <SectionHead id="wx-h" title="Today’s weather" to="/weather" action="View all" />
+          <SectionHead id="wx-h" title="Today’s weather" />
           <div className={s.gutter}>
             <WeatherCard />
           </div>

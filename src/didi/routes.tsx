@@ -108,6 +108,7 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="transactions/:id" element={authed(<TransactionDetail />)} />
         <Route path="leaderboard" element={authed(<Leaderboard />)} />
         <Route path="weather" element={authed(<Weather />)} />
+        <Route path="weather/:date" element={authed(<Weather />)} />
         <Route path="profile" element={authed(<Profile />)} />
         <Route path="profile/me" element={authed(<MyProfile />)} />
         <Route path="profile/language" element={authed(<Language />)} />

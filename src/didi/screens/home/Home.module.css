@@ -301,73 +301,6 @@
   color: var(--fj3-fg-2);
 }
 
-/* ---------- Weather ---------- */
-.wxTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.wxPlace {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: var(--fj3-label);
-}
-.wxPlace svg {
-  width: 16px;
-  height: 16px;
-  color: var(--fj3-primary);
-}
-.sample {
-  padding: 4px 8px;
-  border-radius: var(--r-xs);
-  background: var(--fj3-surface-2);
-  font: var(--fj3-caption);
-  color: var(--fj3-fg-2);
-}
-.wxMain {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.temp {
-  font: 760 2.25rem/1 var(--font);
-  letter-spacing: -0.03em;
-  color: var(--fj3-primary);
-}
-.temp small {
-  font-size: 1.25rem;
-  letter-spacing: 0;
-  color: inherit;
-}
-.wxSource {
-  justify-self: end;
-  font: var(--fj3-caption);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--fj3-fg-3);
-}
-.wxText {
-  flex: 1;
-  display: grid;
-  gap: 4px;
-}
-.wxText strong {
-  font: var(--fj3-sub);
-}
-.wxText small {
-  font: var(--fj3-caption);
-  font-weight: 500;
-  color: var(--fj3-fg-2);
-}
-.wxIcon {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  color: var(--fj3-warning-solid);
-}
-
 /* ---------- Money ---------- */
 .money {
   display: flex;
@@ -513,33 +446,4 @@
   width: 20px;
   height: 20px;
   color: var(--fj3-primary);
-}
-
-.wxLink {
-  display: grid;
-  color: inherit;
-  text-decoration: none;
-}
-.wxOff {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 10px 12px;
-}
-.wxOff > span {
-  display: grid;
-  gap: 2px;
-}
-.wxOff strong {
-  font: var(--fj3-label);
-}
-.wxOff small {
-  font: var(--fj3-caption);
-  font-weight: 500;
-  color: var(--fj3-fg-2);
-}
-.wxOff > button,
-.wxOff > a {
-  grid-column: 1 / -1;
-  justify-self: start;
 }
