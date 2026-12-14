@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Weather } from '@/types';
 import { HOME_COORDS } from '@/data/people';
-import { openMeteoUrl, parseOpenMeteo } from '@/lib/weather';
+import { parseWeather, weatherUrl, type DidiWeather } from './weather';
 
 /** The forecast, null while loading, or 'unavailable' when it can't be reached. */
-export type WeatherState = Weather | null | 'unavailable';
+export type WeatherState = DidiWeather | null | 'unavailable';
 
 let cache: WeatherState = null;
 let loading = false;
@@ -15,10 +14,10 @@ async function load() {
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch(openMeteoUrl(HOME_COORDS.latitude, HOME_COORDS.longitude), { signal: ctrl.signal });
+    const res = await fetch(weatherUrl(HOME_COORDS.latitude, HOME_COORDS.longitude), { signal: ctrl.signal });
     clearTimeout(t);
     if (!res.ok) throw new Error('weather');
-    cache = parseOpenMeteo(await res.json(), HOME_COORDS.label);
+    cache = parseWeather(await res.json(), HOME_COORDS.label);
   } catch {
     cache = 'unavailable';
   }
@@ -34,7 +33,7 @@ export function refreshWeather() {
   load();
 }
 
-/** Weather for the Didi's cluster (Open-Meteo). Never shows a made-up forecast. */
+/** Weather for the Didi's cluster. Never shows a made-up forecast. */
 export function useWeather(): WeatherState {
   const [weather, setWeather] = useState<WeatherState>(cache);
   useEffect(() => {

@@ -6,7 +6,8 @@ import { formatCurrency, formatTime, greeting, initials } from '@/lib/format';
 import { LANGUAGE_CATALOG } from '@/services/store';
 import { Sheet } from '@/d3/ui/Sheet';
 import { useToast } from '@/d3/ui/Toast';
-import { conditionLabel, sprayAdvisory } from '@/lib/weather';
+import { wxCondition, WX_SOURCE } from '../../data/weather';
+import { WxIcon } from '../../ui/WxIcon';
 import markUrl from '@/assets/brand/kisani-urjaa-mark.webp';
 import { Photo } from '@/d3/photo/Photo';
 import { RevealText, InView } from '@/d3/motion/Reveal';
@@ -146,29 +147,27 @@ function WeatherCard() {
         </Button>
       </div>
     );
-  const rainMax = Math.max(0, ...w.hourly.map((h) => h.rainChance));
-  const tip = sprayAdvisory(w.current, rainMax);
+  const x = w.isDayNow ? w.day : w.night;
+  const cond = wxCondition(x.code, x.isDay);
   return (
-    <Link to={to('/weather')} className={`${s.card} ${s.wxLink}`} aria-label={`Weather: ${Math.round(w.current.tempC)}°, ${conditionLabel(w.current.code)}. Open the forecast`}>
+    <Link to={to('/weather')} className={`${s.card} ${s.wxLink}`} aria-label={`Weather: ${x.tempC} °C, ${cond}. Open weather details`}>
       <div className={s.wxTop}>
         <span className={s.wxPlace}>
           <MapPin aria-hidden /> {w.locationName}
         </span>
       </div>
       <div className={s.wxMain}>
-        <span className={s.temp}>{Math.round(w.current.tempC)}°</span>
         <span className={s.wxText}>
-          <strong>{conditionLabel(w.current.code)}</strong>
-          <small>
-            Rain {w.current.rainChance}% · Wind {Math.round(w.current.windKph)} km/h · Humidity {w.current.humidity}%
-          </small>
+          <span className={s.temp}>
+            {x.tempC}
+            <small> °C</small>
+          </span>
+          <strong>{cond}</strong>
+          <small>Real feel {x.feelsC} °C</small>
         </span>
-        <CloudSun className={s.wxIcon} aria-hidden />
+        <WxIcon code={x.code} isDay={x.isDay} className={s.wxIcon} />
       </div>
-      <div className={`${s.tip} ${s[`tip_${tip.tone}`]}`}>
-        <strong>Tip for your farmers · {tip.title}</strong>
-        <span>{tip.text}</span>
-      </div>
+      <span className={s.wxSource}>Powered by {WX_SOURCE}</span>
     </Link>
   );
 }
@@ -310,7 +309,7 @@ export default function Home() {
         </section>
 
         <section className={s.section} aria-labelledby="wx-h">
-          <SectionHead id="wx-h" title="Weather in your area" to="/weather" action="View all" />
+          <SectionHead id="wx-h" title="Today’s weather" to="/weather" action="View all" />
           <div className={s.gutter}>
             <WeatherCard />
           </div>

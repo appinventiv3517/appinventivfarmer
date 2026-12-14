@@ -332,9 +332,21 @@
   gap: 14px;
 }
 .temp {
-  font: var(--fj3-numeral);
-  font-size: 3.25rem;
-  letter-spacing: -0.04em;
+  font: 760 2.25rem/1 var(--font);
+  letter-spacing: -0.03em;
+  color: var(--fj3-primary);
+}
+.temp small {
+  font-size: 1.25rem;
+  letter-spacing: 0;
+  color: inherit;
+}
+.wxSource {
+  justify-self: end;
+  font: var(--fj3-caption);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--fj3-fg-3);
 }
 .wxText {
   flex: 1;
@@ -350,31 +362,10 @@
   color: var(--fj3-fg-2);
 }
 .wxIcon {
-  width: 34px;
-  height: 34px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   color: var(--fj3-warning-solid);
-}
-.tip {
-  display: grid;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: var(--r-md);
-  font: var(--fj3-small);
-}
-.tip strong {
-  font: var(--fj3-caption);
-}
-.tip_good {
-  background: var(--fj3-success-bg);
-  color: var(--fj3-success-fg);
-}
-.tip_caution {
-  background: var(--fj3-warning-bg);
-  color: var(--fj3-warning-fg);
-}
-.tip_warning {
-  background: var(--fj3-danger-bg);
-  color: var(--fj3-danger-fg);
 }
 
 /* ---------- Money ---------- */
