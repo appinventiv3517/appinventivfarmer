@@ -236,7 +236,19 @@ function load(): AppState {
   if (!TEXT_SIZES.some((x) => x.value === prefs.text)) prefs.text = 'default';
   // The app is light only; drop a theme saved by older versions.
   delete (prefs as Partial<Prefs> & { theme?: unknown }).theme;
-  return { ...base, ...saved, session: { ...base.session, ...saved.session }, prefs, demo: { ...base.demo, ...saved.demo }, profileDetails: { ...base.profileDetails, ...saved.profileDetails } };
+  // Fields saved before newer details existed (location status, crop harvest
+  // dates) pick them up from the sample data with the same id.
+  const lands = (saved.lands ?? base.lands).map((l) => {
+    const seed = base.lands.find((x) => x.id === l.id);
+    if (!seed) return { ...l, geo: l.geo ?? 'none' };
+    return {
+      ...l,
+      geo: l.geo ?? seed.geo,
+      coords: l.coords ?? seed.coords,
+      crops: l.crops.map((c) => ({ ...c, harvestDate: c.harvestDate ?? seed.crops.find((x) => x.id === c.id)?.harvestDate })),
+    };
+  });
+  return { ...base, ...saved, lands, session: { ...base.session, ...saved.session }, prefs, demo: { ...base.demo, ...saved.demo }, profileDetails: { ...base.profileDetails, ...saved.profileDetails } };
 }
 
 /* ------------------------------------------------------------------ */

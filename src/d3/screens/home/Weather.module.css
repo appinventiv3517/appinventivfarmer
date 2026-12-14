@@ -364,10 +364,12 @@
 /* Live weather couldn't be loaded. */
 .unavailable {
   display: block;
+  /* No credit line here, so the padding is even all round. */
+  padding: 16px;
 }
 .unavailable .full {
   display: grid;
-  justify-items: start;
+  justify-items: stretch;
   gap: 8px;
 }
 .unTitle {

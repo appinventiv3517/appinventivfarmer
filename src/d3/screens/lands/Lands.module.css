@@ -1,14 +1,25 @@
 .intro {
   padding: 12px var(--fj3-gutter) 4px;
 }
+/* Same as the shared page title (layout/Screen .kicker): a short rule, then the words. */
 .kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font: var(--fj3-kicker);
   letter-spacing: var(--fj3-track-kicker);
   text-transform: uppercase;
   color: var(--fj3-primary);
 }
+.kicker::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+}
 .title {
-  margin-top: 8px;
+  margin-top: 10px;
   font: var(--fj3-title);
   letter-spacing: var(--fj3-track-title);
 }
@@ -268,11 +279,8 @@
 
 /* ---------- Geo status ---------- */
 .geoChips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 0 var(--fj3-gutter) 4px;
-  scrollbar-width: none;
+  /* Same rhythm as the space between cards below. */
+  margin-top: 18px;
 }
 .geoRow {
   display: flex;

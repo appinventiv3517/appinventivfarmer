@@ -56,7 +56,7 @@ export default function Events() {
 
   return (
     <Screen title="Events" backTo="/home">
-      <PageTitle title="Events near you" deck="Workshops, camps and field demonstrations around Ratanpur." />
+      <PageTitle kicker="Field events" title="Events near you" deck="Workshops, camps and field demonstrations around Ratanpur." />
       <div className={s.toggleRow}>
         <Toggle
           label="When"
