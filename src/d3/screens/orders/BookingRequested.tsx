@@ -5,7 +5,7 @@ import { api } from '@/services/api';
 import { useQuery } from '@/services/query';
 import { useStatusTone } from '@/lib/statusTone';
 import { formatDate, formatTime } from '@/lib/format';
-import { FjLottie } from '../../lottie/Lottie';
+import { SuccessMark } from '../../ui/SuccessMark';
 import { RevealText } from '../../motion/Reveal';
 import { Button } from '../../ui/Button';
 import { Receipt } from '../../ui/Blocks';
@@ -26,7 +26,7 @@ export default function BookingRequested() {
         <Photo id="harvest-baler" ratio="fill" shade="bottom" priority />
       </div>
       <div className={s.successTop}>
-        <FjLottie name="success" size={132} loop={false} night label="Booking requested" />
+        <SuccessMark size={132} label="Booking requested" />
         <p className={s.successKicker}>Booking #{id}</p>
         <RevealText text="Request sent" className={s.successTitle} delay={0.4} />
         <motion.p className={s.successBody} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>

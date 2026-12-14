@@ -6,7 +6,7 @@ import { useQuery } from '@/services/query';
 import { useStatusTone } from '@/lib/statusTone';
 import { formatCurrency } from '@/lib/format';
 import { formatQuantity, orderTotals } from '@/lib/pricing';
-import { FjLottie } from '../../lottie/Lottie';
+import { SuccessMark } from '../../ui/SuccessMark';
 import { RevealText } from '../../motion/Reveal';
 import { Button } from '../../ui/Button';
 import { Receipt, Tracker } from '../../ui/Blocks';
@@ -27,7 +27,7 @@ export default function OrderPlaced() {
         <Photo id="village-delivery" ratio="fill" shade="bottom" priority />
       </div>
       <div className={s.successTop}>
-        <FjLottie name="success" size={132} loop={false} night label="Order placed" />
+        <SuccessMark size={132} label="Order placed" />
         <p className={s.successKicker}>Order {o?.id ?? id}</p>
         <RevealText text="Order placed" className={s.successTitle} delay={0.4} />
         <motion.p className={s.successBody} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
