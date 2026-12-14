@@ -196,7 +196,9 @@ function screens(ids) {
       ['5.1 Order FOM', 'Quantity, live price, review and confirmation.', [
         { name: 'Requests · FOM orders', route: 'orders', state: DEMO },
         { name: 'Order FOM', route: 'orders/fom/new', state: DEMO },
-        { name: 'Order FOM · review', route: 'orders/fom/new', state: DEMO, setup: role('button', 'Review') },
+        { name: 'Order FOM · quantity missing', route: 'orders/fom/new', state: DEMO, setup: role('button', 'Review') },
+        { name: 'Order FOM · filled', route: 'orders/fom/new', state: DEMO, setup: fill(/^Quantity/, '500') },
+        { name: 'Order FOM · review', route: 'orders/fom/new', state: DEMO, setup: seq(fill(/^Quantity/, '500'), role('button', 'Review')) },
         ...(ids.orders[0] ? [{ name: 'Order placed', route: ids.orders[0].href + '/placed', state: DEMO }] : []),
         { name: 'Order FOM · number not verified', route: 'orders/fom/new', state: UNVERIFIED },
         { name: 'Requests · empty', route: 'orders', state: EMPTY },
