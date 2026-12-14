@@ -630,3 +630,7 @@
   font: var(--fj3-label);
   color: var(--fj3-link);
 }
+/* On the light location card the apricot kicker is unreadable: use the clay ink. */
+.locTop .section {
+  color: var(--fj3-primary);
+}

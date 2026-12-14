@@ -13,7 +13,7 @@ import { DUR, EASE } from '../../motion/tokens';
 const SLIDES: { photo: string; section: string; title: string; text: string }[] = [
   { photo: 'kisani-paddy-green', section: 'Your farm', title: 'Your whole farm, in one journal', text: 'Fields, crops and season records in one place, kept up to date with your Kisani Didi.' },
   { photo: 'kisani-straw-field', section: 'From waste to wealth', title: 'Clear your straw, don’t burn it', text: 'Book straw clearing after harvest and order FOM manure for your soil. Follow every request until it’s done.' },
-  { photo: 'kisani-didi-meeting', section: 'Your Kisani Didi', title: 'Help from someone in your village', text: 'Your Kisani Didi, spray advice from the local forecast, and workshops near you.' },
+  { photo: 'kisani-didi-meeting', section: 'Your Kisani Didi', title: 'Help from someone in your village', text: 'Your Kisani Didi, the local weather forecast, and workshops near you.' },
 ];
 
 export default function Welcome() {

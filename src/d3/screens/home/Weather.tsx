@@ -18,7 +18,7 @@ export function WeatherGlyph({ code, className, night }: { code: number; classNa
   return <Icon className={className} aria-hidden />;
 }
 
-/** The home "instrument panel": temperature as a large thin numeral, spray advice beside it, then rain, humidity, wind and the next days. */
+/** The home weather card: location, temperature, condition and real feel, then humidity, visibility, UV index and rain probability. */
 export function WeatherPanel({ weather, loading, onOpen, onRetry, t }: { weather?: Weather; loading: boolean; onOpen: () => void; onRetry?: () => void; t: HomeT }) {
   // Only live weather is shown. When it can't be loaded, say so and offer a retry.
   if (!loading && weather?.source === 'sample')

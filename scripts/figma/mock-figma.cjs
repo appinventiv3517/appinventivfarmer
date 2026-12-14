@@ -119,6 +119,7 @@ const figma = {
   createText: () => { const t = make('TEXT'); t._p.fontName = { family: 'Inter', style: 'Regular' }; return t; },
   createNodeFromSvg: (svg) => { if (!/^<svg[\s>]/.test(svg)) throw new Error('bad svg'); if (/currentColor/.test(svg)) issue('svg still has currentColor'); return make('FRAME'); },
   createPage: () => { const p = make('PAGE'); pages.push(p); return p; },
+  createSection: () => { const n = make('SECTION'); n.resizeWithoutConstraints = (w, h) => { if (!(w > 0 && h > 0)) issue('bad section size'); n._p.width = w; n._p.height = h; }; return n; },
   setCurrentPageAsync: async () => {},
   createImage: (bytes) => { if (!(bytes instanceof Uint8Array) || bytes.length < 100) issue('bad image bytes'); return { hash: 'h' + bytes.length }; },
   base64Decode: (s) => new Uint8Array(Buffer.from(s, 'base64')),

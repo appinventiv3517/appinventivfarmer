@@ -289,7 +289,12 @@
           if (n.tagName === 'BR') segs.push({ text: '\n', cs, br: true });
           else {
             const c = getComputedStyle(n);
-            if (c.display !== 'none' && !(c.position === 'absolute' && n.getBoundingClientRect().width <= 1.5)) walkT(n, c);
+            if (c.display !== 'none' && !(c.position === 'absolute' && n.getBoundingClientRect().width <= 1.5)) {
+              // A visible gap around an inline element (margin or padding) becomes a space in Figma.
+              if (PX(c.marginLeft) + PX(c.paddingLeft) >= 3) segs.push({ text: ' ', cs: c });
+              walkT(n, c);
+              if (PX(c.marginRight) + PX(c.paddingRight) >= 3) segs.push({ text: ' ', cs: c });
+            }
           }
         }
       }
@@ -314,9 +319,55 @@
     if (!cs.textShadow || cs.textShadow === 'none') return [];
     return parseShadows(cs.textShadow).map((s) => ({ type: 'DROP_SHADOW', x: s.x, y: s.y, blur: s.blur, spread: 0, color: s.color }));
   }
+  /** Lines as the browser broke them: distinct rows of rendered text. */
+  function lineCount(el, fallback) {
+    try {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const tops = [];
+      for (const q of r.getClientRects()) if (q.width > 0.5 && q.height > 0.5 && !tops.some((t) => Math.abs(t - q.top) < q.height * 0.5)) tops.push(q.top);
+      return tops.length || fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  /**
+   * Headings keep the browser's own line breaks (a space becomes a newline at
+   * each break), so Figma wraps them exactly as the app does. Same length, so
+   * style ranges stay valid.
+   */
+  function keepBreaks(el, chars) {
+    const tops = [];
+    const walkW = (node) => {
+      if (node.nodeType === 3) {
+        const re = /\S+/g;
+        let m;
+        while ((m = re.exec(node.data))) {
+          const r = document.createRange();
+          r.setStart(node, m.index);
+          r.setEnd(node, m.index + m[0].length);
+          const q = r.getClientRects()[0];
+          if (q) tops.push({ top: q.top, h: q.height });
+        }
+      } else if (node.nodeType === 1 && getComputedStyle(node).display !== 'none') for (const c of node.childNodes) walkW(c);
+    };
+    walkW(el);
+    const words = [...chars.matchAll(/\S+/g)];
+    if (words.length !== tops.length) return chars;
+    const out = chars.split('');
+    for (let i = 1; i < words.length; i++) {
+      if (tops[i].top > tops[i - 1].top + tops[i - 1].h * 0.5) {
+        const at = words[i].index - 1;
+        if (at >= 0 && out[at] === ' ') out[at] = '\n';
+      }
+    }
+    return out.join('');
+  }
   function textNode(el, cs, rect, chars, ranges, parentRect, name) {
     const base = textStyle(cs);
-    const lines = base.lineHeight ? Math.round(rect.height / base.lineHeight) : rect.height > base.fontSize * 1.8 ? 2 : 1;
+    const guess = base.lineHeight ? Math.round(rect.height / base.lineHeight) : rect.height > base.fontSize * 1.8 ? 2 : 1;
+    const lines = el && (el.nodeType === 1 || el.nodeType === 3) ? lineCount(el, guess) : guess;
+    if (lines > 1 && base.fontSize >= 17 && el) chars = keepBreaks(el, chars);
     return {
       type: 'TEXT',
       name: name || chars.slice(0, 32),
@@ -573,7 +624,7 @@
           const l = Math.min(...rects.map((x) => x.left)), t = Math.min(...rects.map((x) => x.top)), rr = Math.max(...rects.map((x) => x.right)), b = Math.max(...rects.map((x) => x.bottom));
           const box = { left: l, top: t, width: rr - l + 1, height: b - t };
           const chars = /pre/.test(cs.whiteSpace) ? n.data : n.data.replace(/\s+/g, ' ').trim();
-          kids.push({ node: textNode(el, cs, box, chars, [], r, null), r: { left: l, top: t, right: rr, bottom: b }, abs: false, z: 0 });
+          kids.push({ node: textNode(n, cs, box, chars, [], r, null), r: { left: l, top: t, right: rr, bottom: b }, abs: false, z: 0 });
         } else if (n.nodeType === 1) {
           const ccs = getComputedStyle(n);
           const child = walk(n, r, filt);

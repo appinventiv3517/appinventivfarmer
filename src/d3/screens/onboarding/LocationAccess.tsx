@@ -57,7 +57,7 @@ export default function LocationAccess() {
         <FjLottie name="pin" size={150} night />
         <p className={s.section}>One last thing</p>
         <RevealText text="Use your location?" className={s.locTitle} delay={0.1} />
-        <p className={s.locText}>It makes weather and spray advice match your fields. You can change this any time in your phone settings.</p>
+        <p className={s.locText}>It makes weather and nearby events match your fields. You can change this any time in your phone settings.</p>
       </div>
       <div className={s.locBottom}>
         <Cascade>

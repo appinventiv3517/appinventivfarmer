@@ -1,4 +1,9 @@
 import type { ReactNode } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
+import { DateField } from '../../ui/DateField';
+import { RangeCalendar } from '../../ui/DateRange';
+import { SuccessMark } from '../../ui/SuccessMark';
+import o from '../orders/Orders.module.css';
 import { ArrowRight, Bell, CheckCircle2, Info, Languages, Plus, Search, ShieldCheck, Sprout, TriangleAlert } from 'lucide-react';
 import { buildContent } from '@/data/content';
 import { buildEvents } from '@/data/events';
@@ -293,8 +298,44 @@ export default function FigmaKit() {
         <C name="Card/Kind=booking ticket" width={W}>
           <BookingTicket booking={bookings[0]} />
         </C>
-        <C name="Card/Kind=field tile">
-          <FieldTile land={lands[0]} />
+        {(['geofenced', 'geotagged', 'none'] as const).map((g) => (
+          <C key={g} name={`Field tile/Geo=${g === 'none' ? 'not geofenced' : g}`}>
+            <FieldTile land={{ ...lands[0], geo: g }} />
+          </C>
+        ))}
+        {events.filter((e) => e.state).map((e) => (
+          <C key={e.id} name={`Card/Kind=event line ${e.state}`} width={W}>
+            <EventLine event={e} />
+          </C>
+        ))}
+      </Group>
+
+      <Group title="Filters and dates">
+        <C name="Filter button/Count=0">
+          <button type="button" className={o.filterBtn}>
+            <SlidersHorizontal aria-hidden /> Filter
+          </button>
+        </C>
+        <C name="Filter button/Count=2">
+          <button type="button" className={o.filterBtn}>
+            <SlidersHorizontal aria-hidden /> Filter
+            <b>2</b>
+          </button>
+        </C>
+        <C name="Date field/State=empty" width={W}>
+          <DateField label="Sowing date" required value="" onChange={noop} />
+        </C>
+        <C name="Date field/State=filled" width={W}>
+          <DateField label="Harvest date" optional value="2026-12-13" onChange={noop} />
+        </C>
+        <C name="Range calendar" width={W}>
+          <RangeCalendar from="2026-12-10" to="2026-12-15" onChange={noop} allowFuture maxDays={366} />
+        </C>
+      </Group>
+
+      <Group title="Feedback" row>
+        <C name="Success mark">
+          <SuccessMark size={132} label="Done" />
         </C>
       </Group>
     </div>

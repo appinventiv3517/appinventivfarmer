@@ -75,7 +75,7 @@ function render(n, parentAuto) {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 393, height: 852 } });
   const font = fs.readFileSync(path.resolve(__dirname, '../../src/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2')).toString('base64');
-  for (const pg of data.pages) for (const f of pg.frames) {
+  for (const pg of data.pages) for (const f of (pg.sections || [{ frames: pg.frames }]).flatMap((x) => x.frames)) {
     if (only.length && !only.includes(f.name)) continue;
     const html = `<!doctype html><style>@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}body{margin:0}</style>${render({ ...f, x: 0, y: 0 }, false)}`;
     await p.setViewportSize({ width: 393, height: Math.round(f.height) });

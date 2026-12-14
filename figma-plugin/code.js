@@ -494,7 +494,8 @@ async function components(page) {
 /* ---------- run ---------- */
 async function run() {
   const count = (n) => 1 + (n.children || []).reduce((a, c) => a + count(c), 0);
-  total = data.pages.reduce((a, p) => a + p.frames.reduce((b, f) => b + count(f), 0), 0) + data.components.reduce((a, c) => a + count(c.node), 0);
+  const framesOf = (p) => (p.sections || [{ frames: p.frames || [] }]).flatMap((x) => x.frames);
+  total = data.pages.reduce((a, p) => a + framesOf(p).reduce((b, f) => b + count(f), 0), 0) + data.components.reduce((a, c) => a + count(c.node), 0);
   progress('Loading fonts…');
   await loadFont('Plus Jakarta Sans', 500);
   progress('Creating styles and variables…');
@@ -514,29 +515,60 @@ async function run() {
   cf.appendChild(await label('KISANI URJAA', 'Ver 3/Kicker', 'Text/hl-ink'));
   cf.appendChild(await label('Farmer app · Ver 3 “Field Journal v3”', 'Ver 3/Display', 'Text/fg'));
   cf.appendChild(await label(`${data.meta.screens} screens and states · ${data.meta.components} components · style guide · generated ${data.meta.generated.slice(0, 10)}\n${data.meta.notes}`, 'Ver 3/Lede', 'Text/fg-2', { width: 1200 }));
+  // Index: every page and its sections, in user-flow order.
+  const idx = autoFrame('Index', 'HORIZONTAL', { gap: 48, wrap: true });
+  cf.appendChild(idx);
+  idx.layoutSizingHorizontal = 'FIXED'; idx.resize(1700, 10); idx.counterAxisSizingMode = 'AUTO';
+  for (const pg of data.pages) {
+    const col = autoFrame(pg.name, 'VERTICAL', { gap: 6 });
+    col.appendChild(await label(pg.name, 'Ver 3/Heading', 'Text/fg', { weight: 700 }));
+    for (const sec of pg.sections || []) col.appendChild(await label(`${sec.name} · ${sec.frames.length} screens`, null, 'Text/fg-2', { size: 15 }));
+    idx.appendChild(col);
+  }
 
   progress('Style guide…');
   await styleGuide(await newPage('Style guide'));
   progress('Components…');
   await components(await newPage('Components'));
 
+  // Screens: one page per area; one Figma section per sub-flow; screens left to right in flow order.
+  const W = 393, GAP = 96, PAD = 80, HEAD = 150, SEC_GAP = 160;
   for (const pg of data.pages) {
-    const page = await newPage('Screens · ' + pg.name);
-    progress(`Screens · ${pg.name}…`);
+    const page = await newPage(pg.name);
+    progress(`${pg.name}…`);
     const title = await label(pg.name, 'Ver 3/Display', 'Text/fg');
     page.appendChild(title);
-    title.x = 0; title.y = -140;
-    const COLS = 6, GAP = 80, W = 393;
-    let rowY = 0, rowH = 0;
-    for (let i = 0; i < pg.frames.length; i++) {
-      const f = pg.frames[i];
-      if (i && i % COLS === 0) { rowY += rowH + 160; rowH = 0; }
-      const node = await build({ ...f, positioning: undefined, x: (i % COLS) * (W + GAP), y: rowY }, page, false);
-      if (node) {
-        node.x = (i % COLS) * (W + GAP);
-        node.y = rowY;
-        rowH = Math.max(rowH, f.height);
+    title.x = 0; title.y = -220;
+    const sub = await label((pg.sections || []).map((x) => x.name).join('  →  '), 'Ver 3/Lede', 'Text/fg-2');
+    page.appendChild(sub);
+    sub.x = 0; sub.y = -120;
+    let y = 0;
+    for (const sec of pg.sections || [{ name: pg.name, note: '', frames: pg.frames }]) {
+      const frames = sec.frames;
+      const maxH = Math.max(852, ...frames.map((f) => f.height));
+      const width = PAD * 2 + frames.length * W + Math.max(0, frames.length - 1) * GAP;
+      const height = HEAD + maxH + PAD;
+      const section = figma.createSection ? figma.createSection() : figma.createFrame();
+      section.name = sec.name;
+      page.appendChild(section);
+      section.x = 0; section.y = y;
+      if (section.resizeWithoutConstraints) section.resizeWithoutConstraints(width, height); else section.resize(width, height);
+      section.fills = [{ type: 'SOLID', color: { r: 0.953, g: 0.933, b: 0.902 } }];
+      const head = await label(sec.name, 'Ver 3/Title', 'Text/fg', { weight: 700 });
+      section.appendChild(head); head.x = PAD; head.y = 40;
+      if (sec.note) { const n = await label(sec.note, null, 'Text/fg-2', { size: 18, width: Math.min(1200, width - PAD * 2) }); section.appendChild(n); n.x = PAD; n.y = 96; }
+      for (let i = 0; i < frames.length; i++) {
+        const f = frames[i];
+        const x = PAD + i * (W + GAP);
+        const node = await build({ ...f, name: `${String(i + 1).padStart(2, '0')} · ${f.name}`, positioning: undefined, x, y: HEAD }, section, false);
+        if (node) { node.x = x; node.y = HEAD; }
+        if (i < frames.length - 1) {
+          const arrow = await label('→', null, 'Text/fg-3', { size: 40, weight: 400 });
+          section.appendChild(arrow);
+          arrow.x = x + W + (GAP - arrow.width) / 2; arrow.y = HEAD + 400;
+        }
       }
+      y += height + SEC_GAP;
     }
   }
   await figma.setCurrentPageAsync(figma.root.children.find((p) => p.name === 'Cover'));
