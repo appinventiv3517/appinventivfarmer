@@ -1,24 +1,16 @@
-import { AlertTriangle, CheckCircle2, ChevronDown, CloudOff, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, Eye, Info, MapPin, Moon, RefreshCw, Snowflake, Sun, Sunrise, Sunset, Umbrella } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, ChevronRight, CloudOff, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, Eye, MapPin, Moon, RefreshCw, Snowflake, Sun, Sunrise, Sunset, Umbrella } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { Weather, WeatherReading } from '@/types';
-import { compass, conditionIcon, daylightMinutes, sprayKind, uvLevel, type ConditionIcon, type SprayKind } from '@/lib/weather';
-import { sprayText, type HomeT } from '@/i18n/home';
+import { compass, conditionIcon, daylightMinutes, uvLevel, type ConditionIcon } from '@/lib/weather';
+import type { HomeT } from '@/i18n/home';
 import { Sheet } from '../../ui/Sheet';
 import { Button } from '../../ui/Button';
-import { Note, Skel } from '../../ui/Blocks';
+import { Skel } from '../../ui/Blocks';
 import s from './Weather.module.css';
 import { TAP } from '../../motion/tokens';
 
 const ICONS: Record<ConditionIcon | 'snow' | 'moon', typeof Sun> = { snow: CloudSnow, moon: Moon, sun: Sun, 'cloud-sun': CloudSun, cloud: Cloud, fog: CloudFog, drizzle: CloudDrizzle, rain: CloudRain, storm: CloudLightning };
-const TONE_ICON = { good: CheckCircle2, caution: Info, warning: AlertTriangle };
-const SPRAY_TONE: Record<SprayKind, 'good' | 'caution' | 'warning'> = { good: 'good', heat: 'caution', wind: 'caution', rain: 'warning' };
-
-function spraySummary(weather: Weather, t: HomeT) {
-  const rainMax = weather.daily[0]?.rainChance ?? weather.current.rainChance;
-  const kind = sprayKind(weather.current, rainMax);
-  return { tone: SPRAY_TONE[kind], ...sprayText(t, kind, weather.current, rainMax) };
-}
 
 export function WeatherGlyph({ code, className, night }: { code: number; className?: string; night?: boolean }) {
   const kind = code >= 71 && code <= 77 ? 'snow' : night && code <= 1 ? 'moon' : conditionIcon(code);
@@ -60,11 +52,9 @@ export function WeatherPanel({ weather, loading, onOpen, onRetry, t }: { weather
         </div>
       </div>
     );
-  const spray = spraySummary(weather, t);
-  const ToneIcon = TONE_ICON[spray.tone];
   const cond = condName(weather.current, t);
   return (
-    <motion.button type="button" whileTap={TAP} className={s.panel} onClick={onOpen} aria-label={t.weatherA11y(weather.current.tempC, cond, spray.title)}>
+    <motion.button type="button" whileTap={TAP} className={s.panel} onClick={onOpen} aria-label={t.weatherA11y(weather.current.tempC, cond, `${t.wx.realFeel} ${weather.current.feelsLikeC}°`)}>
       <span className={s.left}>
         <span className={s.loc}>
           <MapPin aria-hidden /> {weather.locationName}
@@ -81,14 +71,8 @@ export function WeatherPanel({ weather, loading, onOpen, onRetry, t }: { weather
           {t.wx.realFeel} {weather.current.feelsLikeC}°
         </span>
       </span>
-      <span className={s.right}>
-        <span className={`${s.advice} ${s[`adv_${spray.tone}`]}`}>
-          <span className={s.adviceKicker}>
-            <ToneIcon aria-hidden /> {t.sprayKicker}
-          </span>
-          <strong>{spray.title}</strong>
-          <span>{spray.text}</span>
-        </span>
+      <span className={`${s.right} ${s.glyphCol}`} aria-hidden>
+        <WeatherGlyph code={weather.current.code} className={s.bigGlyph} />
       </span>
       <span className={`${s.full} ${s.metrics}`} aria-hidden>
         <span>
@@ -148,12 +132,22 @@ function condName(r: WeatherReading, t: HomeT) {
 export function WeatherSheet({ open, onClose, weather, t, tokens }: { open: boolean; onClose: () => void; weather?: Weather; onRetry: () => void; t: HomeT; tokens: string }) {
   const [mode, setMode] = useState<'day' | 'night'>('day');
   const [more, setMore] = useState(false);
+  const [sel, setSel] = useState(0);
+  const top = useRef<HTMLElement>(null);
   if (!weather || weather.source !== 'live') return <Sheet open={open} onClose={onClose} title={t.wx.title} />;
   const w = t.wx;
-  const r: WeatherReading = mode === 'night' && weather.night ? weather.night : weather.current;
-  const isNight = mode === 'night' && !!weather.night;
-  const spray = spraySummary(weather, t);
-  const today = weather.daily[0];
+  const selDay = weather.daily[sel];
+  const dayR = sel === 0 ? weather.current : selDay?.dayReading;
+  const nightR = sel === 0 ? weather.night : selDay?.nightReading;
+  const base: WeatherReading = dayR ?? weather.current;
+  const r: WeatherReading = mode === 'night' && nightR ? nightR : base;
+  const isNight = mode === 'night' && !!nightR;
+  const pick = (i: number) => {
+    setSel(i);
+    setMode('day');
+    top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const today = weather.daily[sel] ?? weather.daily[0];
   const dir = r.windDir ?? (r.windDeg != null ? compass(r.windDeg) : undefined);
   const dirText = r.windDeg != null ? `${Math.round(r.windDeg)}° ${dir ?? ''}`.trim() : dir ?? '—';
   const sunMin = today?.sunrise && today.sunset ? daylightMinutes(today.sunrise, today.sunset) : null;
@@ -171,10 +165,10 @@ export function WeatherSheet({ open, onClose, weather, t, tokens }: { open: bool
   return (
     <Sheet open={open} onClose={onClose} kicker={`${t.live} · ${t.updated(t.ago(weather.updatedAt))}`} title={w.title}>
       <div className={`${s.sheet} ${tokens}`} lang={t.contentLang}>
-        <section className={s.todayCard} aria-label={w.today}>
+        <section ref={top} className={s.todayCard} aria-label={sel === 0 ? w.today : t.weekday(selDay.date, 'long')}>
           <div className={s.todayHead}>
-            <h3 className={s.h3}>{w.today}</h3>
-            {weather.night && (
+            <h3 className={s.h3}>{sel === 0 ? w.today : `${t.weekday(selDay.date, 'long')} · ${selDay.date.slice(8, 10)}/${selDay.date.slice(5, 7)}`}</h3>
+            {nightR && (
               <div className={s.dn} role="group" aria-label={w.today}>
                 <button type="button" aria-pressed={mode === 'day'} onClick={() => setMode('day')}>
                   <Sun aria-hidden /> {w.day}
@@ -220,15 +214,12 @@ export function WeatherSheet({ open, onClose, weather, t, tokens }: { open: bool
           </button>
         </section>
 
-        <Note tone={spray.tone === 'good' ? 'success' : spray.tone === 'caution' ? 'info' : 'warning'} title={spray.title}>
-          {spray.text}
-        </Note>
-
         <section>
           <h3 className={s.h3}>{w.forecast3}</h3>
           <ul className={s.days3}>
             {weather.daily.slice(0, 3).map((d, i) => (
               <li key={d.date}>
+                <button type="button" className={`${s.d3Row} ${sel === i ? s.d3Sel : ''}`} aria-pressed={sel === i} onClick={() => pick(i)}>
                 <span className={s.d3Name}>
                   <strong>{i === 0 ? w.todayShort : t.weekday(d.date, 'short')}</strong>
                   <small>{`${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`}</small>
@@ -242,6 +233,8 @@ export function WeatherSheet({ open, onClose, weather, t, tokens }: { open: bool
                   <strong>{d.maxC}°</strong>
                 </span>
                 <span className="sr-only">{t.dayA11y(t.weekday(d.date, 'long'), t.condition(d.code), d.minC, d.maxC, d.rainChance)}</span>
+                <ChevronRight aria-hidden className={s.d3Chev} />
+                </button>
               </li>
             ))}
           </ul>

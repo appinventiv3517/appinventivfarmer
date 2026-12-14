@@ -220,6 +220,8 @@ export function parseWeatherApi(json: WeatherApiResponse, locationName?: string,
     rainMm: d.day.totalprecip_mm,
     snowCm: d.day.totalsnow_cm,
     windMaxKph: d.day.maxwind_kph != null ? Math.round(d.day.maxwind_kph) : undefined,
+    dayReading: d.hour?.[12] ? fromWeatherApi(d.hour[12], d.day.daily_chance_of_rain) : undefined,
+    nightReading: d.hour?.[21] ? fromWeatherApi(d.hour[21], d.hour[21].chance_of_rain ?? 0) : undefined,
     sunrise: d.astro ? to24h(d.astro.sunrise) : undefined,
     sunset: d.astro ? to24h(d.astro.sunset) : undefined,
   }));
@@ -329,18 +331,17 @@ export function parseOpenMeteo(json: OpenMeteoResponse, locationName: string, no
     windDir: c.wind_direction_10m != null ? compass(c.wind_direction_10m) : undefined,
     gustKph: r1(c.wind_gusts_10m),
   };
-  // Tonight: today's 9 PM hour.
-  const ni = h.time.findIndex((t) => t.startsWith(d.time[0]) && t.slice(11, 13) === '21');
-  const at = <T,>(arr: T[] | undefined) => (ni >= 0 ? arr?.[ni] : undefined);
-  const night: WeatherReading | undefined =
-    ni >= 0
+  const hourAt = (date: string, hh: string) => h.time.findIndex((t) => t.startsWith(date) && t.slice(11, 13) === hh);
+  const readingAt = (ni: number, rainChance?: number): WeatherReading | undefined => {
+    const at = <T,>(arr: T[] | undefined) => (ni >= 0 ? arr?.[ni] : undefined);
+    return ni >= 0
       ? {
           tempC: Math.round(h.temperature_2m[ni]),
           feelsLikeC: Math.round(at(h.apparent_temperature) ?? h.temperature_2m[ni]),
           code: h.weather_code[ni],
           humidity: Math.round(at(h.relative_humidity_2m) ?? current.humidity),
           windKph: r1(at(h.wind_speed_10m)) ?? current.windKph,
-          rainChance: h.precipitation_probability[ni] ?? 0,
+          rainChance: rainChance ?? h.precipitation_probability[ni] ?? 0,
           visibilityKm: at(h.visibility) != null ? Math.round(at(h.visibility)! / 100) / 10 : undefined,
           uv: r1(at(h.uv_index)),
           dewPointC: at(h.dew_point_2m) != null ? Math.round(at(h.dew_point_2m)!) : undefined,
@@ -350,6 +351,13 @@ export function parseOpenMeteo(json: OpenMeteoResponse, locationName: string, no
           gustKph: r1(at(h.wind_gusts_10m)),
         }
       : undefined;
+  };
+  // Tonight: today's 9 PM hour. Other days: midday and 9 PM.
+  const night = readingAt(hourAt(d.time[0], '21'));
+  daily.forEach((day) => {
+    day.dayReading = readingAt(hourAt(day.date, '12'), day.rainChance);
+    day.nightReading = readingAt(hourAt(day.date, '21'));
+  });
   return {
     source: 'live',
     provider: 'Open-Meteo',

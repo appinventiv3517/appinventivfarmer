@@ -1,7 +1,7 @@
 .panel {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: 1fr auto;
   gap: 10px 12px;
   width: 100%;
   /* Compact home card: the 5-day forecast lives in the weather sheet. */
@@ -551,12 +551,38 @@
   border-top: 1px solid var(--fj3-line);
 }
 .days3 li {
+  border-bottom: 1px solid var(--fj3-line);
+}
+.d3Row {
   display: grid;
-  grid-template-columns: 1fr auto 28px 76px;
+  grid-template-columns: 1fr auto 28px 76px 16px;
   align-items: center;
   gap: 12px;
+  width: 100%;
   min-height: 56px;
-  border-bottom: 1px solid var(--fj3-line);
+  padding: 0 4px;
+  border-radius: var(--r-md);
+  text-align: left;
+  color: inherit;
+}
+.d3Sel {
+  background: var(--fj3-surface-2);
+  box-shadow: inset 3px 0 0 var(--fj3-primary);
+}
+.d3Chev {
+  width: 16px;
+  height: 16px;
+  color: var(--fj3-fg-3);
+}
+.glyphCol {
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+.bigGlyph {
+  width: 64px;
+  height: 64px;
+  color: var(--fj3-hl-ink);
+  stroke-width: 1.4;
 }
 .d3Name {
   display: flex;

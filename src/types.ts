@@ -321,6 +321,9 @@ export interface WeatherDay {
   windMaxKph?: number;
   /** Snow total for the day in cm. */
   snowCm?: number;
+  /** That day's midday and 9 PM readings, for the day's details. */
+  dayReading?: WeatherReading;
+  nightReading?: WeatherReading;
   /** Local times, HH:mm (24 h). */
   sunrise?: string;
   sunset?: string;
