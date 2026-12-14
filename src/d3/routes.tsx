@@ -39,6 +39,7 @@ const Orders = page(() => import('./screens/orders/Orders'));
 const OrderDetail = page(() => import('./screens/orders/OrderDetail'));
 const NewOrder = page(() => import('./screens/orders/NewOrder'));
 const OrderPlaced = page(() => import('./screens/orders/OrderPlaced'));
+const WeatherDay = page(() => import('./screens/home/WeatherDay'));
 const BookingDetail = page(() => import('./screens/orders/BookingDetail'));
 const NewBooking = page(() => import('./screens/orders/NewBooking'));
 const BookingRequested = page(() => import('./screens/orders/BookingRequested'));
@@ -108,6 +109,7 @@ export function D3Routes({ location }: { location: Location }) {
         <Route path="auth/location" element={<LocationAccess />} />
 
         <Route path="home" element={authed(<Home />)} />
+        <Route path="weather/:date" element={authed(<WeatherDay />)} />
         <Route path="qr" element={authed(<MyQr />)} />
         <Route path="learn" element={authed(<Learn />)} />
         <Route path="search" element={authed(<Search />)} />

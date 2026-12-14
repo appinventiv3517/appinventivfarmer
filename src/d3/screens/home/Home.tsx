@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
 import { ArrowUpRight, Bell, Languages, BellRing, CalendarCheck, ChevronRight, ClipboardList, Lock, Mic, Package, Phone, QrCode, ShieldAlert, Plus, UserRoundSearch } from 'lucide-react';
 import { LANGUAGE_NAMES, useStore } from '@/services/store';
@@ -77,7 +77,13 @@ export default function Home() {
   const d = useHomeData();
   const { verified, unread, weather, content } = d;
   const lands = { ...d.lands, data: d.lands.data && visibleLands(d.lands.data) };
-  const [wxOpen, setWxOpen] = useState(false);
+  const location = useLocation();
+  // Coming back from a day's weather page reopens Weather details.
+  const [wxOpen, setWxOpen] = useState(() => !!(location.state as { wx?: boolean } | null)?.wx);
+  const openDay = (date: string) => {
+    nav('/home', { replace: true, state: { wx: true } });
+    nav(`/weather/${date}`);
+  };
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [cropsOpen, setCropsOpen] = useState(false);
@@ -314,7 +320,7 @@ export default function Home() {
         </div>
       </div>
 
-      <WeatherSheet open={wxOpen} onClose={() => setWxOpen(false)} weather={weather.data} onRetry={weather.refetch} t={t} tokens={s.tokens} />
+      <WeatherSheet onOpenDay={openDay} open={wxOpen} onClose={() => (setWxOpen(false), (location.state as { wx?: boolean } | null)?.wx && nav('/home', { replace: true, state: {} }))} weather={weather.data} onRetry={weather.refetch} t={t} tokens={s.tokens} />
 
       <Sheet open={cropsOpen} onClose={() => setCropsOpen(false)} kicker={t.quick.records} title="Which crop?">
         <ul className={s.cropList}>
