@@ -30,7 +30,7 @@ export function WeatherPanel({ weather, loading, onOpen, onRetry, t }: { weather
           </p>
           <p className={s.unBody}>{t.weatherUnavailableBody}</p>
           {onRetry && (
-            <Button size="sm" variant="secondary" icon={<RefreshCw aria-hidden />} onClick={onRetry}>
+            <Button size="sm" variant="secondary" block icon={<RefreshCw aria-hidden />} onClick={onRetry}>
               {t.tryAgain}
             </Button>
           )}

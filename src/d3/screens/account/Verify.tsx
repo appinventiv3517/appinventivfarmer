@@ -22,7 +22,7 @@ export default function Verify() {
             <Note tone="success" icon={<CheckCircle2 aria-hidden />} title="Already verified">
               You can order FOM and book field services.
             </Note>
-            <Button onClick={() => nav('/home', { replace: true })}>Go to Today</Button>
+            <Button size="lg" block onClick={() => nav('/home', { replace: true })}>Go to Today</Button>
           </>
         ) : (
           <OtpForm

@@ -109,7 +109,7 @@ export default function FormDetail() {
             </section>
           )}
 
-          <Button variant="secondary" icon={<Phone aria-hidden />} onClick={() => openContact({ ...help, message: `Namaste, I have a question about form cycle #${c.number}.` })}>
+          <Button variant="secondary" block icon={<Phone aria-hidden />} onClick={() => openContact({ ...help, message: `Namaste, I have a question about form cycle #${c.number}.` })}>
             Question about this record?
           </Button>
         </motion.div>

@@ -182,7 +182,20 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
+  width: 100%;
   margin-top: 12px;
+}
+/* A single call to action always spans the full width. */
+.stateActions > :only-child,
+.noteAction > :only-child {
+  flex: 1 1 100%;
+  width: 100%;
+  justify-content: center;
+}
+/* Link buttons are wrapped in a span: stretch the link inside it too. */
+.stateActions > :only-child > a,
+.noteAction > :only-child > a {
+  width: 100%;
 }
 .stale {
   display: flex;

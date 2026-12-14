@@ -92,7 +92,7 @@ export default function NewOrder() {
               <Rupees value={totals.total} />
             </div>
           </div>
-          <Button size="lg" iconRight={<ArrowRight aria-hidden />} onClick={openReview}>
+          <Button size="lg" block iconRight={<ArrowRight aria-hidden />} onClick={openReview}>
             Review
           </Button>
         </div>

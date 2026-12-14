@@ -25,7 +25,7 @@ export default function Help() {
           <h2 className={s.cardTitle}>Still need help?</h2>
           <p style={{ marginTop: 6, color: 'var(--fj3-on-night-2)' }}>Our support team and your Kisani Didi speak Marathi, Hindi and English.</p>
           <div style={{ marginTop: 16 }}>
-            <Button variant="accent" icon={<MessageCircle aria-hidden />} to="/account/contact">
+            <Button variant="accent" block icon={<MessageCircle aria-hidden />} to="/account/contact">
               Contact us
             </Button>
           </div>
