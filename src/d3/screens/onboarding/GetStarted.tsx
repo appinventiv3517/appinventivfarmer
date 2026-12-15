@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Languages, LogIn, UserPlus } from 'lucide-react';
+import { LogIn, UserPlus } from 'lucide-react';
+import { LanguageIcon } from '../../ui/LanguageIcon';
 import { useStore, LANGUAGE_NAMES } from '@/services/store';
 import { Button } from '../../ui/Button';
 import { to } from '../../paths';
@@ -22,7 +23,7 @@ export default function GetStarted() {
         <p className={s.choiceHint}>Already registered? Log in with an OTP or your User ID.</p>
       </div>
       <p className={s.switchLine}>
-        <Languages aria-hidden className={s.inlineIcon} /> {LANGUAGE_NAMES[language]} ·<Link to={to('/welcome/language')}>Change language</Link>
+        <LanguageIcon aria-hidden className={s.inlineIcon} /> {LANGUAGE_NAMES[language]} ·<Link to={to('/welcome/language')}>Change language</Link>
       </p>
     </AuthShell>
   );

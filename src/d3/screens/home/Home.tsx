@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
-import { ArrowUpRight, Bell, Languages, BellRing, CalendarCheck, ChevronRight, ClipboardList, Lock, Mic, Package, Phone, QrCode, ShieldAlert, Plus, UserRoundSearch } from 'lucide-react';
+import { ArrowUpRight, Bell, BellRing, CalendarCheck, ChevronRight, ClipboardList, Lock, Mic, Package, Phone, QrCode, ShieldAlert, Plus, UserRoundSearch } from 'lucide-react';
+import { LanguageIcon } from '../../ui/LanguageIcon';
 import { LANGUAGE_NAMES, useStore } from '@/services/store';
 import { eventStatus } from '@/data/events';
 import { cycleProgress } from '@/data/forms';
@@ -54,7 +55,7 @@ function Hero({ slot, greeting, unread, village, t, onLang }: { slot: string; gr
             <Bell />
           </IconButton>
           <IconButton label={t.languagePicker.current(LANGUAGE_NAMES[t.lang])} variant="glass" onClick={onLang} aria-haspopup="dialog">
-            <Languages />
+            <LanguageIcon />
           </IconButton>
         </div>
       </div>

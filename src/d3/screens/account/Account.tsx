@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Type, Bell, BellRing, Bookmark, PawPrint, ClipboardList, HelpCircle, Info, KeyRound, Languages, LogOut, MessageCircle, Pencil, ScrollText, ShieldCheck, Sprout, Tractor } from 'lucide-react';
+import { Type, Bell, BellRing, Bookmark, PawPrint, ClipboardList, HelpCircle, Info, KeyRound, LogOut, MessageCircle, Pencil, ScrollText, ShieldCheck, Sprout, Tractor } from 'lucide-react';
+import { LanguageIcon } from '../../ui/LanguageIcon';
 import { actions, useStore, LANGUAGE_NAMES, TEXT_SIZES } from '@/services/store';
 import { Switch, Toggle } from '../../ui/Controls';
 import { useToast } from '../../ui/Toast';
@@ -94,7 +95,7 @@ export default function Account() {
         <Rise>
           <RowGroup title="Preferences">
             <Row icon={<BellRing />} title="Notifications" subtitle={notify ? 'Orders, bookings, events' : 'Off'} trailing={<Switch checked={notify} onChange={(on) => (actions.setPrefs({ notifications: on }), toast({ message: on ? 'Notifications turned on' : 'Notifications turned off', tone: 'info' }))} label="Notifications" />} />
-            <Row icon={<Languages />} title="Language" value={LANGUAGE_NAMES[language]} to="/account/language" />
+            <Row icon={<LanguageIcon />} title="Language" value={LANGUAGE_NAMES[language]} to="/account/language" />
             <Row icon={<Type />} title="Text size" value={TEXT_SIZES.find((x) => x.value === textSize)?.label} onClick={() => setTextOpen(true)} />
             {session.verified && <Row icon={<KeyRound />} title="Change password" to="/account/password" />}
           </RowGroup>

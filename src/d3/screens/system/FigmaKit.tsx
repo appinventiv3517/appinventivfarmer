@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
+import { LanguageIcon } from '../../ui/LanguageIcon';
 import { DateField } from '../../ui/DateField';
 import { RangeCalendar } from '../../ui/DateRange';
 import { SuccessMark } from '../../ui/SuccessMark';
 import o from '../orders/Orders.module.css';
-import { ArrowRight, Bell, CheckCircle2, Info, Languages, Plus, Search, ShieldCheck, Sprout, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Bell, CheckCircle2, Info, Plus, Search, ShieldCheck, Sprout, TriangleAlert } from 'lucide-react';
 import { buildContent } from '@/data/content';
 import { buildEvents } from '@/data/events';
 import { buildOrders } from '@/data/orders';
@@ -230,7 +231,7 @@ export default function FigmaKit() {
           <RowGroup title="My farm">
             <Row icon={<Sprout />} title="My fields" value="3" onClick={noop} />
             <Row icon={<ShieldCheck />} title="Verification" subtitle="Your number is verified" onClick={noop} />
-            <Row icon={<Languages />} title="Language" value="English" onClick={noop} />
+            <Row icon={<LanguageIcon />} title="Language" value="English" onClick={noop} />
           </RowGroup>
         </C>
         <C name="Section head" width={W}>
