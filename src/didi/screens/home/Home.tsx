@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
-import { Bell, CalendarClock, ChevronRight, Languages, LogIn, LogOut, QrCode, Tractor, Trophy, Wallet } from 'lucide-react';
+import { Bell, CalendarClock, ChevronRight, LogIn, LogOut, QrCode, Tractor, Trophy, Wallet } from 'lucide-react';
+import { LanguageIcon } from '../../ui/LanguageIcon';
 import { formatCurrency, formatTime, greeting, initials } from '@/lib/format';
 import { LANGUAGE_CATALOG } from '@/services/store';
 import { Sheet } from '@/d3/ui/Sheet';
@@ -49,7 +50,7 @@ function LanguageButton() {
   return (
     <>
       <IconButton label={`Change language (now ${current.english})`} variant="glass" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        <Languages aria-hidden />
+        <LanguageIcon aria-hidden />
       </IconButton>
       <Sheet open={open} onClose={() => setOpen(false)} kicker="App language" title="Choose your language">
         <LanguageList value={lang} onChange={pick} />

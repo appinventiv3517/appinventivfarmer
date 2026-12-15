@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Bell, BellRing, CircleHelp, FileText, Info, KeyRound, Languages, LogOut, Phone, Trophy, Type, UserRound, Wallet, Tractor } from 'lucide-react';
+import { Bell, BellRing, CircleHelp, FileText, Info, KeyRound, LogOut, Phone, Trophy, Type, UserRound, Wallet, Tractor } from 'lucide-react';
+import { LanguageIcon } from '../../ui/LanguageIcon';
 import { LANGUAGE_CATALOG } from '@/services/store';
 import { initials } from '@/lib/format';
 import { Sheet } from '@/d3/ui/Sheet';
@@ -54,7 +55,7 @@ export default function Profile() {
         <RowGroup title="Account">
           <Row icon={<UserRound aria-hidden />} title="My profile" subtitle={`${pct}% complete`} to="/profile/me" />
           <Row icon={<BellRing aria-hidden />} title="Notifications" subtitle={notify ? 'Tasks, bookings, payments' : 'Off'} trailing={<Switch checked={notify} onChange={(on) => (didi.setNotifications(on), toast({ message: on ? 'Notifications turned on' : 'Notifications turned off', tone: 'info' }))} label="Notifications" />} />
-          <Row icon={<Languages aria-hidden />} title="Change language" value={langName} to="/profile/language" />
+          <Row icon={<LanguageIcon aria-hidden />} title="Change language" value={langName} to="/profile/language" />
           <Row icon={<KeyRound aria-hidden />} title="Change password" to="/profile/password" />
           <Row icon={<Type aria-hidden />} title="Text size" value={TEXT_SIZES.find((t) => t.value === text)?.label} onClick={() => setTextOpen(true)} />
         </RowGroup>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, BadgeCheck, CalendarDays, ClipboardList, Info, Languages, MapPin, Phone, Plus, Send, ShieldCheck, Trash2, TriangleAlert, UserRound } from 'lucide-react';
+import { ArrowRight, BadgeCheck, CalendarDays, ClipboardList, Info, MapPin, Phone, Plus, Send, ShieldCheck, Trash2, TriangleAlert, UserRound } from 'lucide-react';
+import { LanguageIcon } from '../../ui/LanguageIcon';
 import { apiError } from '@/services/api';
 import { TextArea, TextField } from '@/d3/ui/Field';
 import { Chip, Counter, SectionTabs, Switch, Toggle } from '@/d3/ui/Controls';
@@ -88,7 +89,7 @@ export default function FigmaKit() {
         </C>
         <C name="Icon button/Variant=surface">
           <IconButton label="Notifications" badge={8}>
-            <Languages aria-hidden />
+            <LanguageIcon aria-hidden />
           </IconButton>
         </C>
         <C name="Back button/Tone=surface">
@@ -294,7 +295,7 @@ export default function FigmaKit() {
         </C>
         <C name="Row/Type=value" width={W}>
           <RowGroup>
-            <Row icon={<Languages aria-hidden />} title="Change language" value="English" to="/profile/language" />
+            <Row icon={<LanguageIcon aria-hidden />} title="Change language" value="English" to="/profile/language" />
           </RowGroup>
         </C>
         <C name="Row/Type=switch" width={W}>
