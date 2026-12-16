@@ -30,6 +30,8 @@ export interface ScreenProps {
   /** Shown right of the masthead title. */
   mastheadAside?: ReactNode;
   footer?: ReactNode;
+  /** Fixed to the screen above the scrolling page (e.g. a floating action button or a full-screen camera). */
+  overlay?: ReactNode;
   tabRoot?: boolean;
   /** Night page: the deep night background. */
   night?: boolean;
@@ -43,7 +45,7 @@ export interface ScreenProps {
   children: ReactNode;
 }
 
-export function Screen({ title, kicker, deck, variant = 'detail', back = variant !== 'masthead' && variant !== 'bare', backTo = '/home', actions, mastheadAside, footer, tabRoot, night, progress, heroHeight = 360, scrollKey, lightTop, children }: ScreenProps) {
+export function Screen({ title, kicker, deck, variant = 'detail', back = variant !== 'masthead' && variant !== 'bare', backTo = '/home', actions, mastheadAside, footer, overlay, tabRoot, night, progress, heroHeight = 360, scrollKey, lightTop, children }: ScreenProps) {
   const ref = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navType = useNavigationType();
@@ -122,6 +124,7 @@ export function Screen({ title, kicker, deck, variant = 'detail', back = variant
         </div>
       </ScrollCtx.Provider>
       {footer && <div className={s.footer}>{footer}</div>}
+      {overlay}
     </div>
   );
 }

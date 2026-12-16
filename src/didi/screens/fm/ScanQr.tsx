@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { CameraOff, ScanLine, X } from 'lucide-react';
 import { useToast } from '@/d3/ui/Toast';
 import { Screen, PageTitle } from '../../layout/Screen';
@@ -92,7 +91,7 @@ export default function ScanQr() {
   const [scanning, setScanning] = useState(false);
   const { d, size } = useMemo(() => qrPath(qrMatrix(fmQrText(FM_PROFILE.id))), []);
   return (
-    <Screen title="My QR code" backTo="/home">
+    <Screen title="My QR code" backTo="/home" overlay={scanning && <Scanner onClose={() => setScanning(false)} />}>
       <PageTitle kicker={FM_PROFILE.role} title="My QR code" />
       <div className={s.page}>
         <div className={s.qrCard}>
@@ -109,7 +108,6 @@ export default function ScanQr() {
           </Button>
         </div>
       </div>
-      {scanning && createPortal(<Scanner onClose={() => setScanning(false)} />, document.getElementById('fj3-frame') ?? document.body)}
     </Screen>
   );
 }

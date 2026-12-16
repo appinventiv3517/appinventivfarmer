@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronRight, MessageCircle, Phone, Plus, QrCode, UserRoundCheck } from 'lucide-react';
@@ -26,7 +25,18 @@ export default function FmHome() {
   const today = useToday();
   const state = !today?.in ? 'none' : today.out ? 'done' : 'working';
   return (
-    <Screen title="Home" variant="bare" tabRoot lightTop heroHeight={380}>
+    <Screen
+      title="Home"
+      variant="bare"
+      tabRoot
+      lightTop
+      heroHeight={380}
+      overlay={
+        <motion.button type="button" whileTap={TAP} className={f.fab} onClick={() => nav('/farmers/new')} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+          <Plus aria-hidden /> Add Farmer
+        </motion.button>
+      }
+    >
       <div className={s.home}>
         <Hero name={FM_PROFILE.name} unread={unread} sub={`${FM_PROFILE.role} · ${FM_PROFILE.district}`} />
 
@@ -103,12 +113,6 @@ export default function FmHome() {
 
         <div className={f.fabSpace} aria-hidden />
       </div>
-      {createPortal(
-        <motion.button type="button" whileTap={TAP} className={f.fab} onClick={() => nav('/farmers/new')} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-          <Plus aria-hidden /> Add Farmer
-        </motion.button>,
-        document.getElementById('fj3-frame') ?? document.body,
-      )}
     </Screen>
   );
 }

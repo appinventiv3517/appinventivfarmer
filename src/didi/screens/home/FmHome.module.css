@@ -139,7 +139,7 @@
 .fab {
   position: absolute;
   right: 12px;
-  bottom: calc(var(--fj3-dock-bottom) + var(--fj3-dock-h) + 12px + 14px);
+  bottom: calc(var(--fj3-dock-bottom) + var(--fj3-dock-h) + 22px + 14px);
   z-index: 38;
   display: inline-flex;
   align-items: center;
