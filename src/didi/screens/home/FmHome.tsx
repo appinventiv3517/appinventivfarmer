@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, MessageCircle, Phone, Plus, QrCode, UserRoundCheck } from 'lucide-react';
-import { formatPhone, formatTime, initials } from '@/lib/format';
+import { ChevronRight, MessageCircle, Phone, Plus, QrCode } from 'lucide-react';
+import { formatPhone, initials } from '@/lib/format';
 import { TAP } from '@/d3/motion/tokens';
 import { Screen } from '../../layout/Screen';
 import { SectionHead } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
-import { useDidi, useToday } from '../../store';
+import { useDidi } from '../../store';
 import { FARMERS, completion } from '../../data/farmers';
 import { FM_PROFILE, MANAGED_DIDIS } from '../../data/fm';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
-import { Hero, WeatherCard } from './Home';
+import { AttendanceCard, Hero, WeatherCard } from './Home';
+import { InView } from '@/d3/motion/Reveal';
 import s from './Home.module.css';
 import f from './FmHome.module.css';
 
@@ -22,8 +23,6 @@ import f from './FmHome.module.css';
 export default function FmHome() {
   const nav = useNav();
   const unread = useDidi((st) => st.unread.length);
-  const today = useToday();
-  const state = !today?.in ? 'none' : today.out ? 'done' : 'working';
   return (
     <Screen
       title="Home"
@@ -40,26 +39,22 @@ export default function FmHome() {
       <div className={s.home}>
         <Hero name={FM_PROFILE.name} unread={unread} sub={`${FM_PROFILE.role} · ${FM_PROFILE.district}`} />
 
-        <div className={`${s.overlap} ${f.actions}`}>
-          <motion.button type="button" whileTap={TAP} className={f.action} onClick={() => nav('/attendance')}>
-            <span className={`${f.actionIcon} ${f[`att_${state}`]}`}>
-              <UserRoundCheck aria-hidden />
-            </span>
-            <span className={f.actionText}>
-              <strong>Attendance</strong>
-              <small>{state === 'none' ? 'Not marked' : state === 'working' ? `In at ${formatTime(today!.in!)}` : 'Day complete'}</small>
-            </span>
-          </motion.button>
-          <motion.button type="button" whileTap={TAP} className={f.action} onClick={() => nav('/scan')}>
-            <span className={f.actionIcon}>
+        <div className={s.overlap}>
+          <AttendanceCard />
+        </div>
+
+        <InView className={s.scanWrap}>
+          <motion.button type="button" whileTap={TAP} className={s.scan} onClick={() => nav('/scan')}>
+            <span className={s.scanIcon}>
               <QrCode aria-hidden />
             </span>
-            <span className={f.actionText}>
+            <span className={s.scanText}>
               <strong>Scan QR</strong>
-              <small>My QR code</small>
+              <small>Scan a farmer’s or Kisani Didi’s code, or show yours</small>
             </span>
+            <ChevronRight aria-hidden className={s.scanArrow} />
           </motion.button>
-        </div>
+        </InView>
 
         <section className={s.section} aria-labelledby="wx-h">
           <SectionHead id="wx-h" title="Today’s weather" />

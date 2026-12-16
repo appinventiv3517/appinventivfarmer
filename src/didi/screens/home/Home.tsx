@@ -95,7 +95,8 @@ export function Hero({ name, unread, sub }: { name: string; unread: number; sub:
   );
 }
 
-function AttendanceCard() {
+export function AttendanceCard() {
+  const fm = useAccount() === 'farm-manager';
   const today = useToday();
   const [sheet, setSheet] = useState<'in' | 'out' | null>(null);
   const nav = useNav();
@@ -107,7 +108,7 @@ function AttendanceCard() {
         <span className={s.attendText}>
           <span className={s.kicker}>Attendance</span>
           <strong>{state === 'none' ? 'Not checked in yet' : state === 'working' ? `Checked in at ${formatTime(today!.in!)}` : 'Day complete'}</strong>
-          <small>{state === 'none' ? 'Take a selfie and share your location to check in.' : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
+          <small>{state === 'none' ? (fm ? 'Add your work site, a selfie, the fuel meter photo and KM reading to check in.' : 'Take a selfie and share your location to check in.') : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
         </span>
         <ChevronRight aria-hidden className={s.attendArrow} />
       </button>
