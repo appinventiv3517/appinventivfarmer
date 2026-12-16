@@ -15,6 +15,7 @@ export function prefetchDidi() {
 }
 
 const Welcome = page(() => import('./screens/onboarding/Welcome'));
+const ChooseRole = page(() => import('./screens/onboarding/ChooseRole'));
 const ChooseLanguage = page(() => import('./screens/onboarding/ChooseLanguage'));
 const SignUp = page(() => import('./screens/onboarding/SignUp'));
 const SignUpOtp = page(() => import('./screens/onboarding/SignUpOtp'));
@@ -75,6 +76,7 @@ export function DidiRoutes({ location }: { location: Location }) {
       <Route path="/didi">
         <Route index element={<RootRedirect />} />
         <Route path="welcome" element={<Welcome />} />
+        <Route path="welcome/role" element={<ChooseRole />} />
         <Route path="welcome/language" element={<ChooseLanguage />} />
         <Route path="login" element={<Login />} />
         <Route path="login/otp" element={<LoginOtp />} />

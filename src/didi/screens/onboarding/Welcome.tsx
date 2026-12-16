@@ -22,7 +22,7 @@ export default function Welcome() {
   useStatusTone('light');
   const last = i === SLIDES.length - 1;
   const finish = useCallback(() => {
-        nav('/welcome/language');
+    nav('/welcome/role');
   }, [nav]);
   const go = useCallback((n: number) => setI(Math.max(0, Math.min(SLIDES.length - 1, n))), []);
 

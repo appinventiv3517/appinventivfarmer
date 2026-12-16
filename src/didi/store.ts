@@ -49,7 +49,8 @@ export interface NewAccount {
 }
 
 export interface DidiState {
-  session: { onboarded: boolean; signedIn: boolean; language: string };
+  /** role: the role chosen before the language (see ROLES in screens/onboarding/ChooseRole). */
+  session: { onboarded: boolean; signedIn: boolean; language: string; role?: string };
   profile: DidiProfile;
   passwordHash: string | null;
   tasks: Task[];
@@ -148,6 +149,7 @@ const stamp = () => Math.random().toString(36).slice(2, 8);
 export const didi = {
   finishOnboarding: (language: string) => set((s) => ({ ...s, session: { ...s.session, onboarded: true, language } })),
   setLanguage: (language: string) => set((s) => ({ ...s, session: { ...s.session, language } })),
+  setRole: (role: string) => set((s) => ({ ...s, session: { ...s.session, role } })),
   signIn: () => set((s) => ({ ...s, session: { ...s.session, onboarded: true, signedIn: true } })),
   signOut: () => set((s) => ({ ...s, session: { ...s.session, signedIn: false } })),
   setPasswordHash: (passwordHash: string) => set((s) => ({ ...s, passwordHash })),
