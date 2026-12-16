@@ -132,30 +132,26 @@
   height: 20px;
 }
 
-/* Add Farmer stays in reach above the dock while the page scrolls. */
-.fabRow {
-  position: sticky;
-  bottom: calc(var(--fj3-dock-clearance) - 12px);
-  z-index: 5;
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 24px;
-  padding: 0 var(--fj3-gutter) 8px;
-  pointer-events: none;
+/* Add Farmer: fixed to the screen, right-aligned with the dock, just above it. */
+.fabSpace {
+  height: 72px;
 }
 .fab {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--fj3-dock-bottom) + var(--fj3-dock-h) + 12px + 14px);
+  z-index: 38;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 48px;
-  padding: 0 18px;
+  padding: 0 20px 0 16px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--fj3-primary);
   color: var(--fj3-on-primary);
   font: var(--fj3-label);
   box-shadow: var(--fj3-shadow-2);
-  pointer-events: auto;
   cursor: pointer;
 }
 .fab svg {

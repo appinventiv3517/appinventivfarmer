@@ -1,0 +1,13 @@
+/* A solid band behind the lower half of the floating dock, so the page never
+   shows under or below it (the dock sits on the band, like a docked pill). */
+.base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 39;
+  height: calc(var(--fj3-dock-bottom) + var(--fj3-dock-h) / 2 + 6px);
+  background: var(--fj3-surface-2);
+  box-shadow: 0 -1px 0 var(--fj3-line);
+  pointer-events: none;
+}

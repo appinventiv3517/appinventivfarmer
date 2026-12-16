@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronRight, MessageCircle, Phone, Plus, QrCode, UserRoundCheck } from 'lucide-react';
@@ -100,12 +101,14 @@ export default function FmHome() {
           </ul>
         </section>
 
-        <div className={f.fabRow}>
-          <motion.button type="button" whileTap={TAP} className={f.fab} onClick={() => nav('/farmers/new')}>
-            <Plus aria-hidden /> Add Farmer
-          </motion.button>
-        </div>
+        <div className={f.fabSpace} aria-hidden />
       </div>
+      {createPortal(
+        <motion.button type="button" whileTap={TAP} className={f.fab} onClick={() => nav('/farmers/new')} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+          <Plus aria-hidden /> Add Farmer
+        </motion.button>,
+        document.getElementById('fj3-frame') ?? document.body,
+      )}
     </Screen>
   );
 }

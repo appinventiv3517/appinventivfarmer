@@ -4,6 +4,7 @@ import { useAccount, useDidi } from '../store';
 import { isTabRoot, to } from '../paths';
 import { SPRING } from '@/d3/motion/tokens';
 import s from '@/d3/layout/Dock.module.css';
+import ds from './DockBase.module.css';
 
 type GlyphName = 'home' | 'tasks' | 'farmers' | 'bookings' | 'attendance' | 'profile';
 
@@ -91,8 +92,9 @@ export function Dock() {
   const visible = isTabRoot(pathname);
   return (
     <AnimatePresence initial={false}>
+      {visible && <motion.div key="base" className={ds.base} aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} />}
       {visible && (
-        <motion.nav className={s.dock} aria-label="Main" initial={{ y: '110%' }} animate={{ y: 0 }} exit={{ y: '110%', transition: { duration: 0.22, ease: [0.65, 0, 0.35, 1] } }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
+        <motion.nav key="dock" className={s.dock} aria-label="Main" initial={{ y: '110%' }} animate={{ y: 0 }} exit={{ y: '110%', transition: { duration: 0.22, ease: [0.65, 0, 0.35, 1] } }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
           <div className={s.tabs}>
             {(fm ? FM_TABS : TABS).map((t) => {
               const href = to(t.path);
