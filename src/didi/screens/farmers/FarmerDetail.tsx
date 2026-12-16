@@ -217,11 +217,11 @@ export default function FarmerDetail() {
                         { label: 'Farmer ID', value: f.id },
                         { label: 'Phone', value: formatPhone(f.phone) },
                         { label: 'Gender', value: f.gender },
-                        { label: 'Age', value: `${f.age} years` },
+                        { label: 'Age', value: f.age ? `${f.age} years` : '' },
                         { label: 'Registered land', value: f.lands.length ? `${f.lands.length} ${f.lands.length === 1 ? 'plot' : 'plots'} · ${acres} acres` : 'None yet' },
                         { label: 'Registered on', value: formatDate(f.registeredOn, 'medium') },
                         { label: 'Verification', value: verification ? VERIFY_LABEL[verification.status] : '—' },
-                        ...(onboardedBy ? [{ label: 'Onboarded by', value: `${onboardedBy.name} (${onboardedBy.id})` }] : []),
+                        ...(f.onboardedBy ? [{ label: 'Onboarded by', value: f.onboardedBy }] : onboardedBy ? [{ label: 'Onboarded by', value: `${onboardedBy.name} (${onboardedBy.id})` }] : []),
                       ]}
                     />
                   </Section>

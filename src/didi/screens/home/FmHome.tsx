@@ -6,8 +6,8 @@ import { TAP } from '@/d3/motion/tokens';
 import { Screen } from '../../layout/Screen';
 import { SectionHead } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
-import { useDidi } from '../../store';
-import { FARMERS, completion } from '../../data/farmers';
+import { useDidi, useFarmers } from '../../store';
+import { completion } from '../../data/farmers';
 import { FM_PROFILE, MANAGED_DIDIS } from '../../data/fm';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
@@ -21,6 +21,7 @@ import f from './FmHome.module.css';
  * cluster, the Kisani Didis who report to the manager, and Add Farmer.
  */
 export default function FmHome() {
+  const farmers = useFarmers();
   const nav = useNav();
   const unread = useDidi((st) => st.unread.length);
   return (
@@ -64,9 +65,9 @@ export default function FmHome() {
         </section>
 
         <section className={s.section} aria-labelledby="farmers-h">
-          <SectionHead id="farmers-h" title="My farmers" meta={`${FARMERS.length} farmers`} to="/farmers" action="See all" />
+          <SectionHead id="farmers-h" title="My farmers" meta={`${farmers.length} farmers`} to="/farmers" action="See all" />
           <div className={s.farmers}>
-            {FARMERS.slice(0, 4).map((x) => (
+            {farmers.slice(0, 4).map((x) => (
               <Link key={x.id} to={to(`/farmers/${x.id}`)} className={s.farmer}>
                 <span className={s.farmerAvatar}>{initials(x.name)}</span>
                 <span className={s.farmerName}>{x.name.split(' ')[0]}</span>

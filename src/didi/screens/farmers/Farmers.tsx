@@ -11,8 +11,8 @@ import { EmptyState, ErrorState, SkelList, StatusTag } from '../../ui/Blocks';
 import { Ring, useLoad } from '../../ui/Kit';
 import { MultiPickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
-import { useAccount, useDidi, useFarmerVerification } from '../../store';
-import { FARMERS, FARMER_FILTERS, NO_FARMER_FILTERS, VERIFY_LABEL, VERIFY_TONE, activeFarmerFilters, completion, filterFarmers, type Farmer, type FarmerFilters, type VerifyStatus } from '../../data/farmers';
+import { useAccount, useDidi, useFarmerVerification, useFarmers } from '../../store';
+import { FARMER_FILTERS, NO_FARMER_FILTERS, VERIFY_LABEL, VERIFY_TONE, activeFarmerFilters, completion, filterFarmers, type Farmer, type FarmerFilters, type VerifyStatus } from '../../data/farmers';
 import { to } from '../../paths';
 import s from './Farmers.module.css';
 
@@ -61,9 +61,10 @@ export default function Farmers() {
   const load = useLoad('farmers');
   const empty = useDidi((st) => st.demo.empty);
   const overrides = useDidi((st) => st.farmerVerify);
-  const all = empty ? [] : FARMERS;
+  const farmers = useFarmers();
+  const all = empty ? [] : farmers;
   const verifyOf = (f: Farmer) => overrides[f.id]?.status ?? f.verification.status;
-  const villages = useMemo(() => [...new Set(FARMERS.map((f) => f.village))].sort(), []);
+  const villages = useMemo(() => [...new Set(farmers.map((f) => f.village))].sort(), [farmers]);
   const list = filterFarmers(all, q, filters, verifyOf);
   const n = activeFarmerFilters(filters);
   const verifiedCount = all.filter((f) => verifyOf(f) === 'verified').length;
@@ -134,7 +135,7 @@ export default function Farmers() {
                 allLabel="All villages"
                 value={d.villages}
                 onChange={(v) => set({ ...d, villages: v })}
-                options={villages.map((v) => ({ value: v, label: v, meta: `${countLabel(FARMERS.filter((f) => f.village === v).length, 'farmer')} · ${FARMERS.find((f) => f.village === v)?.mandal ?? ''}` }))}
+                options={villages.map((v) => ({ value: v, label: v, meta: `${countLabel(farmers.filter((f) => f.village === v).length, 'farmer')} · ${farmers.find((f) => f.village === v)?.mandal ?? ''}` }))}
                 emptyText="No village found"
               />
             </FilterGroup>

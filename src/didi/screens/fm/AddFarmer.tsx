@@ -10,26 +10,29 @@ import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { PhoneField } from '../../ui/PhoneField';
 import { OtpForm } from '../../ui/OtpForm';
-import { SuccessMark } from '../../ui/SuccessMark';
-import { FARMERS } from '../../data/farmers';
+import { allFarmers } from '../../data/farmers';
+import { useNav } from '../../nav';
+import { emptyDraft, getDraft, saveDraft } from './farmerDraft';
 import { to } from '../../paths';
 import s from './Fm.module.css';
 
-type Step = 'phone' | 'otp' | 'done';
+type Step = 'phone' | 'otp';
 
 /**
- * Set up farmer account (Farm Manager): enter the farmer's mobile number and
- * Proceed. A number that is already registered opens that farmer instead.
- * A new number is confirmed with an OTP sent to the farmer.
+ * Set up farmer account (Farm Manager): the Kisani Farmer App's onboarding,
+ * done for the farmer. Mobile number and Proceed (a registered number opens
+ * that farmer instead), the OTP sent to the farmer, then the farmer's profile:
+ * Personal details, Address details, Additional details (FarmerSetup).
  */
 export default function AddFarmer() {
   const toast = useToast();
+  const nav = useNav();
   const [step, setStep] = useState<Step>('phone');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const digits = phone.replace(/\D/g, '');
-  const existing = digits.length === 10 ? FARMERS.find((f) => f.phone.replace(/\D/g, '').slice(-10) === digits) : undefined;
+  const existing = digits.length === 10 ? allFarmers().find((f) => f.phone.replace(/\D/g, '').slice(-10) === digits) : undefined;
 
   const proceed = async () => {
     const err = validatePhone(digits);
@@ -54,10 +57,6 @@ export default function AddFarmer() {
         step === 'phone' ? (
           <Button size="lg" block onClick={proceed} loading={busy} disabled={digits.length !== 10}>
             Proceed
-          </Button>
-        ) : step === 'done' ? (
-          <Button size="lg" block to="/home" replace>
-            Back to Home
           </Button>
         ) : undefined
       }
@@ -85,15 +84,18 @@ export default function AddFarmer() {
         <>
           <PageTitle title="Enter the OTP" deck={`Sent to the farmer’s number ${maskPhone(digits)}. Ask the farmer to read it out.`} />
           <div className={s.form}>
-            <OtpForm phone={digits} action="Verify" onVerified={() => setStep('done')} />
+            <OtpForm
+              phone={digits}
+              action="Verify"
+              onVerified={() => {
+                // Same number as an unfinished setup: carry on where it stopped.
+                const d = getDraft();
+                if (!d || d.phone !== digits) saveDraft(emptyDraft(digits));
+                nav(`/farmers/new/details/${Math.min(3, (getDraft()?.completed ?? 0) + 1)}`, { replace: true });
+              }}
+            />
           </div>
         </>
-      )}
-      {step === 'done' && (
-        <div className={s.done}>
-          <SuccessMark size={96} label="Done" />
-          <PageTitle title="Farmer account set up" deck={`Account created for ${formatPhone(digits)}.`} />
-        </div>
       )}
     </Screen>
   );

@@ -4,7 +4,7 @@ import { useToast } from '@/d3/ui/Toast';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { qrMatrix, qrPath } from '../../lib/qr';
-import { FARMERS } from '../../data/farmers';
+import { farmerById } from '../../data/farmers';
 import { FM_PROFILE, MANAGED_DIDIS } from '../../data/fm';
 import { useNav } from '../../nav';
 import s from './Fm.module.css';
@@ -49,7 +49,7 @@ function Scanner({ onClose }: { onClose: () => void }) {
     })();
     const open = (text: string) => {
       const [, kind, id] = text.split(':');
-      const farmer = kind === 'farmer' && FARMERS.find((f) => f.id === id);
+      const farmer = kind === 'farmer' && farmerById(id);
       const didi = kind === 'didi' && MANAGED_DIDIS.find((d) => d.id === id);
       if (farmer) return (onClose(), nav(`/farmers/${farmer.id}`));
       if (didi) return (onClose(), nav(`/didis/${didi.id}`));

@@ -1,8 +1,8 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { readJSON, writeJSON, removeKey } from '@/lib/storage';
 import { DIDI_PROFILE, type DidiProfile } from './data/didi';
 import { SAMPLE_TASKS, type Proof, type Task } from './data/tasks';
-import { type Farmer, type FarmerLand, type FarmerVerification, type VerifyMethod } from './data/farmers';
+import { FARMERS as BASE_FARMERS, type Farmer, type FarmerLand, type FarmerVerification, type VerifyMethod } from './data/farmers';
 import { SAMPLE_ACCOUNTS, type BankAccount, type BankDraft } from './data/bank';
 import { withTag, type LandTag } from './data/lands';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
@@ -71,6 +71,8 @@ export interface DidiState {
   bankAccounts: BankAccount[];
   /** Land locations and boundaries captured on this device, by `farmerId:landId`. */
   landTags: Record<string, LandTag>;
+  /** Farmers the Farm Manager added on this phone. */
+  addedFarmers: Farmer[];
   /** Prototype controls: show loading, error and empty states on demand. */
   demo: { slow: boolean; fail: boolean; empty: boolean };
   /** Sample-data version: when it changes, sample tasks are refreshed. */
@@ -96,6 +98,7 @@ function initial(): DidiState {
     collection: SAMPLE_CYCLES,
     bankAccounts: SAMPLE_ACCOUNTS,
     landTags: {},
+    addedFarmers: [],
     demo: { slow: false, fail: false, empty: false },
     dataVersion: DATA_VERSION,
   };
@@ -151,6 +154,11 @@ export function useDidi<T>(selector: (s: DidiState) => T): T {
 }
 
 /** The signed-in account, kept current. */
+/** Every farmer: the ones added on this phone first, then the cluster's. */
+export const useFarmers = (): Farmer[] => {
+  const added = useDidi((st) => st.addedFarmers);
+  return useMemo(() => [...added, ...BASE_FARMERS], [added]);
+};
 export const useAccount = () => useDidi(accountOf);
 
 const updateTask = (id: string, fn: (t: Task) => Task) => set((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? fn(t) : t)) }));
@@ -241,6 +249,9 @@ export const didi = {
         return { ...c, steps: { ...c.steps, [step]: { entries, submittedAt: prev?.submittedAt ?? now, updatedAt: now, updatedBy: `${s.profile.name} (KD)` } } };
       }),
     })),
+
+  /** Farm Manager: a farmer registered with Add Farmer. */
+  addFarmer: (f: Farmer) => set((s) => ({ ...s, addedFarmers: [f, ...s.addedFarmers.filter((x) => x.id !== f.id)] })),
 
   /* ---------- Farmer verification ---------- */
   /** The Didi verifies a farmer herself, in person or by phone. */

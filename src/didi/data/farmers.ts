@@ -1,3 +1,4 @@
+import { getDidi } from '../store';
 import { DEFAULT_PROFILE } from '@/data/people';
 
 export interface FarmerLand {
@@ -17,7 +18,9 @@ export interface Farmer {
   id: string;
   name: string;
   phone: string;
-  gender: 'Female' | 'Male';
+  /** Empty when the farmer chose not to say. */
+  gender: 'Female' | 'Male' | '';
+  /** 0 when the date of birth wasn't given. */
   age: number;
   village: string;
   mandal: string;
@@ -30,6 +33,10 @@ export interface Farmer {
   steps: { personal: boolean; address: boolean; id: boolean; land: boolean; crops: boolean; bank: boolean };
   lands: FarmerLand[];
   verification: FarmerVerification;
+  /** Who registered the farmer in the app, when not their Kisani Didi (e.g. the Farm Manager). */
+  onboardedBy?: string;
+  /** The Kisani Didi the farmer is assigned to (farmers added in the app). */
+  didiId?: string;
 }
 
 /** Farmer verification, done by the Kisani Didi in person or by phone. */
@@ -120,7 +127,10 @@ export const FARMERS: Farmer[] = SEEDS.map(([id, name, phone, gender, age, villa
   verification: VERIFIED[id] ?? { status: 'unverified' },
 }));
 
-export const farmerById = (id: string) => FARMERS.find((f) => f.id.toLowerCase() === id.toLowerCase());
+/** Farmers added in the app on this phone (Farm Manager → Add Farmer), newest first, then the cluster's farmers. */
+export const allFarmers = (): Farmer[] => [...getDidi().addedFarmers, ...FARMERS];
+
+export const farmerById = (id: string) => allFarmers().find((f) => f.id.toLowerCase() === id.toLowerCase());
 
 export type FarmerFilter = 'all' | 'incomplete' | 'complete';
 export const FARMER_FILTERS: { value: FarmerFilter; label: string }[] = [
