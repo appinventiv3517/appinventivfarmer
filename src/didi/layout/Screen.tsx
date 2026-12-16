@@ -26,6 +26,8 @@ export interface ScreenProps {
   variant?: 'masthead' | 'detail' | 'overlay' | 'bare';
   back?: boolean;
   backTo?: string;
+  /** Back always opens backTo (a fixed step in a flow), never the previous page. */
+  backFixed?: boolean;
   actions?: ReactNode | ((onImage: boolean) => ReactNode);
   /** Shown right of the masthead title. */
   mastheadAside?: ReactNode;
@@ -45,7 +47,7 @@ export interface ScreenProps {
   children: ReactNode;
 }
 
-export function Screen({ title, kicker, deck, variant = 'detail', back = variant !== 'masthead' && variant !== 'bare', backTo = '/home', actions, mastheadAside, footer, overlay, tabRoot, night, progress, heroHeight = 360, scrollKey, lightTop, children }: ScreenProps) {
+export function Screen({ title, kicker, deck, variant = 'detail', back = variant !== 'masthead' && variant !== 'bare', backTo = '/home', backFixed, actions, mastheadAside, footer, overlay, tabRoot, night, progress, heroHeight = 360, scrollKey, lightTop, children }: ScreenProps) {
   const ref = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navType = useNavigationType();
@@ -80,7 +82,8 @@ export function Screen({ title, kicker, deck, variant = 'detail', back = variant
   useEffect(() => setStatusTone(onImage ? 'light' : 'dark'), [onImage]);
 
   const goBack = () => {
-    if (location.key !== 'default') navigate(-1);
+    if (backFixed) navigate(to(backTo), { replace: true });
+    else if (location.key !== 'default') navigate(-1);
     else navigate(to(backTo), { replace: true });
   };
 

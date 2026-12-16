@@ -14,6 +14,7 @@ export default function ChooseLanguage() {
     <Screen
       title="Choose your language"
       backTo="/welcome/role"
+      backFixed
       footer={
         <Button size="lg" block iconRight={<ArrowRight aria-hidden />} onClick={() => (didi.finishOnboarding(lang), nav('/login'))}>
           Continue

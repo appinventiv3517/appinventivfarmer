@@ -26,6 +26,7 @@ export default function ChooseRole() {
     <Screen
       title="Welcome"
       backTo="/welcome"
+      backFixed
       footer={
         <Button size="lg" block iconRight={<ArrowRight aria-hidden />} disabled={!role} onClick={() => role && (didi.setRole(role), nav('/welcome/language'))}>
           Continue
