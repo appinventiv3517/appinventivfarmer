@@ -19,10 +19,17 @@ import { isoDay } from '../../data/dates';
 import { PickField } from '../../ui/PickField';
 import { PhotoSource } from '../../ui/PhotoSource';
 import { EDUCATION } from '../../data/places';
+import { useAccount } from '../../store';
+import FmMyProfile from '../fm/FmMyProfile';
 
 type Errors = Partial<Record<keyof DidiProfile, string | null>>;
 
+/** My profile for the signed-in role. */
 export default function MyProfile() {
+  return useAccount() === 'farm-manager' ? <FmMyProfile /> : <DidiMyProfile />;
+}
+
+function DidiMyProfile() {
   const toast = useToast();
   const p = useDidi((st) => st.profile);
   const v = useDidi((st) => st.verification);

@@ -9,7 +9,7 @@ import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, SkelList } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
-import { useDidi } from '../../store';
+import { useDidi, useAccount } from '../../store';
 import { STATUS_LABEL, TASK_TABS, tabOf, tasksIn, type Task, type TaskStatus, type TaskTab } from '../../data/tasks';
 import { TaskCard } from './TaskCard';
 import s from './Tasks.module.css';
@@ -35,6 +35,7 @@ function applyFilters(list: Task[], f: TaskFilters): Task[] {
 }
 
 export default function Tasks() {
+  const fm = useAccount() === 'farm-manager';
   const [params, setParams] = useSearchParams();
   const raw = params.get('tab');
   // Old links (?tab=ongoing / new) still land on the right tab.
@@ -51,7 +52,7 @@ export default function Tasks() {
   const count = (active.status !== 'all' ? 1 : 0) + (active.from || active.to ? 1 : 0);
 
   return (
-    <Screen title="My tasks" variant="masthead" tabRoot kicker="Kisani Didi" deck="Work assigned to you by Kisani Urjaa.">
+    <Screen title="My tasks" variant="masthead" tabRoot kicker={fm ? 'Farm Manager' : 'Kisani Didi'} deck="Work assigned to you by Kisani Urjaa.">
       <div className={s.page}>
         <div className={s.tabs}>
           <SectionTabs label="Task status" value={tab} onChange={(v) => setParams(v === 'pending' ? {} : { tab: v }, { replace: true })} items={TASK_TABS.map((x) => ({ ...x, count: tasksIn(tasks, x.value).length }))} />

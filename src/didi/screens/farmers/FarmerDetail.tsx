@@ -11,7 +11,8 @@ import { EmptyState, ErrorState, Skel, StatusTag } from '../../ui/Blocks';
 import { Facts, Ring, Section, useLoad } from '../../ui/Kit';
 import { PROFILE_STEPS, VERIFY_LABEL, VERIFY_TONE, completion, farmerById, type FarmerLand } from '../../data/farmers';
 import { BOOKING_LABEL, BOOKING_TONE, bookingsFor } from '../../data/bookings';
-import { useDidi, useFarmerVerification, useLands } from '../../store';
+import { useAccount, useDidi, useFarmerVerification, useLands } from '../../store';
+import { MANAGED_DIDIS } from '../../data/fm';
 import { LAND_STATUS, LAND_STATUS_LABEL, LAND_STATUS_TONE, NO_CROP, NO_LAND_FILTER, filterLands, landStatus, type LandFilter, type LandStatus } from '../../data/lands';
 import { FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
 import { MultiPickField } from '../../ui/PickField';
@@ -86,6 +87,8 @@ function TagSummary({ lands, farmerId }: { lands: FarmerLand[]; farmerId: string
 }
 
 export default function FarmerDetail() {
+  // The Farm Manager also sees which Kisani Didi onboarded the farmer (the demo cluster's farmers are all hers).
+  const onboardedBy = useAccount() === 'farm-manager' ? MANAGED_DIDIS[0] : undefined;
   const { id = '' } = useParams();
   const f = farmerById(id);
   const [params, setParams] = useSearchParams();
@@ -218,6 +221,7 @@ export default function FarmerDetail() {
                         { label: 'Registered land', value: f.lands.length ? `${f.lands.length} ${f.lands.length === 1 ? 'plot' : 'plots'} · ${acres} acres` : 'None yet' },
                         { label: 'Registered on', value: formatDate(f.registeredOn, 'medium') },
                         { label: 'Verification', value: verification ? VERIFY_LABEL[verification.status] : '—' },
+                        ...(onboardedBy ? [{ label: 'Onboarded by', value: `${onboardedBy.name} (${onboardedBy.id})` }] : []),
                       ]}
                     />
                   </Section>

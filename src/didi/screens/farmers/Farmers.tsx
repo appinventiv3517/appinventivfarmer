@@ -5,13 +5,13 @@ import { BadgeCheck, Phone } from 'lucide-react';
 import { formatPhone, initials } from '@/lib/format';
 import { SearchBox } from '@/d3/ui/SearchBox';
 import { TAP } from '@/d3/motion/tokens';
-import { Screen } from '../../layout/Screen';
+import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, SkelList, StatusTag } from '../../ui/Blocks';
 import { Ring, useLoad } from '../../ui/Kit';
 import { MultiPickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
-import { useDidi, useFarmerVerification } from '../../store';
+import { useAccount, useDidi, useFarmerVerification } from '../../store';
 import { FARMERS, FARMER_FILTERS, NO_FARMER_FILTERS, VERIFY_LABEL, VERIFY_TONE, activeFarmerFilters, completion, filterFarmers, type Farmer, type FarmerFilters, type VerifyStatus } from '../../data/farmers';
 import { to } from '../../paths';
 import s from './Farmers.module.css';
@@ -54,6 +54,7 @@ export function FarmerCard({ f }: { f: Farmer }) {
 }
 
 export default function Farmers() {
+  const fm = useAccount() === 'farm-manager';
   const [q, setQ] = useState('');
   const [filters, setFilters] = useState<FarmerFilters>(NO_FARMER_FILTERS);
   const [open, setOpen] = useState(false);
@@ -69,7 +70,9 @@ export default function Farmers() {
   const clear = () => (setQ(''), setFilters(NO_FARMER_FILTERS));
 
   return (
-    <Screen title="Farmers" variant="masthead" tabRoot kicker={`${all.length} farmers · ${verifiedCount} verified`} deck="Everyone registered in your cluster.">
+    <Screen title="Farmers" variant={fm ? 'detail' : 'masthead'} tabRoot={!fm} kicker={`${all.length} farmers · ${verifiedCount} verified`} deck="Everyone registered in your cluster.">
+      {/* The Farm Manager opens Farmers from Home (not a tab), so it gets a Back button and a page title. */}
+      {fm && <PageTitle kicker={`${all.length} farmers · ${verifiedCount} verified`} title="Farmers" deck="Everyone registered in your cluster." />}
       <div className={s.page}>
         <div className={s.tools}>
           <SearchRow>

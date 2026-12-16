@@ -1,11 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useDidi } from '../store';
+import { useAccount, useDidi } from '../store';
 import { isTabRoot, to } from '../paths';
 import { SPRING } from '@/d3/motion/tokens';
 import s from '@/d3/layout/Dock.module.css';
 
-type GlyphName = 'home' | 'tasks' | 'farmers' | 'bookings' | 'profile';
+type GlyphName = 'home' | 'tasks' | 'farmers' | 'bookings' | 'attendance' | 'profile';
 
 /* Same drawing rules as the Farmer App dock: one outline at rest and when
    selected; selection only adds the apricot fill and the darker ink. */
@@ -44,6 +44,14 @@ function Glyph({ name, active }: { name: GlyphName; active: boolean }) {
           <path d="m9 15 2 2 4-4" {...line} />
         </svg>
       );
+    case 'attendance':
+      return (
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
+          <circle cx="10" cy="8.5" r="4" {...line} fill={fill} />
+          <path d="M3 20c1-3.5 3.7-5.5 7-5.5 1.3 0 2.5.3 3.5.9" {...line} />
+          <path d="m15 18 2 2 4-4.5" {...line} />
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
@@ -62,6 +70,15 @@ const TABS: { path: string; label: string; glyph: GlyphName }[] = [
   { path: '/profile', label: 'Profile', glyph: 'profile' },
 ];
 
+/** Farm Manager tabs, in the order of the Kisani Partner app. */
+const FM_TABS: { path: string; label: string; glyph: GlyphName }[] = [
+  { path: '/home', label: 'Home', glyph: 'home' },
+  { path: '/bookings', label: 'Bookings', glyph: 'bookings' },
+  { path: '/attendance', label: 'Attendance', glyph: 'attendance' },
+  { path: '/tasks', label: 'My Tasks', glyph: 'tasks' },
+  { path: '/profile', label: 'Profile', glyph: 'profile' },
+];
+
 /**
  * Kisani Didi navigation: the Farmer App's floating dock with five labelled
  * destinations. My QR code, Transactions, Leaderboard and Notifications open from
@@ -70,13 +87,14 @@ const TABS: { path: string; label: string; glyph: GlyphName }[] = [
 export function Dock() {
   const { pathname } = useLocation();
   const pendingReview = useDidi((st) => st.tasks.filter((t) => t.status === 'rejected').length);
+  const fm = useAccount() === 'farm-manager';
   const visible = isTabRoot(pathname);
   return (
     <AnimatePresence initial={false}>
       {visible && (
         <motion.nav className={s.dock} aria-label="Main" initial={{ y: '110%' }} animate={{ y: 0 }} exit={{ y: '110%', transition: { duration: 0.22, ease: [0.65, 0, 0.35, 1] } }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
           <div className={s.tabs}>
-            {TABS.map((t) => {
+            {(fm ? FM_TABS : TABS).map((t) => {
               const href = to(t.path);
               const active = pathname === href;
               return (

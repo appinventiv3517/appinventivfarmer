@@ -19,7 +19,8 @@ import { Screen, useScreenScroll } from '../../layout/Screen';
 import { IconButton, Button } from '../../ui/Button';
 import { SectionHead, StatusTag } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
-import { didi, useDidi, useToday } from '../../store';
+import { didi, useAccount, useDidi, useToday } from '../../store';
+import FmHome from './FmHome';
 import { LanguageList } from '../profile/LanguageList';
 import { FARMERS, completion } from '../../data/farmers';
 import { STATUS_LABEL, STATUS_TONE, progressOf, tabOf } from '../../data/tasks';
@@ -60,7 +61,7 @@ function LanguageButton() {
   );
 }
 
-function Hero({ name, unread }: { name: string; unread: number }) {
+export function Hero({ name, unread, sub }: { name: string; unread: number; sub: string }) {
   const scrollY = useScreenScroll();
   const y = useTransform(scrollY, [0, 380], [0, 120]);
   const textY = useTransform(scrollY, [0, 240], [0, -36]);
@@ -88,7 +89,7 @@ function Hero({ name, unread }: { name: string; unread: number }) {
           <span>Today</span> {date}
         </p>
         <RevealText text={`${greeting()}, ${first}`} className={`${hs.hello} ${s.hello} didi-reveal`} delay={0.25} />
-        <p className={s.role}>{useDidi((st) => st.profile.cluster)}</p>
+        <p className={s.role}>{sub}</p>
       </motion.div>
     </header>
   );
@@ -127,7 +128,7 @@ function AttendanceCard() {
 }
 
 /** The Farmer App's Home weather card. It opens Weather details; each forecast day opens its own page. */
-function WeatherCard() {
+export function WeatherCard() {
   const w = useWeather();
   const nav = useNav();
   const location = useLocation();
@@ -181,7 +182,12 @@ function LeaderCard() {
   );
 }
 
+/** Home for the signed-in role: the Kisani Didi's, or the Farm Manager's. */
 export default function Home() {
+  return useAccount() === 'farm-manager' ? <FmHome /> : <DidiHome />;
+}
+
+function DidiHome() {
   const nav = useNav();
   const profile = useDidi((st) => st.profile);
   const unread = useDidi((st) => st.unread.length);
@@ -201,7 +207,7 @@ export default function Home() {
   return (
     <Screen title="Home" variant="bare" tabRoot lightTop heroHeight={380}>
       <div className={s.home}>
-        <Hero name={profile.name} unread={unread} />
+        <Hero name={profile.name} unread={unread} sub={profile.cluster} />
         <div className={s.overlap}>
           <AttendanceCard />
         </div>

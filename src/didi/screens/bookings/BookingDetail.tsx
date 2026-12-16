@@ -10,7 +10,8 @@ import { EmptyState, ErrorState, Note, Skel, StatusTag } from '../../ui/Blocks';
 import { Section, useLoad } from '../../ui/Kit';
 import { BOOKING_EXPLAIN, BOOKING_LABEL, BOOKING_TONE, SERVICE_LABEL, acres, bookingById, slotRange } from '../../data/bookings';
 import { VERIFY_LABEL, VERIFY_TONE, farmerById } from '../../data/farmers';
-import { useFarmerVerification } from '../../store';
+import { useAccount, useFarmerVerification } from '../../store';
+import { MANAGED_DIDIS } from '../../data/fm';
 import { to } from '../../paths';
 import s from './Bookings.module.css';
 
@@ -36,6 +37,8 @@ export default function BookingDetail() {
   const b = bookingById(id);
   const f = b ? farmerById(b.farmerId) : undefined;
   const v = useFarmerVerification(f);
+  // The Farm Manager also sees the farmer's Kisani Didi (the demo cluster's farmers are all hers).
+  const kd = useAccount() === 'farm-manager' ? MANAGED_DIDIS[0] : undefined;
   const load = useLoad(`booking-${id}`);
 
   if (!b)
@@ -180,6 +183,23 @@ export default function BookingDetail() {
                   Call {f.name.split(' ')[0]}
                 </Button>
               </div>
+            </Section>
+          )}
+
+          {kd && (
+            <Section title="Kisani Didi information" id="kd">
+              <Link to={to(`/didis/${kd.id}`)} className={s.farmerRow}>
+                <span className={s.avatar} aria-hidden>
+                  {initials(kd.name)}
+                </span>
+                <span className={s.farmerText}>
+                  <strong>{kd.name}</strong>
+                  <small>
+                    <Phone aria-hidden /> {formatPhone(kd.phone)}
+                  </small>
+                </span>
+                <ChevronRight aria-hidden width={18} height={18} />
+              </Link>
             </Section>
           )}
 

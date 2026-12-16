@@ -397,3 +397,9 @@
   color: var(--fj3-fg-2);
   text-align: center;
 }
+
+/* Farm Manager check-in: the work site label above its chips. */
+.siteLabel {
+  font: var(--fj3-label);
+  color: var(--fj3-fg);
+}

@@ -7,7 +7,7 @@ import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { ErrorState, Skel, StatusTag } from '../../ui/Blocks';
 import { Section, useLoad } from '../../ui/Kit';
-import { useDidi, useToday } from '../../store';
+import { useAccount, useDidi, useToday } from '../../store';
 import { hoursLabel, sampleAttendance, workedMinutes, type AttendanceDay } from '../../data/attendance';
 import { isoDay } from '../../data/dates';
 import { CheckSheet } from './CheckSheet';
@@ -23,6 +23,7 @@ function useClock() {
 }
 
 export default function Attendance() {
+  const fm = useAccount() === 'farm-manager';
   const now = useClock();
   const today = useToday();
   const local = useDidi((st) => st.attendance);
@@ -42,8 +43,8 @@ export default function Attendance() {
   const state = !today?.in ? 'none' : today.out ? 'done' : 'working';
 
   return (
-    <Screen title="Attendance" backTo="/home">
-      <PageTitle kicker={formatDate(now, 'weekday')} title="Attendance" deck="Check in with a selfie and your location when you start field work, and check out when you finish." />
+    <Screen title="Attendance" backTo="/home" tabRoot={fm} back={!fm}>
+      <PageTitle kicker={formatDate(now, 'weekday')} title="Attendance" deck={fm ? 'Check in with your work site, a selfie, your location, a fuel meter photo and the KM reading when you start, and check out when you finish.' : 'Check in with a selfie and your location when you start field work, and check out when you finish.'} />
       <div className={s.page}>
         <motion.div className={`${s.today} ${s[`today_${state}`]}`} layout>
           <div className={s.todayTop}>

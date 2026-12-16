@@ -48,9 +48,12 @@ export interface NewAccount {
   submittedAt?: string;
 }
 
+/** Which account is signed in: the role decides the app's tabs and Home. */
+export type Account = 'kisani-didi' | 'farm-manager';
+
 export interface DidiState {
   /** role: the role chosen before the language (see ROLES in screens/onboarding/ChooseRole). */
-  session: { onboarded: boolean; signedIn: boolean; language: string; role?: string };
+  session: { onboarded: boolean; signedIn: boolean; language: string; role?: string; account?: Account };
   profile: DidiProfile;
   passwordHash: string | null;
   tasks: Task[];
@@ -132,6 +135,10 @@ function set(update: (s: DidiState) => DidiState) {
 
 export const getDidi = () => state;
 
+/** The signed-in account (Kisani Didi unless a Farm Manager signed in). */
+export const accountOf = (s: DidiState): Account => s.session.account ?? 'kisani-didi';
+export const isFarmManager = () => accountOf(state) === 'farm-manager';
+
 export function useDidi<T>(selector: (s: DidiState) => T): T {
   return useSyncExternalStore(
     (l) => {
@@ -143,6 +150,9 @@ export function useDidi<T>(selector: (s: DidiState) => T): T {
   );
 }
 
+/** The signed-in account, kept current. */
+export const useAccount = () => useDidi(accountOf);
+
 const updateTask = (id: string, fn: (t: Task) => Task) => set((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? fn(t) : t)) }));
 const stamp = () => Math.random().toString(36).slice(2, 8);
 
@@ -150,7 +160,7 @@ export const didi = {
   finishOnboarding: (language: string) => set((s) => ({ ...s, session: { ...s.session, onboarded: true, language } })),
   setLanguage: (language: string) => set((s) => ({ ...s, session: { ...s.session, language } })),
   setRole: (role: string) => set((s) => ({ ...s, session: { ...s.session, role } })),
-  signIn: () => set((s) => ({ ...s, session: { ...s.session, onboarded: true, signedIn: true } })),
+  signIn: (account: Account = 'kisani-didi') => set((s) => ({ ...s, session: { ...s.session, onboarded: true, signedIn: true, account } })),
   signOut: () => set((s) => ({ ...s, session: { ...s.session, signedIn: false } })),
   setPasswordHash: (passwordHash: string) => set((s) => ({ ...s, passwordHash })),
   saveProfile: (p: Partial<DidiProfile>) => set((s) => ({ ...s, profile: { ...s.profile, ...p } })),

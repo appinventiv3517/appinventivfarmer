@@ -15,6 +15,9 @@ export interface CheckProof {
   selfie: string;
   lat: number;
   lng: number;
+  /** Farm Manager check-in: photo of the vehicle's fuel meter and its KM reading. */
+  fuelPhoto?: string;
+  km?: number;
   /** True when the demo's sample location stood in for the phone's (prototype only). */
   sampleLocation?: boolean;
 }

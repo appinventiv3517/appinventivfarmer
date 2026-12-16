@@ -13,6 +13,7 @@ import s from '@/d3/screens/onboarding/Onboarding.module.css';
 import { Button } from '../../ui/Button';
 import { didi, getDidi } from '../../store';
 import { DIDI_DEMO } from '../../data/didi';
+import { FM_DEMO } from '../../data/fm';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
@@ -24,6 +25,8 @@ type Mode = 'password' | 'otp';
  * Log in with an OTP to the registered number, or with a User ID and password.
  * The demo Didi logs in with Partner ID KD00001 as her User ID. Someone who
  * signed up on this device carries on with profile setup (or sees its review).
+ * The account must match the role chosen before the language: the demo Farm
+ * Manager (FM00001) logs in under Farm Manager.
  */
 export default function Login() {
   const nav = useNav();
@@ -36,9 +39,13 @@ export default function Login() {
   const [errors, setErrors] = useState<{ id?: string | null; pw?: string | null; phone?: string | null }>({});
   const [busy, setBusy] = useState(false);
   const digits = phone.replace(/\D/g, '');
+  const role = getDidi().session.role;
+  const fm = role === 'farm-manager';
+  /** Roles with Kisani Didi accounts (also an older install that never chose a role). */
+  const didiRole = !role || role === 'kisani-didi';
 
   const enter = () => {
-    didi.signIn();
+    didi.signIn(fm ? 'farm-manager' : 'kisani-didi');
     nav('/home', { replace: true });
   };
   const resume = () => {
@@ -52,6 +59,11 @@ export default function Login() {
     if (next.id || next.pw) return;
     setBusy(true);
     await new Promise((r) => setTimeout(r, 500));
+    if (!didiRole) {
+      setBusy(false);
+      const ok = fm && partnerId.trim().toUpperCase() === FM_DEMO.id && pw === FM_DEMO.password;
+      return ok ? enter() : setErrors({ pw: 'User ID or password is incorrect.' });
+    }
     const acc = getDidi().newAccount;
     if (acc && partnerId.trim().toLowerCase() === acc.userId.toLowerCase()) {
       const ok = await checkPassword(acc.userId, pw, acc.passwordHash);
@@ -69,7 +81,8 @@ export default function Login() {
   const sendOtp = async () => {
     const err = validatePhone(digits);
     if (err) return setErrors({ phone: err });
-    if (digits !== DIDI_DEMO.phone && digits !== getDidi().newAccount?.phone) return setErrors({ phone: 'This number isn’t registered yet. Check it, or sign up.' });
+    const registered = fm ? digits === FM_DEMO.phone : didiRole && (digits === DIDI_DEMO.phone || digits === getDidi().newAccount?.phone);
+    if (!registered) return setErrors({ phone: 'This number isn’t registered yet. Check it, or sign up.' });
     setBusy(true);
     try {
       await api.sendOtp(digits);
@@ -89,7 +102,7 @@ export default function Login() {
   };
 
   return (
-    <AuthShell title="Welcome, Didi" text={mode === 'otp' ? 'Enter your registered mobile number.' : 'Log in with your User ID and password.'} back="/welcome/language" onSubmit={submit}>
+    <AuthShell title={didiRole ? 'Welcome, Didi' : 'Welcome'} text={mode === 'otp' ? 'Enter your registered mobile number.' : 'Log in with your User ID and password.'} back="/welcome/language" onSubmit={submit}>
       <SectionTabs
         label="Log in with"
         size="md"
@@ -107,7 +120,7 @@ export default function Login() {
         <motion.div key={mode} className="fj3-stack" style={{ ['--gap' as string]: '16px' }} {...SWAP}>
           {mode === 'password' ? (
             <>
-              <UserIdField label="User ID" placeholder="e.g. KD00001" value={partnerId} onChange={(v) => (setPartnerId(v), errors.id && setErrors((x) => ({ ...x, id: null })))} error={errors.id} autoComplete="username" />
+              <UserIdField label="User ID" placeholder={fm ? 'e.g. FM00001' : 'e.g. KD00001'} value={partnerId} onChange={(v) => (setPartnerId(v), errors.id && setErrors((x) => ({ ...x, id: null })))} error={errors.id} autoComplete="username" />
               <div>
                 <PasswordField label="Password" placeholder="Enter password" autoComplete="current-password" value={pw} onChange={(v) => (setPw(v), errors.pw && setErrors((x) => ({ ...x, pw: null })))} error={errors.pw} />
                 <div className={s.linkEnd}>

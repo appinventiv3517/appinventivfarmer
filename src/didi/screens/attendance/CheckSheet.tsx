@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Camera, LogIn, LogOut, MapPin, MapPinOff, RefreshCw, RotateCcw } from 'lucide-react';
+import { Camera, Gauge, LogIn, LogOut, MapPin, MapPinOff, RefreshCw, RotateCcw } from 'lucide-react';
 import { formatTime } from '@/lib/format';
 import { Sheet } from '@/d3/ui/Sheet';
 import { SuccessMark } from '../../ui/SuccessMark';
 import { Button } from '../../ui/Button';
-import { didi, getDidi } from '../../store';
+import { didi, getDidi, useAccount } from '../../store';
+import { FM_SITES } from '../../data/fm';
+import { Chip, ChipRow } from '@/d3/ui/Controls';
+import { TextField } from '@/d3/ui/Field';
 import { hoursLabel, workedMinutes, type CheckProof } from '../../data/attendance';
 import { isoDay } from '../../data/dates';
 import s from './Attendance.module.css';
@@ -78,6 +81,12 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
   const [done, setDone] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   const input = useRef<HTMLInputElement>(null);
+  const fuelInput = useRef<HTMLInputElement>(null);
+  // Farm Manager check-in also asks for the work site, a fuel meter photo and the KM reading.
+  const fm = useAccount() === 'farm-manager' && kind === 'in';
+  const [site, setSite] = useState<string | null>(null);
+  const [fuel, setFuel] = useState<string | null>(null);
+  const [km, setKm] = useState('');
   const action = kind === 'in' ? 'check-in' : 'check-out';
 
   useEffect(() => {
@@ -85,6 +94,9 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
     setDone(null);
     setSelfie(null);
     setSelfieErr(null);
+    setSite(null);
+    setFuel(null);
+    setKm('');
     setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 15_000);
     return () => clearInterval(t);
@@ -103,11 +115,17 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
     }
   };
 
-  const ready = !!selfie && loc.state === 'found';
+  const onFuel = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file?.type.startsWith('image/')) setFuel(await shrinkSelfie(file, 480).catch(() => null));
+  };
+  const kmOk = /^\d{1,7}$/.test(km.trim());
+  const ready = !!selfie && loc.state === 'found' && (!fm || (!!site && !!fuel && kmOk));
   const confirm = () => {
     if (!selfie || loc.state !== 'found') return;
-    const proof: CheckProof = { selfie, lat: loc.lat, lng: loc.lng, ...(loc.sample ? { sampleLocation: true } : {}) };
-    if (kind === 'in') didi.checkIn(getDidi().profile.village, proof);
+    const proof: CheckProof = { selfie, lat: loc.lat, lng: loc.lng, ...(fm && fuel ? { fuelPhoto: fuel, km: Number(km) } : {}), ...(loc.sample ? { sampleLocation: true } : {}) };
+    if (kind === 'in') didi.checkIn(fm && site ? site : getDidi().profile.village, proof);
     else didi.checkOut(proof);
     // The sheet itself confirms (no separate toast, which would land on top of the closing sheet).
     const today = getDidi().attendance.find((d) => d.date === isoDay(new Date()));
@@ -116,7 +134,7 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
     setTimeout(onClose, 1800);
   };
 
-  const hint = !selfie ? 'Take a selfie to continue.' : loc.state === 'finding' ? 'Waiting for your location…' : loc.state === 'none' ? 'Your location is needed to continue.' : null;
+  const hint = fm && !site ? 'Choose your work site to continue.' : !selfie ? 'Take a selfie to continue.' : fm && !fuel ? 'Add a fuel meter photo to continue.' : fm && !kmOk ? 'Enter the KM reading to continue.' : loc.state === 'finding' ? 'Waiting for your location…' : loc.state === 'none' ? 'Your location is needed to continue.' : null;
 
   return (
     <Sheet
@@ -150,6 +168,16 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
       ) : (
         <div className={s.proof}>
           <input ref={input} type="file" accept="image/*" capture="user" hidden onChange={onPhoto} />
+          {fm && <p className={s.siteLabel}>Work type for today *</p>}
+          {fm && (
+            <ChipRow label="Work type for today">
+              {FM_SITES.map((x) => (
+                <Chip key={x} selected={site === x} onClick={() => setSite(x)}>
+                  {x}
+                </Chip>
+              ))}
+            </ChipRow>
+          )}
 
           <div className={s.proofRow}>
             <span className={s.proofStep}>1</span>
@@ -199,6 +227,29 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
                 Try again
               </Button>
             </div>
+          )}
+          {fm && (
+            <>
+              <input ref={fuelInput} type="file" accept="image/*" capture="environment" hidden onChange={onFuel} />
+              <div className={s.proofRow}>
+                <span className={s.proofStep}>3</span>
+                {fuel ? (
+                  <img className={s.selfie} src={fuel} alt="Fuel meter photo" />
+                ) : (
+                  <span className={`${s.selfie} ${s.selfieEmpty}`} aria-hidden>
+                    <Gauge />
+                  </span>
+                )}
+                <span className={s.proofText}>
+                  <strong>{fuel ? 'Fuel meter photo added' : 'Fuel meter photo'}</strong>
+                  <small>{fuel ? 'Saved with this check-in.' : 'The fuel meter should be clear and readable.'}</small>
+                </span>
+              </div>
+              <Button variant={fuel ? 'secondary' : 'primary'} block icon={fuel ? <RotateCcw aria-hidden /> : <Camera aria-hidden />} onClick={() => fuelInput.current?.click()}>
+                {fuel ? 'Retake photo' : 'Take photo'}
+              </Button>
+              <TextField label="KM reading" required inputMode="numeric" placeholder="Enter KM reading" value={km} onChange={(e) => setKm(e.target.value.replace(/\D/g, '').slice(0, 7))} />
+            </>
           )}
         </div>
       )}
