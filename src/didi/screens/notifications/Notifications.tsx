@@ -6,8 +6,8 @@ import { Chip, ChipRow } from '@/d3/ui/Controls';
 import { useToast } from '@/d3/ui/Toast';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { EmptyState } from '../../ui/Blocks';
-import { didi, useDidi } from '../../store';
-import { NOTIFICATIONS, NOTE_CATEGORY, type NoteCategory } from '../../data/notifications';
+import { didi, useNotifications } from '../../store';
+import { NOTE_CATEGORY, type NoteCategory } from '../../data/notifications';
 import { dayDiff } from '../../data/dates';
 import { useNav } from '../../nav';
 import s from './Notifications.module.css';
@@ -19,9 +19,11 @@ const GROUP: Record<Filter, NoteCategory[] | null> = { all: null, unread: null, 
 export default function Notifications() {
   const nav = useNav();
   const toast = useToast();
-  const unread = useDidi((st) => st.unread);
+  const { list: notes, unread } = useNotifications();
+  // The Farm Manager has no payments, so no Payments filter either.
+  const filters = (['all', 'unread', 'tasks', 'bookings', 'farmers', 'payments', 'other'] as Filter[]).filter((f) => !GROUP[f] || notes.some((n) => GROUP[f]!.includes(n.category)));
   const [filter, setFilter] = useState<Filter>('all');
-  const list = NOTIFICATIONS.filter((n) => (filter === 'unread' ? unread.includes(n.id) : !GROUP[filter] || GROUP[filter]!.includes(n.category)));
+  const list = notes.filter((n) => (filter === 'unread' ? unread.includes(n.id) : !GROUP[filter] || GROUP[filter]!.includes(n.category)));
   const today = list.filter((n) => dayDiff(n.at) === 0);
   const earlier = list.filter((n) => dayDiff(n.at) !== 0);
 
@@ -78,7 +80,7 @@ export default function Notifications() {
     >
       <PageTitle kicker={unread.length ? `${unread.length} unread` : 'All caught up'} title="Notifications" />
       <ChipRow label="Show" className={s.chips}>
-        {(['all', 'unread', 'tasks', 'bookings', 'farmers', 'payments', 'other'] as Filter[]).map((f) => (
+        {filters.map((f) => (
           <Chip key={f} selected={filter === f} onClick={() => setFilter(f)} count={f === 'unread' ? unread.length : undefined}>
             {f === 'all' ? 'All' : f === 'unread' ? 'Unread' : f === 'tasks' ? 'Tasks' : f === 'bookings' ? 'Bookings' : f === 'farmers' ? 'Farmers' : f === 'payments' ? 'Payments' : 'Other'}
           </Chip>

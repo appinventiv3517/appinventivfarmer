@@ -40,4 +40,14 @@ export const NOTIFICATIONS: DidiNotification[] = [
   { id: 'n10', category: 'review', title: 'Approved: Samriddhi awareness meeting', body: 'Score 9 / 10. “Well organised.”', at: daysFromNow(-17, 10, 2), link: '/tasks/T-2561' },
 ];
 
-export const INITIALLY_UNREAD = ['b1', 'b2', 'b3', 'n1', 'n2', 'n3', 'n4', 'n5'];
+/** The Farm Manager's notifications: the cluster's bookings, his own tasks, farmers and attendance. No payments. */
+export const FM_NOTIFICATIONS: DidiNotification[] = [
+  ...NOTIFICATIONS.filter((n) => n.category === 'booking').map((n) => ({ ...n, id: `m-${n.id}` })),
+  { id: 'm1', category: 'task', title: 'New task: Visit Kisani Didis in Chikhli', body: '5 visits. Due in 6 days.', at: daysFromNow(-1, 9, 2), link: '/tasks/T-3107' },
+  { id: 'm2', category: 'deadline', title: 'Due in 4 days: Verify new farmer profiles', body: '12 of 20 farmers done.', at: daysFromNow(0, 7, 0), link: '/tasks/T-3104' },
+  { id: 'm3', category: 'review', title: 'Resubmit: Land boundary audit', body: 'Plots 3 and 7 have no photo of the boundary.', at: daysFromNow(-1, 11, 4), link: '/tasks/T-3092' },
+  { id: 'm4', category: 'farmer', title: 'Sangita Anil Mhaske joined', body: 'Sakegaon · with Kisani Didi Rekha Pawar. Her profile is 50% complete.', at: daysFromNow(-3, 16, 20), link: '/farmers/KU-F-10421' },
+  { id: 'm5', category: 'review', title: 'Approved: Kisani Didi onboarding support', body: 'Score 9 / 10. “Good support to the new team.”', at: daysFromNow(-21, 10, 2), link: '/tasks/T-3071' },
+];
+
+export const INITIALLY_UNREAD = ['b1', 'b2', 'b3', 'n1', 'n2', 'n3', 'n4', 'n5', 'm-b1', 'm-b2', 'm1', 'm2', 'm3'];

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight, ClipboardList, MapPin, MapPinOff, MessageCircle, Phone, Tractor } from 'lucide-react';
+import { ChevronRight, ClipboardList, LandPlot, MapPin, MapPinOff, MessageCircle, Phone, Tractor } from 'lucide-react';
 import { formatDate, formatPhone, initials } from '@/lib/format';
 import { SectionTabs } from '@/d3/ui/Controls';
 import { SWAP } from '@/d3/motion/tokens';
@@ -9,10 +9,10 @@ import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, Skel, StatusTag } from '../../ui/Blocks';
 import { Facts, Section, useLoad } from '../../ui/Kit';
-import { VERIFY_LABEL, VERIFY_TONE, completion, farmerById, type FarmerLand } from '../../data/farmers';
-import { BOOKING_LABEL, BOOKING_TONE, bookingsFor } from '../../data/bookings';
-import { useAccount, useDidi, useFarmerVerification, useLands } from '../../store';
-import { MANAGED_DIDIS } from '../../data/fm';
+import { VERIFY_LABEL, VERIFY_TONE, completion, farmerById, totalAcres, type FarmerLand } from '../../data/farmers';
+import { BOOKING_LABEL, BOOKING_TONE, acres } from '../../data/bookings';
+import { useAccount, useBookings, useDidi, useFarmerVerification, useLands } from '../../store';
+import { didiOf } from '../../data/fm';
 import { LAND_STATUS, LAND_STATUS_LABEL, LAND_STATUS_TONE, NO_CROP, NO_LAND_FILTER, cropNames, filterLands, landStatus, mapsUrl, type LandFilter } from '../../data/lands';
 import { FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
 import { MultiPickField } from '../../ui/PickField';
@@ -48,7 +48,7 @@ function AreaHistory({ log }: { log: NonNullable<FarmerLand['areaLog']> }) {
   );
 }
 
-function LandCard({ land, farmerId, village }: { land: FarmerLand; farmerId: string; village: string }) {
+function LandCard({ land, farmerId, village, canTag }: { land: FarmerLand; farmerId: string; village: string; canTag: boolean }) {
   const st = landStatus(land);
   const names = cropNames(land);
   const total = land.activeCrops ?? names.length;
@@ -114,8 +114,8 @@ function LandCard({ land, farmerId, village }: { land: FarmerLand; farmerId: str
               View on Map
             </Button>
           )}
-          {/* Once land is geo-fenced it can't be redrawn, so there is nothing left to do here. */}
-          {st !== 'fenced' && (
+          {/* A Kisani Didi tags land until it is geo-fenced; the Farm Manager only views it. */}
+          {canTag && st !== 'fenced' && (
             <Button size="sm" to={`/farmers/${farmerId}/lands/tag?land=${land.id}`}>
               Geo-Tag/Geo - Fence Land
             </Button>
@@ -127,16 +127,18 @@ function LandCard({ land, farmerId, village }: { land: FarmerLand; farmerId: str
 }
 
 export default function FarmerDetail() {
-  // The Farm Manager also sees which Kisani Didi onboarded the farmer (the demo cluster's farmers are all hers).
-  const onboardedBy = useAccount() === 'farm-manager' ? MANAGED_DIDIS[0] : undefined;
+  const fm = useAccount() === 'farm-manager';
   const { id = '' } = useParams();
   const f = farmerById(id);
+  // The Farm Manager also sees which Kisani Didi onboarded the farmer.
+  const onboardedBy = fm ? didiOf(f) : undefined;
   const [params, setParams] = useSearchParams();
   const tab = (['overview', 'land', 'address'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview') as Tab;
   const load = useLoad(`farmer-${id}`);
   const verification = useFarmerVerification(f);
   const allCycles = useDidi((st) => st.collection);
   const lands = useLands(f);
+  const allBookings = useBookings();
   const [landFilter, setLandFilter] = useState<LandFilter>(NO_LAND_FILTER);
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -147,8 +149,7 @@ export default function FarmerDetail() {
       </Screen>
     );
   const pct = completion(f);
-  const acres = f.lands.reduce((a, l) => a + l.areaAcres, 0);
-  const bookings = bookingsFor(f.id);
+  const bookings = allBookings.filter((b) => b.farmerId === f.id);
   const cycles = allCycles.filter((c) => c.farmerId === f.id).sort((a, b) => b.no - a.no);
   const current = cycles.find((c) => !isComplete(c)) ?? cycles[0];
   const shownLands = filterLands(lands, landFilter);
@@ -194,6 +195,11 @@ export default function FarmerDetail() {
                 {pct}%
               </span>
             </div>
+            <p className={s.totalLand}>
+              <LandPlot aria-hidden />
+              <span>Total land</span>
+              <strong>{f.lands.length ? `${acres(totalAcres(f.lands))} · ${f.lands.length} ${f.lands.length === 1 ? 'plot' : 'plots'}` : 'None yet'}</strong>
+            </p>
             <div className={s.headContact}>
               <span className={s.phone}>
                 <Phone aria-hidden /> {formatPhone(f.phone)}
@@ -244,7 +250,6 @@ export default function FarmerDetail() {
                         { label: 'Phone', value: formatPhone(f.phone) },
                         { label: 'Gender', value: f.gender },
                         { label: 'Age', value: f.age ? `${f.age} years` : '' },
-                        { label: 'Registered land', value: f.lands.length ? `${f.lands.length} ${f.lands.length === 1 ? 'plot' : 'plots'} · ${acres} acres` : 'None yet' },
                         { label: 'Registered on', value: formatDate(f.registeredOn, 'medium') },
                         { label: 'Verification', value: verification ? VERIFY_LABEL[verification.status] : '—' },
                         ...(f.onboardedBy ? [{ label: 'Onboarded by', value: f.onboardedBy }] : onboardedBy ? [{ label: 'Onboarded by', value: `${onboardedBy.name} (${onboardedBy.id})` }] : []),
@@ -283,7 +288,7 @@ export default function FarmerDetail() {
                   ) : shownLands.length ? (
                     <div className={s.landList}>
                       {shownLands.map((l) => (
-                        <LandCard key={l.id} land={l} farmerId={f.id} village={f.village} />
+                        <LandCard key={l.id} land={l} farmerId={f.id} village={f.village} canTag={!fm} />
                       ))}
                     </div>
                   ) : (

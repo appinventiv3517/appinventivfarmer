@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, RotateCcw, Save, Send } from 'lucide-react';
+import { AlertTriangle, PenLine, RotateCcw, Save, Send } from 'lucide-react';
+import { formatDateTime } from '@/lib/format';
 import { Counter } from '@/d3/ui/Controls';
 import { TextArea } from '@/d3/ui/Field';
 import { Sheet } from '@/d3/ui/Sheet';
@@ -12,7 +13,7 @@ import { EmptyState, Note } from '../../ui/Blocks';
 import { Bar, Section } from '../../ui/Kit';
 import { SuccessMark } from '../../ui/SuccessMark';
 import { didi, useDidi } from '../../store';
-import { STATUS_LABEL, actionsFor, lastReview, progressOf, type Proof } from '../../data/tasks';
+import { STATUS_LABEL, actionsFor, lastReview, openDraft, progressOf, type Proof } from '../../data/tasks';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { ProofPicker } from './ProofPicker';
@@ -28,15 +29,18 @@ export default function AddProgress() {
   const nav = useNav();
   const toast = useToast();
   const [done, setDone] = useState(task?.done ?? 0);
-  const [note, setNote] = useState(task?.draftNote ?? '');
-  const [proofs, setProofs] = useState<Proof[]>([]);
+  // The Farm Manager's saved progress opens again for editing until it is submitted.
+  const fm = task?.owner === 'farm-manager';
+  const [draft] = useState(() => (fm && task ? openDraft(task) : undefined));
+  const [note, setNote] = useState(draft?.note ?? task?.draftNote ?? '');
+  const [proofs, setProofs] = useState<Proof[]>(draft?.proofs ?? []);
   const [noteErr, setNoteErr] = useState<string | null>(null);
   const [busy, setBusy] = useState<'save' | 'submit' | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [sent, setSent] = useState(false);
   if (!task) return <Navigate to={to("/tasks")} replace />;
 
-  const act = actionsFor(task.status);
+  const act = actionsFor(task.status, fm);
   const resubmit = act.resubmit;
   if (!act.addProgress && !resubmit && !sent)
     return (
@@ -45,15 +49,16 @@ export default function AddProgress() {
       </Screen>
     );
 
+  const title = resubmit ? 'Resubmit task' : draft ? 'Edit progress' : 'Add progress';
   const review = lastReview(task);
   const pct = progressOf({ done, target: task.target });
-  const changed = done !== task.done || note.trim() !== '' || proofs.length > 0;
+  const changed = draft ? done !== draft.count || note.trim() !== draft.note || proofs !== draft.proofs : done !== task.done || note.trim() !== '' || proofs.length > 0;
 
   const save = async () => {
     if (!changed) return toast({ message: 'Nothing new to save. Update the count, add a note, photo or video.', tone: 'info' });
     setBusy('save');
     await new Promise((r) => setTimeout(r, 600));
-    didi.saveProgress(task.id, done, note.trim(), proofs);
+    (fm ? didi.saveDraft : didi.saveProgress)(task.id, done, note.trim(), proofs);
     setBusy(null);
     toast({ message: 'Progress saved', tone: 'success' });
     nav(`/tasks/${task.id}`, { replace: true });
@@ -66,14 +71,14 @@ export default function AddProgress() {
   const submit = async () => {
     setBusy('submit');
     await new Promise((r) => setTimeout(r, 900));
-    didi.submitForReview(task.id, done, note.trim(), proofs);
+    (fm ? didi.submitDraft : didi.submitForReview)(task.id, done, note.trim(), proofs);
     setBusy(null);
     setSent(true);
   };
 
   return (
     <Screen
-      title={resubmit ? 'Resubmit task' : 'Add progress'}
+      title={title}
       backTo={`/tasks/${task.id}`}
       footer={
         <div className={s.footRow}>
@@ -84,11 +89,17 @@ export default function AddProgress() {
         </div>
       }
     >
-      <PageTitle kicker={`${task.id} · ${task.category}`} title={resubmit ? 'Resubmit task' : 'Add progress'} deck={task.title} />
+      <PageTitle kicker={`${task.id} · ${task.category}`} title={title} deck={task.title} />
       <div className={s.detail}>
         {resubmit && review?.adminComment && (
           <Note tone="danger" icon={<AlertTriangle aria-hidden />} title="What to fix">
             “{review.adminComment}”
+          </Note>
+        )}
+
+        {draft && (
+          <Note tone="info" icon={<PenLine aria-hidden />} title="Not submitted yet">
+            Saved {formatDateTime(draft.at)}. You can change it until you submit.
           </Note>
         )}
 

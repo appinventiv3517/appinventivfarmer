@@ -1,4 +1,6 @@
-import { DIDI_PROFILE } from './didi';
+import { DIDI_PROFILE, type DidiProfile } from './didi';
+import type { Farmer } from './farmers';
+import { isoDay } from './dates';
 
 /*
  * The Farm Manager role. The demo Farm Manager is Rahul Deshmukh, the same
@@ -31,13 +33,37 @@ export const FM_PROFILE: FmProfile = {
 /** Demo sign-in for the Farm Manager role. */
 export const FM_DEMO = { id: 'FM00001', password: 'manager1234', phone: FM_PROFILE.phone, otp: '123456' } as const;
 
-/** Where the Farm Manager can check in from ("Work type for today"). */
-export const FM_SITES = ['Ratanpur cluster', 'Dhad cluster', 'Buldhana block office'] as const;
+/** The Farm Manager's profile in the same shape as a Kisani Didi's, so My profile is one screen for both. */
+export const FM_ACCOUNT: DidiProfile = {
+  ...DIDI_PROFILE,
+  partnerId: FM_PROFILE.id,
+  name: FM_PROFILE.name,
+  role: FM_PROFILE.role,
+  phone: FM_PROFILE.phone,
+  email: FM_PROFILE.email,
+  gender: 'Male',
+  dob: '1986-03-05',
+  cluster: 'Buldhana district',
+  village: 'Buldhana',
+  mandal: 'Buldhana',
+  joined: FM_PROFILE.joined,
+  relation: 'father',
+  relativeName: 'Vasant Deshmukh',
+  altPhone: '9000000032',
+  education: 'Bachelor’s degree',
+};
+
+/** Work type for today: at the manager's own posting, or sent to another mandal. */
+export type WorkType = 'On designated' | 'On deputation';
+export const WORK_TYPES: WorkType[] = ['On designated', 'On deputation'];
+/** Mandals a Farm Manager can be deputed to (Buldhana district). */
+export const DEPUTATION_MANDALS = ['Buldhana', 'Chikhli', 'Deulgaon Raja', 'Jalgaon Jamod', 'Khamgaon', 'Lonar', 'Malkapur', 'Mehkar', 'Motala', 'Nandura', 'Sangrampur', 'Shegaon', 'Sindkhed Raja'];
+export const workPlace = (type: WorkType, mandal?: string) => (type === 'On deputation' && mandal ? `${type} · ${mandal}` : type);
 
 export interface DidiEvent {
   id: string;
   title: string;
-  /** Upcoming, Ongoing, Completed or Lapsed (date passed without being closed). */
+  /** Upcoming, Completed or Lapsed (date passed without being closed). */
   status: 'upcoming' | 'completed' | 'lapsed';
   location: string;
   date: string;
@@ -66,7 +92,7 @@ export interface ManagedDidi {
 const day = (offset: number) => {
   const d = new Date();
   d.setDate(d.getDate() + offset);
-  return d.toISOString().slice(0, 10);
+  return isoDay(d);
 };
 
 export const MANAGED_DIDIS: ManagedDidi[] = [
@@ -115,7 +141,16 @@ export const MANAGED_DIDIS: ManagedDidi[] = [
     completion: 45,
     events: [],
   },
+  { id: 'KD00015', name: 'Anjali Kakade', phone: '9000000043', village: 'Amdapur', mandal: 'Chikhli', district: 'Buldhana', state: 'Maharashtra', pincode: '443201', address: 'Main road, Amdapur', completion: 100, events: [] },
+  { id: 'KD00019', name: 'Sushma Ingole', phone: '9000000044', village: 'Mehkar', mandal: 'Mehkar', district: 'Buldhana', state: 'Maharashtra', pincode: '443301', address: 'Ward 7, Mehkar', completion: 60, events: [] },
 ];
+
+/** The Kisani Didi a farmer belongs to. The demo cluster's farmers are all Sumita's. */
+export const didiOf = (f?: Pick<Farmer, 'didiId'>): ManagedDidi => MANAGED_DIDIS.find((d) => d.id === f?.didiId) ?? MANAGED_DIDIS[0];
+
+export type EventFilter = { status: DidiEvent['status'] | 'all'; from?: string; to?: string };
+export const NO_EVENT_FILTER: EventFilter = { status: 'all' };
+export const filterEvents = (list: DidiEvent[], f: EventFilter) => list.filter((e) => (f.status === 'all' || e.status === f.status) && (!f.from || e.date >= f.from) && (!f.to || e.date <= f.to)).sort((a, b) => b.date.localeCompare(a.date));
 
 export const EVENT_LABEL = { upcoming: 'Upcoming', completed: 'Completed', lapsed: 'Lapsed' } as const;
 export const EVENT_TONE = { upcoming: 'info', completed: 'success', lapsed: 'warning' } as const;

@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, MessageCircle, Phone, Plus, QrCode } from 'lucide-react';
-import { formatPhone, initials } from '@/lib/format';
+import { ChevronRight, Plus, QrCode } from 'lucide-react';
+import { initials } from '@/lib/format';
 import { TAP } from '@/d3/motion/tokens';
 import { Screen } from '../../layout/Screen';
 import { SectionHead } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
-import { useDidi, useFarmers } from '../../store';
+import { useFarmers, useNotifications, useProfile } from '../../store';
 import { completion } from '../../data/farmers';
-import { FM_PROFILE, MANAGED_DIDIS } from '../../data/fm';
+import { MANAGED_DIDIS } from '../../data/fm';
+import { DidiRow } from '../fm/DidiRow';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AttendanceCard, Hero, WeatherCard } from './Home';
@@ -23,7 +24,8 @@ import f from './FmHome.module.css';
 export default function FmHome() {
   const farmers = useFarmers();
   const nav = useNav();
-  const unread = useDidi((st) => st.unread.length);
+  const unread = useNotifications().unread.length;
+  const me = useProfile();
   return (
     <Screen
       title="Home"
@@ -38,7 +40,7 @@ export default function FmHome() {
       }
     >
       <div className={s.home}>
-        <Hero name={FM_PROFILE.name} unread={unread} sub={`${FM_PROFILE.role} · ${FM_PROFILE.district}`} />
+        <Hero name={me.name} unread={unread} sub={me.cluster} />
 
         <div className={s.overlap}>
           <AttendanceCard />
@@ -82,27 +84,10 @@ export default function FmHome() {
         </section>
 
         <section className={s.section} aria-labelledby="kd-h">
-          <SectionHead id="kd-h" title="Kisani Didi" meta={`${MANAGED_DIDIS.length} report to you`} />
+          <SectionHead id="kd-h" title="Kisani Didi" meta={`${MANAGED_DIDIS.length} report to you`} to="/didis" action="See all" />
           <ul className={f.didis}>
-            {MANAGED_DIDIS.map((d) => (
-              <li key={d.id} className={f.didi}>
-                <Link to={to(`/didis/${d.id}`)} className={f.didiMain}>
-                  <span className={f.didiAvatar}>{initials(d.name)}</span>
-                  <span className={f.didiText}>
-                    <strong>{d.name}</strong>
-                    <small>
-                      <span className="didi-num">{d.id}</span> · {d.village}
-                    </small>
-                    <small className="didi-num">
-                      <Phone aria-hidden /> {formatPhone(d.phone)}
-                    </small>
-                  </span>
-                  <ChevronRight aria-hidden className={f.didiChev} />
-                </Link>
-                <a className={f.wa} href={`https://wa.me/91${d.phone}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${d.name}`}>
-                  <MessageCircle aria-hidden />
-                </a>
-              </li>
+            {MANAGED_DIDIS.slice(0, 3).map((d) => (
+              <DidiRow key={d.id} d={d} />
             ))}
           </ul>
         </section>

@@ -321,7 +321,7 @@ export default function LandTagging() {
           <>
             <div ref={rail} className={s.rail} onScroll={onRail}>
               {lands.map((l, i) => (
-                <LandSlide key={l.id} l={l} on={i === sel} village={f.village} onPick={() => (choose(i), showCard(i))} onDraw={startDraw} canRedraw={fm} distance={i === sel ? distance : undefined} />
+                <LandSlide key={l.id} l={l} on={i === sel} village={f.village} onPick={() => (choose(i), showCard(i))} onDraw={startDraw} canDraw={!fm} distance={i === sel ? distance : undefined} />
               ))}
             </div>
           </>
@@ -333,7 +333,7 @@ export default function LandTagging() {
 
 const clamp = (n: number) => Math.min(WORLD, Math.max(0, n));
 
-function LandSlide({ l, on, village, onPick, onDraw, canRedraw, distance }: { l: FarmerLand; on: boolean; village: string; onPick: () => void; onDraw: () => void; canRedraw: boolean; distance?: number }) {
+function LandSlide({ l, on, village, onPick, onDraw, canDraw, distance }: { l: FarmerLand; on: boolean; village: string; onPick: () => void; onDraw: () => void; canDraw: boolean; distance?: number }) {
   const st = landStatus(l);
   return (
     <article className={`${s.slide} ${on ? s.slideOn : ''}`} onClick={onPick} aria-current={on}>
@@ -351,11 +351,11 @@ function LandSlide({ l, on, village, onPick, onDraw, canRedraw, distance }: { l:
         <MapPin aria-hidden /> {village} · {l.crop ? l.crop.name : 'No crop'}
       </p>
       <p className={s.slideMeta}>Entered by farmer: {l.areaAcres} acres{distance !== undefined ? ` · ${distance.toLocaleString('en-IN')} m from you` : ''}</p>
-      {/* One action. Once land is geo-fenced a Kisani Didi can't redraw it; the Farm Manager still can. */}
-      {on && (st !== 'fenced' || canRedraw) && (
+      {/* One action, for a Kisani Didi only, until the land is geo-fenced. The Farm Manager can only view land. */}
+      {on && canDraw && st !== 'fenced' && (
         <div className={s.slideActions} onClick={(e) => e.stopPropagation()}>
           <Button size="sm" block onClick={onDraw}>
-            {st === 'fenced' ? 'Redraw boundary' : 'Geo-Tag/Geo - Fence Land'}
+            Geo-Tag/Geo - Fence Land
           </Button>
         </div>
       )}

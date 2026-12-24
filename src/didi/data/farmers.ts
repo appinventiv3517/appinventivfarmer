@@ -135,7 +135,7 @@ const LAND_EXTRA: Record<string, Partial<FarmerLand>> = {
   },
 };
 
-export const FARMERS: Farmer[] = SEEDS.map(([id, name, phone, gender, age, village, mandal, pincode, steps, lands, registeredOn]) => ({
+const build = (seeds: Seed[], didiId?: string): Farmer[] => seeds.map(([id, name, phone, gender, age, village, mandal, pincode, steps, lands, registeredOn]) => ({
   id,
   name,
   phone,
@@ -151,10 +151,37 @@ export const FARMERS: Farmer[] = SEEDS.map(([id, name, phone, gender, age, villa
   steps: { personal: false, address: false, id: false, land: false, crops: false, bank: false, ...steps },
   lands: lands.map((l) => ({ ...l, ...LAND_EXTRA[`${id}/${l.id}`] })),
   verification: VERIFIED[id] ?? { status: 'unverified' },
+  ...(didiId ? { didiId } : {}),
 }));
 
+/** The demo Kisani Didi's own farmers. */
+export const FARMERS: Farmer[] = build(SEEDS);
+
+/** Farmers of the manager's other Kisani Didis: only the Farm Manager sees them. */
+export const TEAM_FARMERS: Farmer[] = [
+  ...build(
+    [
+      ['KU-F-10402', 'Bhagwan Tukaram Sonune', '9000010402', 'Male', 49, 'Dhad', 'Buldhana', '443106', all, [land('l1', 'Canal field', '71/2', 3, kharif('Soybean', '2026-06-29'), { lat: 20.4471, lng: 76.2188, taggedOn: '2026-07-04', points: 6 }, S2)], '2025-04-16'],
+      ['KU-F-10409', 'Mira Santosh Gaikwad', '9000010409', 'Female', 36, 'Dhad', 'Buldhana', '443106', { ...all, bank: false }, [land('l1', 'Well field', '18/1', 1.5, rabi('Wheat', '2026-11-10'), { lat: 20.4502, lng: 76.2231, taggedOn: '2026-11-03', points: 0 }, S4)], '2025-09-02'],
+    ],
+    'KD00007',
+  ),
+  ...build(
+    [
+      ['KU-F-10415', 'Vilas Rambhau Jadhav', '9000010415', 'Male', 57, 'Sakegaon', 'Chikhli', '443201', { ...all, id: false }, [land('l1', 'North field', '95', 4, kharif('Cotton', '2026-06-18'), { lat: 20.3611, lng: 76.2715, taggedOn: '2026-06-30', points: 5 }, S1)], '2025-10-11'],
+      ['KU-F-10421', 'Sangita Anil Mhaske', '9000010421', 'Female', 41, 'Sakegaon', 'Chikhli', '443201', { personal: true, address: true, land: true }, [land('l1', 'Road side', '52/3', 2.25, kharif('Paddy', '2026-07-01'), undefined, S3)], '2026-08-20'],
+    ],
+    'KD00012',
+  ),
+];
+
+/** The land's area now: the latest recorded area, else what the farmer entered. */
+export const currentAcres = (l: FarmerLand): number => l.areaLog?.[l.areaLog.length - 1].acres ?? l.areaAcres;
+/** All of the farmer's land together, in acres. */
+export const totalAcres = (lands: FarmerLand[]): number => Math.round(lands.reduce((a, l) => a + currentAcres(l), 0) * 100) / 100;
+
 /** Farmers added in the app on this phone (Farm Manager → Add Farmer), newest first, then the cluster's farmers. */
-export const allFarmers = (): Farmer[] => [...getDidi().addedFarmers, ...FARMERS];
+export const allFarmers = (): Farmer[] => [...getDidi().addedFarmers, ...FARMERS, ...TEAM_FARMERS];
 
 export const farmerById = (id: string) => allFarmers().find((f) => f.id.toLowerCase() === id.toLowerCase());
 

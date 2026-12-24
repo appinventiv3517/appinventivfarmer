@@ -11,7 +11,7 @@ import { Section, useLoad } from '../../ui/Kit';
 import { BOOKING_EXPLAIN, BOOKING_LABEL, BOOKING_TONE, SERVICE_LABEL, acres, bookingById, slotRange } from '../../data/bookings';
 import { VERIFY_LABEL, VERIFY_TONE, farmerById } from '../../data/farmers';
 import { useAccount, useFarmerVerification } from '../../store';
-import { MANAGED_DIDIS } from '../../data/fm';
+import { didiOf } from '../../data/fm';
 import { to } from '../../paths';
 import s from './Bookings.module.css';
 
@@ -37,8 +37,8 @@ export default function BookingDetail() {
   const b = bookingById(id);
   const f = b ? farmerById(b.farmerId) : undefined;
   const v = useFarmerVerification(f);
-  // The Farm Manager also sees the farmer's Kisani Didi (the demo cluster's farmers are all hers).
-  const kd = useAccount() === 'farm-manager' ? MANAGED_DIDIS[0] : undefined;
+  // The Farm Manager also sees the farmer's Kisani Didi .
+  const kd = useAccount() === 'farm-manager' ? didiOf(f) : undefined;
   const load = useLoad(`booking-${id}`);
 
   if (!b)
@@ -121,7 +121,7 @@ export default function BookingDetail() {
                 </span>
                 <span>
                   <small>Sowing date</small>
-                  <strong>{formatDate(b.sowingDate, 'medium')}</strong>
+                  <strong>{b.sowingDate ? formatDate(b.sowingDate, 'medium') : 'Not added'}</strong>
                 </span>
               </div>
               <div className={s.tile}>
@@ -130,7 +130,7 @@ export default function BookingDetail() {
                 </span>
                 <span>
                   <small>Harvest date</small>
-                  <strong>{formatDate(b.harvestDate, 'medium')}</strong>
+                  <strong>{b.harvestDate ? formatDate(b.harvestDate, 'medium') : 'Not added'}</strong>
                 </span>
               </div>
             </div>

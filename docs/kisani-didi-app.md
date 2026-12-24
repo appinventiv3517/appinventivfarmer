@@ -79,10 +79,23 @@ The Kisani Didi screens now follow the manual edits in the "Kisani Partners (KD)
 - **Tasks:** the long description is gone from Task details. Proof is photos and videos only (no file upload).
 - **Farmer overview:** profile completion is a % in the header card. The Geo-tag land, Profile completion and Active crops cards are removed.
 - **Land & crops:** Current area with an expandable Area history (Farmer, K.D., Admin · Current), Crops count with a Crops on this plot page, Location and View on Map open Google Maps, one Geo-Tag/Geo - Fence Land button.
-- **Land geo-fencing map:** one land card at a time (swipe for the next), one button, no Go to land. Once land is geo-fenced a Kisani Didi can't redraw it; the Farm Manager still can.
+- **Land geo-fencing map:** one land card at a time (swipe for the next), one button, no Go to land. Once land is geo-fenced a Kisani Didi can't redraw it. The Farm Manager can't draw at all (see below).
 - **Address:** View on Map replaces the list of coordinates.
 - **Data collection:** Complete address replaces Survey no.
 - **Bookings:** no "Straw clearing" label, intro or info note.
 - **Transactions and Leaderboard:** no info note on All time and State. The payment reference is shown as the Transaction ID; Related task is removed.
 - **Profile:** My profile shows photo, name, ID and % in one card, with no checklist. Contact us has the client's text, support hours and the message form.
 - Shared screens change for the Farm Manager too.
+
+## Farm Manager review changes (24 Dec 2026)
+
+- **Home:** the line under the greeting shows only the district. The Kisani Didi section has See all, which opens a searchable list (`/didis`).
+- **Attendance:** work type is On designated or On deputation; deputation asks for a mandal. After check-in the card shows the filled record (work type, mandal, KM reading, location, photos). Past days open the same record.
+- **Farmers:** Overview, Land & crops and Address are the Kisani Didi screens. The Farm Manager views land but can't tag, draw or redraw. Total land shows in the farmer header for both roles, added up from current areas. The village filter matches any picked village, together with the other filters; the picked villages show above the list.
+- **Kisani Didi details:** events filter by status and date and open a view-only event page.
+- **Bookings:** New booking (Farm Manager only): Select KD, Select Farmer, land, crop, area, slot date and time, notes. It goes to Kisani Urjaa as Awaiting approval, created by Farm Manager.
+- **Tasks:** the Farm Manager has his own tasks (no events, no Task / Event badge) with target and score on the card. A pending task has one action, Add progress. Saved progress is one entry that stays editable until submitted. A lapsed task can be reopened with a new due date and a reason. Statuses are the same seven as for a Kisani Didi.
+- **Notifications:** no payments for the Farm Manager.
+- **My profile:** one screen for both roles.
+- **To confirm:** the deputation mandal list, whether reopening needs approval, and who may reopen are assumptions.
+

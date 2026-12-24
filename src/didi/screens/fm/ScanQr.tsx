@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button';
 import { qrMatrix, qrPath } from '../../lib/qr';
 import { farmerById } from '../../data/farmers';
 import { FM_PROFILE, MANAGED_DIDIS } from '../../data/fm';
+import { useProfile } from '../../store';
 import { useNav } from '../../nav';
 import s from './Fm.module.css';
 
@@ -88,6 +89,7 @@ function Scanner({ onClose }: { onClose: () => void }) {
 
 /** Scan QR (Farm Manager): his own QR code, and a scanner for farmers’ and Kisani Didis’ codes. */
 export default function ScanQr() {
+  const me = useProfile();
   const [scanning, setScanning] = useState(false);
   const { d, size } = useMemo(() => qrPath(qrMatrix(fmQrText(FM_PROFILE.id))), []);
   return (
@@ -99,7 +101,7 @@ export default function ScanQr() {
             <rect width={size} height={size} fill="#fff" />
             <path d={d} fill="#1f1a17" />
           </svg>
-          <strong>{FM_PROFILE.name}</strong>
+          <strong>{me.name}</strong>
           <small className="didi-num">{FM_PROFILE.id}</small>
         </div>
         <div className={s.scanBtn}>

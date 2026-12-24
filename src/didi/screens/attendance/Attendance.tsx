@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LogIn, LogOut, MapPin } from 'lucide-react';
+import { ChevronRight, LogIn, LogOut, MapPin } from 'lucide-react';
+import { Sheet } from '@/d3/ui/Sheet';
 import { formatDate, formatTime } from '@/lib/format';
 import { SWAP } from '@/d3/motion/tokens';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { ErrorState, Skel, StatusTag } from '../../ui/Blocks';
-import { Section, useLoad } from '../../ui/Kit';
+import { Facts, Section, useLoad } from '../../ui/Kit';
 import { useAccount, useDidi, useToday } from '../../store';
-import { hoursLabel, sampleAttendance, workedMinutes, type AttendanceDay } from '../../data/attendance';
+import { fmAttendance, hoursLabel, sampleAttendance, workedMinutes, type AttendanceDay } from '../../data/attendance';
 import { isoDay } from '../../data/dates';
 import { CheckSheet } from './CheckSheet';
 import s from './Attendance.module.css';
@@ -22,6 +23,39 @@ function useClock() {
   return now;
 }
 
+/** Everything the Farm Manager filled in for a day: work type, mandal, KM reading, location and photos. */
+function DayRecord({ d }: { d: AttendanceDay }) {
+  const p = d.inProof;
+  const photos = [
+    p && { src: p.selfie, label: 'Check-in selfie' },
+    p?.fuelPhoto && { src: p.fuelPhoto, label: 'Fuel meter' },
+    d.outProof && { src: d.outProof.selfie, label: 'Check-out selfie' },
+  ].filter((x): x is { src: string; label: string } => !!x);
+  return (
+    <div className={s.record}>
+      <Facts
+        items={[
+          { label: 'Work type', value: d.workType ?? d.place },
+          ...(d.mandal ? [{ label: 'Mandal', value: d.mandal }] : []),
+          ...(d.km !== undefined ? [{ label: 'KM reading', value: `${d.km.toLocaleString('en-IN')} km` }] : []),
+          ...(p ? [{ label: 'Location', value: <span className="didi-num">{p.lat.toFixed(4)}° N, {p.lng.toFixed(4)}° E</span> }] : []),
+          ...(photos.length ? [] : [{ label: 'Selfie', value: 'Added' }, { label: 'Fuel meter photo', value: 'Added' }]),
+        ]}
+      />
+      {photos.length > 0 && (
+        <ul className={s.recordPhotos}>
+          {photos.map((x) => (
+            <li key={x.label}>
+              <img src={x.src} alt={x.label} />
+              <small>{x.label}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function Attendance() {
   const fm = useAccount() === 'farm-manager';
   const now = useClock();
@@ -29,13 +63,14 @@ export default function Attendance() {
   const local = useDidi((st) => st.attendance);
   const load = useLoad('attendance');
   const [sheet, setSheet] = useState<'in' | 'out' | null>(null);
+  const [viewDay, setViewDay] = useState<AttendanceDay | null>(null);
 
   const records = useMemo(() => {
     const map = new Map<string, AttendanceDay>();
-    sampleAttendance().forEach((d) => map.set(d.date, d));
+    (fm ? fmAttendance() : sampleAttendance()).forEach((d) => map.set(d.date, d));
     local.forEach((d) => map.set(d.date, d));
     return map;
-  }, [local]);
+  }, [local, fm]);
 
   const todayIso = isoDay(now);
   const recent = [...records.values()].filter((r) => r.date !== todayIso).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
@@ -44,7 +79,7 @@ export default function Attendance() {
 
   return (
     <Screen title="Attendance" backTo="/home" tabRoot={fm} back={!fm}>
-      <PageTitle kicker={formatDate(now, 'weekday')} title="Attendance" deck={fm ? 'Check in with your work site, a selfie, your location, a fuel meter photo and the KM reading when you start, and check out when you finish.' : 'Check in with a selfie and your location when you start field work, and check out when you finish.'} />
+      <PageTitle kicker={formatDate(now, 'weekday')} title="Attendance" deck={fm ? 'Check in with your work type, a selfie, your location, a fuel meter photo and the KM reading when you start, and check out when you finish.' : 'Check in with a selfie and your location when you start field work, and check out when you finish.'} />
       <div className={s.page}>
         <motion.div className={`${s.today} ${s[`today_${state}`]}`} layout>
           <div className={s.todayTop}>
@@ -66,22 +101,28 @@ export default function Attendance() {
               <strong>{today?.in ? hoursLabel(workedMinutes(today, now)) : '—'}</strong>
             </span>
           </div>
-          {today?.place && (
-            <p className={s.place}>
-              <MapPin aria-hidden /> {today.place}
-              {today.inProof && (
-                <span className="didi-num">
-                  · {today.inProof.lat.toFixed(4)}° N, {today.inProof.lng.toFixed(4)}° E
-                </span>
+          {fm && today?.in ? (
+            <DayRecord d={today} />
+          ) : (
+            <>
+              {today?.place && (
+                <p className={s.place}>
+                  <MapPin aria-hidden /> {today.place}
+                  {today.inProof && (
+                    <span className="didi-num">
+                      · {today.inProof.lat.toFixed(4)}° N, {today.inProof.lng.toFixed(4)}° E
+                    </span>
+                  )}
+                </p>
               )}
-            </p>
-          )}
-          {(today?.inProof || today?.outProof) && (
-            <div className={s.selfies}>
-              {today.inProof && <img src={today.inProof.selfie} alt="Check-in selfie" />}
-              {today.outProof && <img src={today.outProof.selfie} alt="Check-out selfie" />}
-              <small>{today.outProof ? 'Check-in and check-out selfies' : 'Check-in selfie'}</small>
-            </div>
+              {(today?.inProof || today?.outProof) && (
+                <div className={s.selfies}>
+                  {today.inProof && <img src={today.inProof.selfie} alt="Check-in selfie" />}
+                  {today.outProof && <img src={today.outProof.selfie} alt="Check-out selfie" />}
+                  <small>{today.outProof ? 'Check-in and check-out selfies' : 'Check-in selfie'}</small>
+                </div>
+              )}
+            </>
           )}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={state} {...SWAP}>
@@ -111,7 +152,7 @@ export default function Attendance() {
             <Section title="Last two days" id="hist">
               <ul className={s.history}>
                 {recent.map((r) => (
-                  <li key={r.date}>
+                  <li key={r.date} className={fm && r.in ? s.hOpen : undefined}>
                     <span className={s.hDate}>
                       <strong>{new Date(`${r.date}T00:00`).getDate()}</strong>
                       <small>{new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(new Date(`${r.date}T00:00`))}</small>
@@ -131,6 +172,11 @@ export default function Attendance() {
                       )}
                     </span>
                     <StatusTag tone={r.in ? 'success' : 'danger'}>{r.in ? 'Present' : 'Absent'}</StatusTag>
+                    {fm && r.in && (
+                      <button type="button" className={s.viewDay} onClick={() => setViewDay(r)} aria-label={`View ${formatDate(`${r.date}T00:00`, 'medium')}`}>
+                        <ChevronRight aria-hidden />
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -138,6 +184,27 @@ export default function Attendance() {
           </>
         )}
       </div>
+      <Sheet open={!!viewDay} onClose={() => setViewDay(null)} kicker="Attendance" title={viewDay ? formatDate(`${viewDay.date}T00:00`, 'medium') : ''}>
+        {viewDay && (
+          <div className={s.dayView}>
+            <div className={s.times}>
+              <span>
+                <small>Check in</small>
+                <strong>{formatTime(viewDay.in!)}</strong>
+              </span>
+              <span>
+                <small>Check out</small>
+                <strong>{viewDay.out ? formatTime(viewDay.out) : '--:--'}</strong>
+              </span>
+              <span>
+                <small>Worked</small>
+                <strong>{hoursLabel(workedMinutes(viewDay))}</strong>
+              </span>
+            </div>
+            <DayRecord d={viewDay} />
+          </div>
+        )}
+      </Sheet>
       <CheckSheet kind={sheet ?? 'in'} open={!!sheet} onClose={() => setSheet(null)} />
     </Screen>
   );

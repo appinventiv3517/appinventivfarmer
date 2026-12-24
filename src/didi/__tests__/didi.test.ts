@@ -113,10 +113,10 @@ describe('leaderboard and attendance', () => {
 
 describe('task journey', () => {
   it('offers only the actions each status allows', () => {
-    expect(actionsFor('pending')).toEqual({ start: true, addProgress: false, resubmit: false });
-    expect(actionsFor('in_progress')).toEqual({ start: false, addProgress: true, resubmit: false });
-    expect(actionsFor('rejected')).toEqual({ start: false, addProgress: false, resubmit: true });
-    for (const st of ['in_review', 'resubmitted', 'approved', 'lapsed'] as const) expect(actionsFor(st)).toEqual({ start: false, addProgress: false, resubmit: false });
+    expect(actionsFor('pending')).toEqual({ start: true, addProgress: false, resubmit: false, reopen: false });
+    expect(actionsFor('in_progress')).toEqual({ start: false, addProgress: true, resubmit: false, reopen: false });
+    expect(actionsFor('rejected')).toEqual({ start: false, addProgress: false, resubmit: true, reopen: false });
+    for (const st of ['in_review', 'resubmitted', 'approved', 'lapsed'] as const) expect(actionsFor(st)).toEqual({ start: false, addProgress: false, resubmit: false, reopen: false });
   });
   it('moves a task through start, progress, review, rejection, resubmission and approval', () => {
     const id = 'T-2611';
@@ -328,5 +328,64 @@ describe('land geo-tagging', () => {
     expect(landStatus(tagged)).toBe('fenced');
     expect(tagged.shape).toHaveLength(4);
     expect(getDidi().landTags[`${f.id}:${l.id}`].by).toContain('(KD)');
+  });
+});
+
+describe('Farm Manager', () => {
+  it('has one step on a pending task and can reopen a lapsed one', async () => {
+    const { FM_TASKS, actionsFor: act, taskType } = await import('../data/tasks');
+    expect(act('pending', true)).toEqual({ start: false, addProgress: true, resubmit: false, reopen: false });
+    expect(act('lapsed', true).reopen).toBe(true);
+    expect(FM_TASKS.every((t) => taskType(t) === 'task')).toBe(true);
+    expect(new Set(FM_TASKS.map((t) => t.status)).size).toBe(7);
+  });
+
+  it('keeps progress as one editable entry until it is submitted', async () => {
+    const { didi, getDidi } = await import('../store');
+    didi.resetAll();
+    const task = () => getDidi().tasks.find((t) => t.id === 'T-3107')!;
+    didi.saveDraft('T-3107', 2, 'First visits', []);
+    expect(task().status).toBe('in_progress');
+    didi.saveDraft('T-3107', 1, 'Corrected count', []);
+    expect(task().submissions).toHaveLength(1);
+    expect(task().done).toBe(1);
+    didi.submitDraft('T-3107', 5, 'All done', []);
+    expect(task().status).toBe('in_review');
+    expect(task().submissions.map((x) => x.kind)).toEqual(['review']);
+  });
+
+  it('reopens a lapsed task with a new due date and keeps its progress', async () => {
+    const { didi, getDidi } = await import('../store');
+    didi.resetAll();
+    didi.reopenTask('T-3066', '2099-01-15', 'Harvest is over');
+    const t = getDidi().tasks.find((x) => x.id === 'T-3066')!;
+    expect(t.status).toBe('in_progress');
+    expect(t.done).toBe(11);
+    expect(t.reopened?.reason).toBe('Harvest is over');
+    expect(new Date(t.dueOn).getFullYear()).toBe(2099);
+  });
+
+  it('creates a booking that waits for approval', async () => {
+    const { didi, getDidi } = await import('../store');
+    const { bookingById: find } = await import('../data/bookings');
+    didi.resetAll();
+    const id = didi.createBooking({ farmerId: 'KU-F-10402', landName: 'Canal field', crop: 'Soybean', acres: 3, date: '2099-01-10', slot: '15:00', sowingDate: '2026-06-29', notes: '' });
+    expect(find(id)).toMatchObject({ status: 'pending', requestedBy: 'Farm Manager', slotEnd: '18:00' });
+    expect(getDidi().addedBookings).toHaveLength(1);
+    didi.resetAll();
+  });
+
+  it('gets no payment notifications', async () => {
+    const { FM_NOTIFICATIONS } = await import('../data/notifications');
+    expect(FM_NOTIFICATIONS.some((n) => n.category === 'payment')).toBe(false);
+  });
+
+  it('filters events by status and date, and adds up total land from current areas', async () => {
+    const { MANAGED_DIDIS, NO_EVENT_FILTER, filterEvents } = await import('../data/fm');
+    const { FARMERS, totalAcres } = await import('../data/farmers');
+    const ev = MANAGED_DIDIS[0].events;
+    expect(filterEvents(ev, { ...NO_EVENT_FILTER, status: 'completed' }).map((e) => e.id)).toEqual(['ev2']);
+    expect(filterEvents(ev, { ...NO_EVENT_FILTER, from: '2000-01-01', to: '2000-01-02' })).toEqual([]);
+    expect(totalAcres(FARMERS[0].lands)).toBe(3.8);
   });
 });

@@ -1,4 +1,5 @@
 import { daysFromNow, isoDay } from './dates';
+import { getDidi } from '../store';
 
 /**
  * Straw clearing (baler) bookings made by, or for, farmers in the Didi's
@@ -29,13 +30,13 @@ export interface DidiBooking {
   date: string;
   slot: string;
   slotEnd: string;
-  /** Crop schedule on this land (yyyy-mm-dd). */
+  /** Crop schedule on this land (yyyy-mm-dd); empty when it isn't recorded. */
   sowingDate: string;
   harvestDate: string;
   createdAt: string;
   status: BookingStatus;
   /** Who created the booking. */
-  requestedBy: 'Farmer' | 'Kisani Didi' | 'Admin';
+  requestedBy: 'Farmer' | 'Kisani Didi' | 'Farm Manager' | 'Admin';
   decidedAt?: string;
   /** Operators assigned by Kisani Urjaa. A booking can have more than one, each with their own jobs. */
   operators?: AssignedOperator[];
@@ -137,8 +138,30 @@ export function clock(hhmm: string): string {
 export const acres = (n: number) => `${n} ${n === 1 ? 'acre' : 'acres'}`;
 export const slotRange = (b: Pick<DidiBooking, 'slot' | 'slotEnd'>) => `${clock(b.slot)} – ${clock(b.slotEnd)}`;
 
-export const bookingById = (id: string) => BOOKINGS.find((b) => b.id === id.replace(/^#/, ''));
-export const bookingsFor = (farmerId: string) => BOOKINGS.filter((b) => b.farmerId === farmerId);
+/** Start times a visit can be booked for, as in the Farmer App. Each slot is three hours. */
+export const BOOKING_SLOTS = ['07:00', '09:00', '12:00', '15:00'] as const;
+
+export interface BookingDraft {
+  farmerId: string;
+  landName: string;
+  crop: string;
+  acres: number;
+  date: string;
+  slot: string;
+  sowingDate: string;
+  notes: string;
+}
+
+/** A new request, waiting for Kisani Urjaa's decision. */
+export function newBooking(d: BookingDraft, existing: DidiBooking[], requestedBy: DidiBooking['requestedBy']): DidiBooking {
+  const id = String(Math.max(...existing.map((b) => Number(b.id))) + 1);
+  return { ...d, id, service: SERVICE, slotEnd: addHours(d.slot, 3), harvestDate: '', createdAt: new Date().toISOString(), status: 'pending', requestedBy, notes: d.notes.trim() || undefined };
+}
+
+/** Bookings made in the app on this phone, newest first, then the sample ones. */
+export const allBookings = (): DidiBooking[] => [...getDidi().addedBookings, ...BOOKINGS];
+export const bookingById = (id: string) => allBookings().find((b) => b.id === id.replace(/^#/, ''));
+export const bookingsFor = (farmerId: string) => allBookings().filter((b) => b.farmerId === farmerId);
 
 export type BookingFilter = { status: BookingStatus | 'all'; crops?: string[]; farmerId?: string; from?: string; to?: string };
 

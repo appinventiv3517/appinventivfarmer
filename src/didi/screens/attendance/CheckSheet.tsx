@@ -6,7 +6,8 @@ import { Sheet } from '@/d3/ui/Sheet';
 import { SuccessMark } from '../../ui/SuccessMark';
 import { Button } from '../../ui/Button';
 import { didi, getDidi, useAccount } from '../../store';
-import { FM_SITES } from '../../data/fm';
+import { DEPUTATION_MANDALS, WORK_TYPES, type WorkType } from '../../data/fm';
+import { PickField } from '../../ui/PickField';
 import { Chip, ChipRow } from '@/d3/ui/Controls';
 import { TextField } from '@/d3/ui/Field';
 import { hoursLabel, workedMinutes, type CheckProof } from '../../data/attendance';
@@ -82,9 +83,10 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
   const [now, setNow] = useState(() => new Date());
   const input = useRef<HTMLInputElement>(null);
   const fuelInput = useRef<HTMLInputElement>(null);
-  // Farm Manager check-in also asks for the work site, a fuel meter photo and the KM reading.
+  // Farm Manager check-in also asks for the work type (and the mandal on deputation), a fuel meter photo and the KM reading.
   const fm = useAccount() === 'farm-manager' && kind === 'in';
-  const [site, setSite] = useState<string | null>(null);
+  const [work, setWork] = useState<WorkType | null>(null);
+  const [mandal, setMandal] = useState('');
   const [fuel, setFuel] = useState<string | null>(null);
   const [km, setKm] = useState('');
   const action = kind === 'in' ? 'check-in' : 'check-out';
@@ -94,7 +96,8 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
     setDone(null);
     setSelfie(null);
     setSelfieErr(null);
-    setSite(null);
+    setWork(null);
+    setMandal('');
     setFuel(null);
     setKm('');
     setNow(new Date());
@@ -120,12 +123,14 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
     e.target.value = '';
     if (file?.type.startsWith('image/')) setFuel(await shrinkSelfie(file, 480).catch(() => null));
   };
+  const workOk = !!work && (work === 'On designated' || !!mandal);
   const kmOk = /^\d{1,7}$/.test(km.trim());
-  const ready = !!selfie && loc.state === 'found' && (!fm || (!!site && !!fuel && kmOk));
+  const ready = !!selfie && loc.state === 'found' && (!fm || (workOk && !!fuel && kmOk));
   const confirm = () => {
     if (!selfie || loc.state !== 'found') return;
     const proof: CheckProof = { selfie, lat: loc.lat, lng: loc.lng, ...(fm && fuel ? { fuelPhoto: fuel, km: Number(km) } : {}), ...(loc.sample ? { sampleLocation: true } : {}) };
-    if (kind === 'in') didi.checkIn(fm && site ? site : getDidi().profile.village, proof);
+    if (kind === 'in' && fm && work) didi.checkInFm(work, work === 'On deputation' ? mandal : undefined, proof);
+    else if (kind === 'in') didi.checkIn(getDidi().profile.village, proof);
     else didi.checkOut(proof);
     // The sheet itself confirms (no separate toast, which would land on top of the closing sheet).
     const today = getDidi().attendance.find((d) => d.date === isoDay(new Date()));
@@ -134,7 +139,7 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
     setTimeout(onClose, 1800);
   };
 
-  const hint = fm && !site ? 'Choose your work site to continue.' : !selfie ? 'Take a selfie to continue.' : fm && !fuel ? 'Add a fuel meter photo to continue.' : fm && !kmOk ? 'Enter the KM reading to continue.' : loc.state === 'finding' ? 'Waiting for your location…' : loc.state === 'none' ? 'Your location is needed to continue.' : null;
+  const hint = fm && !work ? 'Choose your work type to continue.' : fm && !workOk ? 'Select the mandal to continue.' : !selfie ? 'Take a selfie to continue.' : fm && !fuel ? 'Add a fuel meter photo to continue.' : fm && !kmOk ? 'Enter the KM reading to continue.' : loc.state === 'finding' ? 'Waiting for your location…' : loc.state === 'none' ? 'Your location is needed to continue.' : null;
 
   return (
     <Sheet
@@ -170,14 +175,15 @@ export function CheckSheet({ kind, open, onClose }: { kind: 'in' | 'out'; open: 
           <input ref={input} type="file" accept="image/*" capture="user" hidden onChange={onPhoto} />
           {fm && <p className={s.siteLabel}>Work type for today *</p>}
           {fm && (
-            <ChipRow label="Work type for today">
-              {FM_SITES.map((x) => (
-                <Chip key={x} selected={site === x} onClick={() => setSite(x)}>
+            <ChipRow label="Work type for today" className={s.workTypes}>
+              {WORK_TYPES.map((x) => (
+                <Chip key={x} selected={work === x} onClick={() => setWork(x)}>
                   {x}
                 </Chip>
               ))}
             </ChipRow>
           )}
+          {fm && work === 'On deputation' && <PickField label="Mandal" required searchable value={mandal} onChange={setMandal} options={DEPUTATION_MANDALS.map((m) => ({ value: m, label: m }))} placeholder="Select mandal" emptyText="No mandal found" />}
 
           <div className={s.proofRow}>
             <span className={s.proofStep}>1</span>

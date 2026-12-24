@@ -73,7 +73,7 @@ export default function Farmers() {
   return (
     <Screen title="Farmers" variant={fm ? 'detail' : 'masthead'} tabRoot={!fm} kicker={`${all.length} farmers · ${verifiedCount} verified`} deck="Everyone registered in your cluster.">
       {/* The Farm Manager opens Farmers from Home (not a tab), so it gets a Back button and a page title. */}
-      {fm && <PageTitle kicker={`${all.length} farmers · ${verifiedCount} verified`} title="Farmers" deck="Everyone registered in your cluster." />}
+      {fm && <PageTitle kicker={`${all.length} farmers · ${verifiedCount} verified`} title="Farmers" deck="Everyone registered with your Kisani Didis." />}
       <div className={s.page}>
         <div className={s.tools}>
           <SearchRow>
@@ -93,6 +93,7 @@ export default function Farmers() {
           <>
             <p className={s.count} aria-live="polite">
               {list.length === all.length ? `All ${list.length} farmers` : `${list.length} of ${all.length} farmers`}
+              {filters.villages.length > 0 && ` · ${filters.villages.join(', ')}`}
             </p>
             <motion.ul className={s.list} initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
               <AnimatePresence initial={false}>
@@ -138,6 +139,7 @@ export default function Farmers() {
                 options={villages.map((v) => ({ value: v, label: v, meta: `${countLabel(farmers.filter((f) => f.village === v).length, 'farmer')} · ${farmers.find((f) => f.village === v)?.mandal ?? ''}` }))}
                 emptyText="No village found"
               />
+              {fm && <p className={s.filterHint}>Shows farmers from any village you pick, together with your other filters. Only villages with registered farmers are listed.</p>}
             </FilterGroup>
             <DateRangeGroup label="Registered" value={{ from: d.from, to: d.to }} onChange={(r) => set({ ...d, from: r.from, to: r.to })} />
           </>

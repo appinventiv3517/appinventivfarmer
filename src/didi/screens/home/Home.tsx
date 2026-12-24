@@ -19,7 +19,7 @@ import { Screen, useScreenScroll } from '../../layout/Screen';
 import { IconButton, Button } from '../../ui/Button';
 import { SectionHead, StatusTag } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
-import { didi, useAccount, useDidi, useToday } from '../../store';
+import { didi, useAccount, useBookings, useDidi, useNotifications, useTasks, useToday } from '../../store';
 import FmHome from './FmHome';
 import { LanguageList } from '../profile/LanguageList';
 import { FARMERS, completion } from '../../data/farmers';
@@ -33,7 +33,7 @@ import { CheckSheet } from '../attendance/CheckSheet';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { dueLabel } from '../tasks/TaskCard';
-import { BOOKINGS, BOOKING_LABEL, BOOKING_TONE } from '../../data/bookings';
+import { BOOKING_LABEL, BOOKING_TONE } from '../../data/bookings';
 import s from './Home.module.css';
 
 /** Language switch in the hero: opens the language list and applies the choice at once. */
@@ -108,7 +108,7 @@ export function AttendanceCard() {
         <span className={s.attendText}>
           <span className={s.kicker}>Attendance</span>
           <strong>{state === 'none' ? 'Not checked in yet' : state === 'working' ? `Checked in at ${formatTime(today!.in!)}` : 'Day complete'}</strong>
-          <small>{state === 'none' ? (fm ? 'Add your work site, a selfie, the fuel meter photo and KM reading to check in.' : 'Take a selfie and share your location to check in.') : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
+          <small>{state === 'none' ? (fm ? 'Add your work type, a selfie, the fuel meter photo and KM reading to check in.' : 'Take a selfie and share your location to check in.') : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
         </span>
         <ChevronRight aria-hidden className={s.attendArrow} />
       </button>
@@ -191,16 +191,17 @@ export default function Home() {
 function DidiHome() {
   const nav = useNav();
   const profile = useDidi((st) => st.profile);
-  const unread = useDidi((st) => st.unread.length);
-  const tasks = useDidi((st) => st.tasks);
+  const unread = useNotifications().unread.length;
+  const tasks = useTasks();
+  const bookings = useBookings();
   const open = tasks.filter((t) => tabOf(t.status) !== 'closed');
   const fresh = tasks.filter((t) => t.status === 'pending').length;
   const ongoing = tasks.filter((t) => tabOf(t.status) === 'progress').length;
   const upcoming = [...open].filter((t) => t.status === 'pending' || t.status === 'in_progress').sort((a, b) => a.dueOn.localeCompare(b.dueOn)).slice(0, 2);
   const farmerVerify = useDidi((st) => st.farmerVerify);
   const unverified = FARMERS.filter((f) => (farmerVerify[f.id]?.status ?? f.verification.status) !== 'verified').length;
-  const awaiting = BOOKINGS.filter((b) => b.status === 'pending' || b.status === 'cancel_requested').length;
-  const latestBooking = [...BOOKINGS].sort((a, b) => (b.decidedAt ?? b.createdAt).localeCompare(a.decidedAt ?? a.createdAt))[0];
+  const awaiting = bookings.filter((b) => b.status === 'pending' || b.status === 'cancel_requested').length;
+  const latestBooking = [...bookings].sort((a, b) => (b.decidedAt ?? b.createdAt).localeCompare(a.decidedAt ?? a.createdAt))[0];
   const needsAction = tasks.find((t) => t.status === 'rejected');
   const month = filterTxns(TRANSACTIONS, 'last30');
   const sum = totals(month);

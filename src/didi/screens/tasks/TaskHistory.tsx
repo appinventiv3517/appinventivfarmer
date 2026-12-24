@@ -10,7 +10,7 @@ import { Button } from '../../ui/Button';
 import { EmptyState, Note, StatusTag } from '../../ui/Blocks';
 import { Facts, Section } from '../../ui/Kit';
 import { useDidi } from '../../store';
-import { STATUS_EXPLAIN, STATUS_LABEL, STATUS_TONE, actionsFor, completedOn, progressOf, type Proof, type Submission } from '../../data/tasks';
+import { STATUS_EXPLAIN, STATUS_LABEL, STATUS_TONE, actionsFor, completedOn, openDraft, progressOf, type Proof, type Submission } from '../../data/tasks';
 import { to } from '../../paths';
 import { ProofTile } from './ProofPicker';
 import s from './Tasks.module.css';
@@ -29,7 +29,7 @@ export default function TaskHistory() {
   const subs = [...task.submissions].reverse();
   const scored = task.submissions.filter((x) => x.score !== undefined);
   const lastReview = subs.find((x) => x.outcome);
-  const act = actionsFor(task.status);
+  const act = actionsFor(task.status, task.owner === 'farm-manager');
   const done = completedOn(task);
   return (
     <Screen
@@ -42,7 +42,7 @@ export default function TaskHistory() {
           </Button>
         ) : act.addProgress ? (
           <Button size="lg" block icon={<Plus aria-hidden />} to={`/tasks/${task.id}/progress`}>
-            Add more progress
+            {task.owner === 'farm-manager' ? (openDraft(task) ? 'Edit progress' : 'Add progress') : 'Add more progress'}
           </Button>
         ) : undefined
       }

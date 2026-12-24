@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useAccount, useDidi } from '../store';
+import { useAccount, useTasks } from '../store';
 import { isTabRoot, to } from '../paths';
 import { SPRING } from '@/d3/motion/tokens';
 import s from '@/d3/layout/Dock.module.css';
@@ -86,7 +86,7 @@ const FM_TABS: { path: string; label: string; glyph: GlyphName }[] = [
  */
 export function Dock() {
   const { pathname } = useLocation();
-  const pendingReview = useDidi((st) => st.tasks.filter((t) => t.status === 'rejected').length);
+  const pendingReview = useTasks().filter((t) => t.status === 'rejected').length;
   const fm = useAccount() === 'farm-manager';
   const visible = isTabRoot(pathname);
   return (

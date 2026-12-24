@@ -9,7 +9,7 @@ import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, SkelList } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
-import { useDidi, useAccount } from '../../store';
+import { useDidi, useAccount, useTasks } from '../../store';
 import { STATUS_LABEL, TASK_TABS, tabOf, tasksIn, type Task, type TaskStatus, type TaskTab } from '../../data/tasks';
 import { TaskCard } from './TaskCard';
 import s from './Tasks.module.css';
@@ -40,7 +40,7 @@ export default function Tasks() {
   const raw = params.get('tab');
   // Old links (?tab=ongoing / new) still land on the right tab.
   const tab = (raw === 'ongoing' ? 'progress' : raw === 'new' ? 'pending' : TASK_TABS.some((x) => x.value === raw) ? raw : 'pending') as TaskTab;
-  const all = useDidi((st) => st.tasks);
+  const all = useTasks();
   const empty = useDidi((st) => st.demo.empty);
   const tasks = empty ? [] : all;
   const load = useLoad('tasks');
@@ -81,7 +81,7 @@ export default function Tasks() {
               ) : count ? (
                 <EmptyState animation="search" title="No tasks match" body="Try another status or date range." action={<Button variant="secondary" onClick={() => setFilters(NONE)}>Clear filters</Button>} compact />
               ) : (
-                <EmptyState animation="records" title={EMPTY[tab].title} body={EMPTY[tab].body} compact />
+                <EmptyState animation="records" title={EMPTY[tab].title} body={fm && tab === 'progress' ? 'Add progress to a pending task to see it here.' : EMPTY[tab].body} compact />
               )}
             </motion.div>
           </AnimatePresence>

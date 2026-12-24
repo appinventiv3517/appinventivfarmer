@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertTriangle, ClipboardList, Clock, History, Info, Play, Plus, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ClipboardList, Clock, History, Info, PenLine, Play, Plus, RotateCcw, ShieldCheck } from 'lucide-react';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { Sheet } from '@/d3/ui/Sheet';
 import { useToast } from '@/d3/ui/Toast';
@@ -11,9 +11,10 @@ import { Button } from '../../ui/Button';
 import { Note, StatusTag } from '../../ui/Blocks';
 import { Facts, Ring, Section } from '../../ui/Kit';
 import { didi, useDidi } from '../../store';
-import { STATUS_EXPLAIN, STATUS_LABEL, STATUS_TONE, actionsFor, completedOn, lastReview, progressOf, scoreOf } from '../../data/tasks';
+import { STATUS_EXPLAIN, STATUS_LABEL, STATUS_TONE, actionsFor, completedOn, lastReview, openDraft, progressOf, scoreOf } from '../../data/tasks';
 import { to } from '../../paths';
 import { dueLabel } from './TaskCard';
+import { ReopenSheet } from './ReopenSheet';
 import s from './Tasks.module.css';
 
 export default function TaskDetail() {
@@ -21,10 +22,13 @@ export default function TaskDetail() {
   const task = useDidi((st) => st.tasks.find((t) => t.id === id));
   const toast = useToast();
   const [starting, setStarting] = useState(false);
+  const [reopening, setReopening] = useState(false);
   if (!task) return <Navigate to={to('/tasks')} replace />;
 
   const pct = progressOf(task);
-  const act = actionsFor(task.status);
+  const fm = task.owner === 'farm-manager';
+  const act = actionsFor(task.status, fm);
+  const draft = fm ? openDraft(task) : undefined;
   const review = lastReview(task);
   const score = scoreOf(task);
   const done = completedOn(task);
@@ -37,11 +41,15 @@ export default function TaskDetail() {
     <Button size="lg" block icon={<Play aria-hidden />} onClick={() => setStarting(true)}>
       Start task
     </Button>
+  ) : fm && task.status === 'pending' ? (
+    <Button size="lg" block icon={<Plus aria-hidden />} to={`/tasks/${task.id}/progress`}>
+      Add progress
+    </Button>
   ) : act.addProgress ? (
     <div className={s.footRow}>
       <Button size="lg" variant="secondary" icon={<History aria-hidden />} to={progressLink} aria-label="Progress details" />
-      <Button size="lg" block icon={<Plus aria-hidden />} to={`/tasks/${task.id}/progress`}>
-        Add progress
+      <Button size="lg" block icon={draft ? <PenLine aria-hidden /> : <Plus aria-hidden />} to={`/tasks/${task.id}/progress`}>
+        {draft ? 'Edit progress' : 'Add progress'}
       </Button>
     </div>
   ) : act.resubmit ? (
@@ -49,6 +57,13 @@ export default function TaskDetail() {
       <Button size="lg" variant="secondary" icon={<History aria-hidden />} to={progressLink} aria-label="Progress details" />
       <Button size="lg" block icon={<RotateCcw aria-hidden />} to={`/tasks/${task.id}/progress`}>
         Resubmit
+      </Button>
+    </div>
+  ) : act.reopen ? (
+    <div className={s.footRow}>
+      <Button size="lg" variant="secondary" icon={<History aria-hidden />} to={progressLink} aria-label="Progress details" />
+      <Button size="lg" block icon={<RotateCcw aria-hidden />} onClick={() => setReopening(true)}>
+        Reopen task
       </Button>
     </div>
   ) : (
@@ -73,7 +88,7 @@ export default function TaskDetail() {
             <span>{closed ? (done ? `Completed ${formatDate(done, 'medium')}` : `Due was ${formatDate(task.dueOn, 'medium')}`) : waiting ? `Due ${formatDate(task.dueOn, 'medium')}` : dueLabel(task.dueOn)}</span>
           </div>
         </motion.div>
-        <p className={s.explain}>{STATUS_EXPLAIN[task.status]}</p>
+        <p className={s.explain}>{fm && task.status === 'pending' ? 'Assigned to you. Add progress when you begin the work.' : draft && task.status === 'in_progress' ? 'You can change your progress until you submit it.' : STATUS_EXPLAIN[task.status]}</p>
 
         <div className={s.kpis}>
           <span>
@@ -108,7 +123,12 @@ export default function TaskDetail() {
         )}
         {task.status === 'lapsed' && (
           <Note tone="neutral" icon={<Clock aria-hidden />} title="Lapsed">
-            The due date passed before this task was submitted. It can’t be changed now.
+            The due date passed before this task was submitted. {fm ? 'Reopen it with a new due date to carry on.' : 'It can’t be changed now.'}
+          </Note>
+        )}
+        {task.reopened && !closed && (
+          <Note tone="info" icon={<RotateCcw aria-hidden />} title={`Reopened on ${formatDate(task.reopened.at, 'medium')}`}>
+            Was due {formatDate(task.reopened.previousDueOn, 'medium')}. {task.reopened.reason}
           </Note>
         )}
         {task.adminNote && (
@@ -161,6 +181,7 @@ export default function TaskDetail() {
           </div>
         }
       />
+      <ReopenSheet task={task} open={reopening} onClose={() => setReopening(false)} />
     </Screen>
   );
 }

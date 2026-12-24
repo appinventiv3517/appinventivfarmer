@@ -32,8 +32,9 @@ import {
   useAccount,
   useDidi,
   type TextSize,
+  useNotifications,
+  useProfile,
 } from "../../store";
-import { FM_PROFILE } from "../../data/fm";
 import { useNav } from "../../nav";
 import { profilePct } from "./profileCompletion";
 import s from "./Profile.module.css";
@@ -51,12 +52,12 @@ export const VERIFY_TONE = {
 
 export default function Profile() {
   const nav = useNav();
-  const p = useDidi((st) => st.profile);
+  const p = useProfile();
   const v = useDidi((st) => st.verification);
   const notify = useDidi((st) => st.prefs.notifications);
   const toast = useToast();
   const lang = useDidi((st) => st.session.language);
-  const unread = useDidi((st) => st.unread.length);
+  const unread = useNotifications().unread.length;
   const text = useDidi((st) => st.prefs.text);
   const [logout, setLogout] = useState(false);
   const [textOpen, setTextOpen] = useState(false);
@@ -70,7 +71,7 @@ export default function Profile() {
       title="Profile"
       variant="masthead"
       tabRoot
-      kicker={fm ? FM_PROFILE.role : "Kisani Didi"}
+      kicker={p.role}
       deck="Your details, settings and help."
     >
       <div className={s.page}>
@@ -82,53 +83,41 @@ export default function Profile() {
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SOFT}
         >
-          {fm ? (
-            <>
-              <span className={s.photo}>{initials(FM_PROFILE.name)}</span>
-              <span className={s.cardText}>
-                <strong>{FM_PROFILE.name}</strong>
-                <span>
-                  {FM_PROFILE.role} · {FM_PROFILE.id}
-                </span>
+          <span className={s.photo}>
+            {p.photo ? <img src={p.photo} alt="" /> : initials(p.name)}
+          </span>
+          <span className={s.cardText}>
+            <strong>{p.name}</strong>
+            <span>
+              {p.role} · {p.partnerId}
+            </span>
+            {!fm && (
+              <span className={s.manager}>
+                <small>Farm manager</small>
+                {p.farmManager.name}
               </span>
-            </>
-          ) : (
-            <>
-              <span className={s.photo}>
-                {p.photo ? <img src={p.photo} alt="" /> : initials(p.name)}
-              </span>
-              <span className={s.cardText}>
-                <strong>{p.name}</strong>
-                <span>
-                  {p.role} · {p.partnerId}
-                </span>
-                <span className={s.manager}>
-                  <small>Farm manager</small>
-                  {p.farmManager.name}
-                </span>
-              </span>
-              <Ring
-                value={pct}
-                size={56}
-                stroke={5}
-                label={`Profile ${pct}% complete`}
-                tone={pct === 100 ? "green" : "clay"}
-              />
-            </>
-          )}
+            )}
+          </span>
+          <Ring
+            value={pct}
+            size={56}
+            stroke={5}
+            label={`Profile ${pct}% complete`}
+            tone={pct === 100 ? "green" : "clay"}
+          />
         </motion.button>
 
         <RowGroup title="Account">
           <Row
             icon={<UserRound aria-hidden />}
             title="My profile"
-            subtitle={fm ? undefined : `${pct}% complete`}
+            subtitle={`${pct}% complete`}
             to="/profile/me"
           />
           <Row
             icon={<BellRing aria-hidden />}
             title="Notifications"
-            subtitle={notify ? "Tasks, bookings, payments" : "Off"}
+            subtitle={notify ? (fm ? "Tasks, bookings, farmers" : "Tasks, bookings, payments") : "Off"}
             trailing={
               <Switch
                 checked={notify}

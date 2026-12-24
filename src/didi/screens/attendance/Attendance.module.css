@@ -403,3 +403,64 @@
   font: var(--fj3-label);
   color: var(--fj3-fg);
 }
+
+/* Farm Manager: the filled-in record for a day */
+.workTypes {
+  padding-inline: 0;
+}
+.record {
+  display: grid;
+  gap: 12px;
+}
+.recordPhotos {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recordPhotos li {
+  display: grid;
+  gap: 6px;
+  width: 88px;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.recordPhotos img {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+}
+.history .hOpen {
+  position: relative;
+  gap: 8px;
+}
+.hOpen .hText strong {
+  white-space: nowrap;
+}
+/* The whole row opens the day. */
+.viewDay {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  color: var(--fj3-fg-3);
+}
+.viewDay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.viewDay svg {
+  width: 16px;
+  height: 16px;
+}
+.dayView {
+  display: grid;
+  gap: 14px;
+}
+.dayView .times span {
+  background: var(--fj3-surface-2);
+}

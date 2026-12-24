@@ -37,6 +37,7 @@ const StepForm = page(() => import('./screens/collection/StepForm'));
 const StepView = page(() => import('./screens/collection/StepView'));
 const Bookings = page(() => import('./screens/bookings/Bookings'));
 const BookingDetail = page(() => import('./screens/bookings/BookingDetail'));
+const NewBooking = page(() => import('./screens/bookings/NewBooking'));
 const Farmers = page(() => import('./screens/farmers/Farmers'));
 const FarmerDetail = page(() => import('./screens/farmers/FarmerDetail'));
 const Attendance = page(() => import('./screens/attendance/Attendance'));
@@ -49,6 +50,8 @@ const LandTagging = page(() => import('./screens/farmers/LandTagging'));
 const LandCrops = page(() => import('./screens/farmers/LandCrops'));
 const Weather = page(() => import('./screens/weather/Weather'));
 const DidiDetail = page(() => import('./screens/fm/DidiDetail'));
+const EventDetail = page(() => import('./screens/fm/EventDetail'));
+const Didis = page(() => import('./screens/fm/Didis'));
 const AddFarmer = page(() => import('./screens/fm/AddFarmer'));
 const FarmerSetup = page(() => import('./screens/fm/FarmerSetup'));
 const ScanQr = page(() => import('./screens/fm/ScanQr'));
@@ -102,7 +105,9 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="farmers" element={authed(<Farmers />)} />
         <Route path="farmers/new" element={authed(<AddFarmer />)} />
         <Route path="farmers/new/details/:step" element={authed(<FarmerSetup />)} />
+        <Route path="didis" element={authed(<Didis />)} />
         <Route path="didis/:id" element={authed(<DidiDetail />)} />
+        <Route path="didis/:id/events/:event" element={authed(<EventDetail />)} />
         <Route path="scan" element={authed(<ScanQr />)} />
         <Route path="farmers/:id/lands/tag" element={authed(<LandTagging />)} />
         <Route path="farmers/:id/lands/:land/crops" element={authed(<LandCrops />)} />
@@ -112,6 +117,7 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="farmers/:id/collection/:cid/:step" element={authed(<StepView />)} />
         <Route path="farmers/:id/collection/:cid/:step/edit" element={authed(<StepForm />)} />
         <Route path="bookings" element={authed(<Bookings />)} />
+        <Route path="bookings/new" element={authed(<NewBooking />)} />
         <Route path="bookings/:id" element={authed(<BookingDetail />)} />
         <Route path="attendance" element={authed(<Attendance />)} />
         <Route path="qr" element={authed(<MyQr />)} />

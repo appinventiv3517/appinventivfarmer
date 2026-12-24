@@ -1,4 +1,5 @@
 import { isoDay, startOfDay } from './dates';
+import { workPlace, type WorkType } from './fm';
 
 export interface AttendanceDay {
   date: string;
@@ -6,6 +7,11 @@ export interface AttendanceDay {
   in?: string;
   out?: string;
   place?: string;
+  /** Farm Manager: the work type for the day, and the mandal when on deputation. */
+  workType?: WorkType;
+  mandal?: string;
+  /** Farm Manager: the KM reading at check-in. */
+  km?: number;
   /** Selfie and location captured with the check-in and check-out (small JPEG data URLs). */
   inProof?: CheckProof;
   outProof?: CheckProof;
@@ -49,6 +55,16 @@ export function sampleAttendance(now = new Date()): AttendanceDay[] {
     days.push({ date, in: inAt.toISOString(), out: outAt.toISOString(), place: PLACES[seed % PLACES.length] });
   }
   return days;
+}
+
+/** The same sample days for the Farm Manager, with a work type and KM reading. */
+export function fmAttendance(now = new Date()): AttendanceDay[] {
+  return sampleAttendance(now).map((d, i) => {
+    if (!d.in) return d;
+    const workType: WorkType = i % 2 ? 'On designated' : 'On deputation';
+    const mandal = workType === 'On deputation' ? (i % 4 ? 'Mehkar' : 'Chikhli') : undefined;
+    return { ...d, workType, mandal, place: workPlace(workType, mandal), km: 48_120 + i * 37 };
+  });
 }
 
 export function workedMinutes(d: AttendanceDay, now = new Date()): number {

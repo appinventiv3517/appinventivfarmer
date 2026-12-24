@@ -51,8 +51,9 @@ export function tabOf(status: TaskStatus): TaskTab {
 }
 
 /** What the Didi can do with a task in each status. Nothing else is offered. */
-export function actionsFor(status: TaskStatus): { start: boolean; addProgress: boolean; resubmit: boolean } {
-  return { start: status === 'pending', addProgress: status === 'in_progress', resubmit: status === 'rejected' };
+export function actionsFor(status: TaskStatus, fm = false): { start: boolean; addProgress: boolean; resubmit: boolean; reopen: boolean } {
+  // The Farm Manager has one step on a pending task (adding progress starts it) and can reopen a lapsed one.
+  return { start: status === 'pending' && !fm, addProgress: status === 'in_progress' || (status === 'pending' && fm), resubmit: status === 'rejected', reopen: status === 'lapsed' && fm };
 }
 
 export interface Proof {
@@ -100,6 +101,16 @@ export interface Task {
   draftNote?: string;
   /** Instructions from Kisani Urjaa shown with the task. */
   adminNote?: string;
+  /** Whose task it is. Tasks without it are the Kisani Didi's. */
+  owner?: 'farm-manager';
+  /** Set when a lapsed task was opened again, with the new due date. */
+  reopened?: { at: string; reason: string; previousDueOn: string };
+}
+
+/** Saved progress that hasn't been submitted yet: it can still be changed. */
+export function openDraft(t: Task): Submission | undefined {
+  const last = t.submissions[t.submissions.length - 1];
+  return last?.kind === 'progress' ? last : undefined;
 }
 
 const ADMIN = 'Kisani Urjaa field team';
@@ -250,6 +261,104 @@ export const SAMPLE_TASKS: Task[] = [
     submissions: [{ id: 's1', at: daysFromNow(-28, 15), count: 3, note: 'Three farmers added. Others were away for the harvest.', proofs: [], kind: 'progress' }],
   },
 ];
+
+/** The Farm Manager's own tasks: one in every status. Tasks only, no events. */
+export const FM_TASKS: Task[] = [
+  {
+    id: 'T-3107',
+    title: 'Visit Kisani Didis in Chikhli',
+    summary: 'Meet each Kisani Didi in Chikhli and review her open tasks.',
+    category: 'Team visits',
+    assignedOn: daysFromNow(-1, 9),
+    dueOn: daysFromNow(6, 18),
+    target: 5,
+    unit: 'visits',
+    done: 0,
+    status: 'pending',
+    submissions: [],
+  },
+  {
+    id: 'T-3104',
+    title: 'Verify new farmer profiles',
+    summary: 'Check the details of farmers added this month and verify them.',
+    category: 'Farmer verification',
+    assignedOn: daysFromNow(-5, 10),
+    dueOn: daysFromNow(4, 18),
+    target: 20,
+    unit: 'farmers',
+    done: 12,
+    status: 'in_progress',
+    submissions: [{ id: 's1', at: daysFromNow(-1, 16, 30), count: 12, note: '12 profiles checked in Ratanpur and Dhad. Eight left in Sakegaon.', proofs: [{ id: 'p1', kind: 'photo', name: 'ratanpur-visit.jpg', slot: 'kisani-field-farmers' }], kind: 'progress' }],
+  },
+  {
+    id: 'T-3099',
+    title: 'Straw clearing site checks',
+    summary: 'Visit booked fields before the baler arrives and confirm access.',
+    category: 'Field verification',
+    assignedOn: daysFromNow(-10, 10),
+    dueOn: daysFromNow(1, 18),
+    target: 8,
+    unit: 'fields',
+    done: 8,
+    status: 'in_review',
+    submissions: [{ id: 's1', at: daysFromNow(-1, 15, 10), count: 8, note: 'All eight fields checked. Road access is clear at each one.', proofs: [{ id: 'p1', kind: 'photo', name: 'field-access.jpg', slot: 'kisani-paddy-green' }], kind: 'review' }],
+  },
+  {
+    id: 'T-3092',
+    title: 'Land boundary audit',
+    summary: 'Compare geo-fenced boundaries with the field and report differences.',
+    category: 'Field verification',
+    assignedOn: daysFromNow(-13, 10),
+    dueOn: daysFromNow(3, 18),
+    target: 10,
+    unit: 'plots',
+    done: 10,
+    status: 'rejected',
+    submissions: [{ id: 's1', at: daysFromNow(-3, 12), count: 10, note: 'Audit done for 10 plots.', proofs: [{ id: 'p1', kind: 'photo', name: 'plot-corner.jpg', slot: 'kisani-paddy-green' }], kind: 'review', outcome: 'rejected', score: 5, adminComment: 'Plots 3 and 7 have no photo of the boundary. Add them and resubmit.', reviewedAt: daysFromNow(-1, 11) }],
+  },
+  {
+    id: 'T-3085',
+    title: 'Rabi crop records check',
+    summary: 'Check the rabi crop on file against what is sown in the field.',
+    category: 'Crop survey',
+    assignedOn: daysFromNow(-18, 10),
+    dueOn: daysFromNow(5, 18),
+    target: 15,
+    unit: 'plots',
+    done: 15,
+    status: 'resubmitted',
+    submissions: [
+      { id: 's1', at: daysFromNow(-7, 17), count: 15, note: 'All 15 plots checked.', proofs: [], kind: 'review', outcome: 'rejected', score: 6, adminComment: 'Add photos for the plots where the crop did not match.', reviewedAt: daysFromNow(-5, 12) },
+      { id: 's2', at: daysFromNow(-2, 14, 20), count: 15, note: 'Photos added for the three plots that did not match.', proofs: [{ id: 'p1', kind: 'photo', name: 'wheat-plot.jpg', slot: 'kisani-field-farmers' }], kind: 'review', resubmission: true },
+    ],
+  },
+  {
+    id: 'T-3071',
+    title: 'Kisani Didi onboarding support',
+    summary: 'Help new Kisani Didis complete their profile and first tasks.',
+    category: 'Team support',
+    assignedOn: daysFromNow(-40, 10),
+    dueOn: daysFromNow(-22, 18),
+    target: 3,
+    unit: 'Kisani Didis',
+    done: 3,
+    status: 'approved',
+    submissions: [{ id: 's1', at: daysFromNow(-24, 16), count: 3, note: 'All three have complete profiles.', proofs: [{ id: 'p1', kind: 'photo', name: 'team-training.jpg', slot: 'kisani-farmer-training' }], kind: 'review', outcome: 'approved', score: 9, adminComment: 'Good support to the new team.', reviewedAt: daysFromNow(-21, 10) }],
+  },
+  {
+    id: 'T-3066',
+    title: 'Baler demand survey in Mehkar',
+    summary: 'Ask farmers in Mehkar when they will need the baler this season.',
+    category: 'Farmer follow-up',
+    assignedOn: daysFromNow(-35, 10),
+    dueOn: daysFromNow(-9, 18),
+    target: 25,
+    unit: 'farmers',
+    done: 11,
+    status: 'lapsed',
+    submissions: [{ id: 's1', at: daysFromNow(-12, 15), count: 11, note: 'Eleven farmers answered. The rest were harvesting.', proofs: [], kind: 'progress' }],
+  },
+].map((t) => ({ ...t, description: t.summary, assignedBy: ADMIN, owner: 'farm-manager' }) as Task);
 
 /** The date Kisani Urjaa approved the task, if it did. */
 export function completedOn(t: Task): string | undefined {

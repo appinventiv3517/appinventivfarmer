@@ -1,30 +1,32 @@
-import { useParams } from 'react-router-dom';
-import { CalendarDays, Clock, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { CalendarDays, ChevronRight, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { formatDate, formatPhone, initials } from '@/lib/format';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, StatusTag } from '../../ui/Blocks';
 import { Bar, Facts, Section } from '../../ui/Kit';
-import { EVENT_LABEL, EVENT_TONE, MANAGED_DIDIS } from '../../data/fm';
+import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
+import { EVENT_LABEL, EVENT_TONE, MANAGED_DIDIS, NO_EVENT_FILTER, filterEvents, type EventFilter } from '../../data/fm';
+import { clock } from '../../data/bookings';
+import { mapsUrl } from '../../data/lands';
+import { to } from '../../paths';
 import s from './Fm.module.css';
-
-const mapUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-/** "16:59" → "4:59 PM" */
-const clock = (hhmm: string) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-};
 
 /** A Kisani Didi who reports to the Farm Manager: contact, profile, location, address and events. */
 export default function DidiDetail() {
   const { id } = useParams();
   const d = MANAGED_DIDIS.find((x) => x.id === id);
+  const [filter, setFilter] = useState<EventFilter>(NO_EVENT_FILTER);
+  const [open, setOpen] = useState(false);
   if (!d)
     return (
       <Screen title="Kisani Didi details" backTo="/home">
         <EmptyState title="Kisani Didi not found" body="She may have moved to another farm manager." action={<Button to="/home">Back to Home</Button>} />
       </Screen>
     );
+  const events = filterEvents(d.events, filter);
+  const nFilters = (filter.status !== 'all' ? 1 : 0) + (filter.from || filter.to ? 1 : 0);
   return (
     <Screen title="Kisani Didi details" backTo="/home">
       <PageTitle kicker="Kisani Didi details" title={d.name} />
@@ -76,7 +78,7 @@ export default function DidiDetail() {
               </span>
             )}
             {d.pin && (
-              <a className={s.mapLink} href={mapUrl(`${d.pin.lat},${d.pin.lng}`)} target="_blank" rel="noreferrer">
+              <a className={s.mapLink} href={mapsUrl(d.pin)} target="_blank" rel="noreferrer">
                 Open in Map
               </a>
             )}
@@ -96,50 +98,57 @@ export default function DidiDetail() {
           />
         </Section>
 
-        <Section title="Events" id="kd-ev">
+        <Section title="Events" id="kd-ev" aside={d.events.length > 0 ? <span className={s.evTools}><FilterButton count={nFilters} onClick={() => setOpen(true)} /></span> : undefined}>
           {d.events.length === 0 ? (
             <div className={s.card}>
               <p className={s.muted}>No events yet.</p>
             </div>
+          ) : events.length === 0 ? (
+            <EmptyState animation="search" title="No events match" body="Try another status or date range." action={<Button variant="secondary" onClick={() => setFilter(NO_EVENT_FILTER)}>Clear filters</Button>} compact />
           ) : (
             <ul className={s.events}>
-              {d.events.map((e) => (
-                <li key={e.id} className={s.card}>
-                  <div className={s.evTop}>
-                    <strong>{e.title}</strong>
-                    <StatusTag tone={EVENT_TONE[e.status]}>{EVENT_LABEL[e.status]}</StatusTag>
-                  </div>
-                  <div className={s.evRow}>
-                    <MapPin aria-hidden />
-                    <span>{e.location}</span>
-                    <a className={s.mapLink} href={mapUrl(e.location)} target="_blank" rel="noreferrer">
-                      Open in Map
-                    </a>
-                  </div>
-                  <div className={s.evGrid}>
-                    <span>
-                      <small>
-                        <CalendarDays aria-hidden /> Date
-                      </small>
-                      <strong>{formatDate(e.date)}</strong>
+              {events.map((e) => (
+                <li key={e.id}>
+                  <Link to={to(`/didis/${d.id}/events/${e.id}`)} className={`${s.card} ${s.evLink}`}>
+                    <span className={s.evTop}>
+                      <strong>{e.title}</strong>
+                      <StatusTag tone={EVENT_TONE[e.status]}>{EVENT_LABEL[e.status]}</StatusTag>
                     </span>
-                    <span>
-                      <small>
-                        <Clock aria-hidden /> Timings
-                      </small>
-                      <strong>
-                        {clock(e.start)} – {clock(e.end)}
-                      </strong>
+                    <span className={s.evRow}>
+                      <CalendarDays aria-hidden />
+                      <span>
+                        {formatDate(e.date)} · {clock(e.start)} – {clock(e.end)}
+                      </span>
                     </span>
-                  </div>
-                  <div className={s.evVillages}>
-                    <small>Villages</small>
-                    <span>{e.villages.join(', ')}</span>
-                  </div>
+                    <span className={s.evRow}>
+                      <MapPin aria-hidden />
+                      <span>{e.location}</span>
+                    </span>
+                    <span className={s.evMore}>
+                      View event <ChevronRight aria-hidden />
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
+          <FilterSheet open={open} onClose={() => setOpen(false)} title="Filter events" value={filter} empty={NO_EVENT_FILTER} onApply={setFilter}>
+            {(x, set) => (
+              <>
+                <FilterGroup label="Status">
+                  <FilterChip on={x.status === 'all'} onClick={() => set({ ...x, status: 'all' })}>
+                    All
+                  </FilterChip>
+                  {(['upcoming', 'completed', 'lapsed'] as const).map((st) => (
+                    <FilterChip key={st} on={x.status === st} onClick={() => set({ ...x, status: st })} count={d.events.filter((e) => e.status === st).length}>
+                      {EVENT_LABEL[st]}
+                    </FilterChip>
+                  ))}
+                </FilterGroup>
+                <DateRangeGroup label="Event date" value={{ from: x.from, to: x.to }} onChange={(r) => set({ ...x, from: r.from, to: r.to })} presets="both" />
+              </>
+            )}
+          </FilterSheet>
         </Section>
       </div>
     </Screen>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarDays, ChevronRight, Clock, Hash, MapPin, Ruler, Sprout } from 'lucide-react';
+import { CalendarDays, ChevronRight, Clock, Hash, MapPin, Plus, Ruler, Sprout } from 'lucide-react';
 import { formatDate, initials } from '@/lib/format';
 import { SearchBox } from '@/d3/ui/SearchBox';
 import { Chip, ChipRow } from '@/d3/ui/Controls';
@@ -12,10 +12,12 @@ import { EmptyState, ErrorState, SkelList, StatusTag } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
 import { MultiPickField, PickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
-import { useDidi } from '../../store';
-import { BOOKINGS, BOOKING_LABEL, BOOKING_TONE, acres, filterBookings, slotRange, type BookingFilter, type BookingStatus, type DidiBooking } from '../../data/bookings';
+import { useAccount, useBookings, useDidi } from '../../store';
+import { useNav } from '../../nav';
+import { BOOKING_LABEL, BOOKING_TONE, acres, filterBookings, slotRange, type BookingFilter, type BookingStatus, type DidiBooking } from '../../data/bookings';
 import { farmerById } from '../../data/farmers';
 import { to } from '../../paths';
+import fh from '../home/FmHome.module.css';
 import s from './Bookings.module.css';
 
 const STATUSES: BookingStatus[] = ['pending', 'approved', 'rejected', 'cancel_requested', 'cancelled', 'completed', 'expired'];
@@ -91,7 +93,10 @@ export default function Bookings() {
   const [open, setOpen] = useState(false);
   const load = useLoad('bookings');
   const empty = useDidi((st) => st.demo.empty);
-  const all = empty ? [] : BOOKINGS;
+  const bookings = useBookings();
+  const fm = useAccount() === 'farm-manager';
+  const nav = useNav();
+  const all = empty ? [] : bookings;
   const list = filterBookings(all, q, filters, farmerName);
   const n = (filters.crops?.length ? 1 : 0) + (filters.farmerId ? 1 : 0) + (filters.from || filters.to ? 1 : 0);
   const crops = [...new Set(all.map((b) => b.crop))].sort();
@@ -100,7 +105,18 @@ export default function Bookings() {
   const clear = () => (setQ(''), setFilters(NONE));
 
   return (
-    <Screen title="Bookings" variant="masthead" tabRoot>
+    <Screen
+      title="Bookings"
+      variant="masthead"
+      tabRoot
+      overlay={
+        fm && (
+          <motion.button type="button" whileTap={TAP} className={fh.fab} onClick={() => nav('/bookings/new')} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+            <Plus aria-hidden /> New booking
+          </motion.button>
+        )
+      }
+    >
       <div className={s.page}>
         <div className={s.tools}>
           <SearchRow>
@@ -142,6 +158,7 @@ export default function Bookings() {
             </motion.ul>
           </>
         )}
+        {fm && <div className={fh.fabSpace} aria-hidden />}
       </div>
 
       <FilterSheet open={open} onClose={() => setOpen(false)} title="Filter bookings" value={filters} empty={{ ...NONE, status: filters.status }} onApply={setFilters} resultCount={(d) => filterBookings(all, q, d, farmerName).length}>

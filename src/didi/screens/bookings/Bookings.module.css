@@ -414,3 +414,19 @@
   display: grid;
   gap: 12px;
 }
+
+/* New booking (Farm Manager) */
+.form {
+  display: grid;
+  gap: var(--fj3-field-gap);
+  padding: 0 var(--fj3-gutter) 32px;
+}
+.sent {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 8px 0 16px;
+  font: var(--fj3-body);
+  color: var(--fj3-fg-2);
+  text-align: center;
+}

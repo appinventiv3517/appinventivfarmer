@@ -1,12 +1,14 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { readJSON, writeJSON, removeKey } from '@/lib/storage';
 import { DIDI_PROFILE, type DidiProfile } from './data/didi';
-import { SAMPLE_TASKS, type Proof, type Task } from './data/tasks';
-import { FARMERS as BASE_FARMERS, type Farmer, type FarmerLand, type FarmerVerification, type VerifyMethod } from './data/farmers';
+import { FM_TASKS, SAMPLE_TASKS, openDraft, type Proof, type Task } from './data/tasks';
+import { FARMERS as BASE_FARMERS, TEAM_FARMERS, type Farmer, type FarmerLand, type FarmerVerification, type VerifyMethod } from './data/farmers';
 import { SAMPLE_ACCOUNTS, type BankAccount, type BankDraft } from './data/bank';
 import { withTag, type LandTag } from './data/lands';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
-import { INITIALLY_UNREAD } from './data/notifications';
+import { FM_NOTIFICATIONS, INITIALLY_UNREAD, NOTIFICATIONS } from './data/notifications';
+import { BOOKINGS, newBooking, type BookingDraft, type DidiBooking } from './data/bookings';
+import { FM_ACCOUNT, workPlace, type WorkType } from './data/fm';
 import { isoDay } from './data/dates';
 import type { AttendanceDay, CheckProof } from './data/attendance';
 
@@ -55,6 +57,8 @@ export interface DidiState {
   /** role: the role chosen before the language (see ROLES in screens/onboarding/ChooseRole). */
   session: { onboarded: boolean; signedIn: boolean; language: string; role?: string; account?: Account };
   profile: DidiProfile;
+  /** The Farm Manager's profile (same shape). */
+  fmProfile: DidiProfile;
   passwordHash: string | null;
   tasks: Task[];
   /** Today's attendance and the days recorded on this device. */
@@ -73,6 +77,8 @@ export interface DidiState {
   landTags: Record<string, LandTag>;
   /** Farmers the Farm Manager added on this phone. */
   addedFarmers: Farmer[];
+  /** Bookings the Farm Manager created on this phone. */
+  addedBookings: DidiBooking[];
   /** Prototype controls: show loading, error and empty states on demand. */
   demo: { slow: boolean; fail: boolean; empty: boolean };
   /** Sample-data version: when it changes, sample tasks are refreshed. */
@@ -80,7 +86,7 @@ export interface DidiState {
 }
 
 /** Bump when the sample tasks change shape, so returning visitors see the new ones. */
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 
 const KEY = 'kisani-urjaa:didi';
 
@@ -88,8 +94,9 @@ function initial(): DidiState {
   return {
     session: { onboarded: false, signedIn: false, language: 'en' },
     profile: DIDI_PROFILE,
+    fmProfile: FM_ACCOUNT,
     passwordHash: null,
-    tasks: SAMPLE_TASKS,
+    tasks: [...SAMPLE_TASKS, ...FM_TASKS],
     attendance: [],
     unread: INITIALLY_UNREAD,
     verification: { status: 'none', docType: '', idNumber: '', fullName: '', gender: '', dob: '' },
@@ -99,6 +106,7 @@ function initial(): DidiState {
     bankAccounts: SAMPLE_ACCOUNTS,
     landTags: {},
     addedFarmers: [],
+    addedBookings: [],
     demo: { slow: false, fail: false, empty: false },
     dataVersion: DATA_VERSION,
   };
@@ -115,7 +123,7 @@ function load(): DidiState {
     delete saved.farmerVerify;
     saved.dataVersion = DATA_VERSION;
   }
-  return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
+  return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, fmProfile: { ...base.fmProfile, ...saved.fmProfile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
 }
 
 let state: DidiState = typeof window === 'undefined' ? initial() : load();
@@ -154,12 +162,37 @@ export function useDidi<T>(selector: (s: DidiState) => T): T {
 }
 
 /** The signed-in account, kept current. */
-/** Every farmer: the ones added on this phone first, then the cluster's. */
+export const useAccount = () => useDidi(accountOf);
+
+/** The farmers the signed-in role looks after, the ones added on this phone first. The Farm Manager also sees his other Kisani Didis' farmers. */
 export const useFarmers = (): Farmer[] => {
   const added = useDidi((st) => st.addedFarmers);
-  return useMemo(() => [...added, ...BASE_FARMERS], [added]);
+  const fm = useAccount() === 'farm-manager';
+  return useMemo(() => [...added, ...BASE_FARMERS, ...(fm ? TEAM_FARMERS : [])], [added, fm]);
 };
-export const useAccount = () => useDidi(accountOf);
+/** Bookings for the signed-in role's farmers, the ones created on this phone first. */
+export const useBookings = (): DidiBooking[] => {
+  const added = useDidi((st) => st.addedBookings);
+  const farmers = useFarmers();
+  return useMemo(() => [...added.filter((b) => farmers.some((f) => f.id === b.farmerId)), ...BOOKINGS], [added, farmers]);
+};
+/** The signed-in role's own tasks. */
+export const useTasks = (): Task[] => {
+  const tasks = useDidi((st) => st.tasks);
+  const fm = useAccount() === 'farm-manager';
+  return useMemo(() => tasks.filter((t) => (t.owner === 'farm-manager') === fm), [tasks, fm]);
+};
+/** The signed-in person's profile. */
+export const useProfile = (): DidiProfile => useDidi((st) => (accountOf(st) === 'farm-manager' ? st.fmProfile : st.profile));
+/** Notifications for the signed-in role, and which are unread. */
+export function useNotifications() {
+  const fm = useAccount() === 'farm-manager';
+  const all = useDidi((st) => st.unread);
+  const list = fm ? FM_NOTIFICATIONS : NOTIFICATIONS;
+  return { list, unread: useMemo(() => all.filter((id) => list.some((n) => n.id === id)), [all, list]) };
+}
+/** "Sumita Kumari (KD)" or "Rahul Deshmukh (FM)", for records of who did something. */
+const actor = (s: DidiState) => (accountOf(s) === 'farm-manager' ? `${s.fmProfile.name} (FM)` : `${s.profile.name} (KD)`);
 
 const updateTask = (id: string, fn: (t: Task) => Task) => set((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? fn(t) : t)) }));
 const stamp = () => Math.random().toString(36).slice(2, 8);
@@ -171,7 +204,7 @@ export const didi = {
   signIn: (account: Account = 'kisani-didi') => set((s) => ({ ...s, session: { ...s.session, onboarded: true, signedIn: true, account } })),
   signOut: () => set((s) => ({ ...s, session: { ...s.session, signedIn: false } })),
   setPasswordHash: (passwordHash: string) => set((s) => ({ ...s, passwordHash })),
-  saveProfile: (p: Partial<DidiProfile>) => set((s) => ({ ...s, profile: { ...s.profile, ...p } })),
+  saveProfile: (p: Partial<DidiProfile>) => set((s) => (accountOf(s) === 'farm-manager' ? { ...s, fmProfile: { ...s.fmProfile, ...p } } : { ...s, profile: { ...s.profile, ...p } })),
   setText: (text: TextSize) => set((s) => ({ ...s, prefs: { ...s.prefs, text } })),
   setNotifications: (notifications: boolean) => set((s) => ({ ...s, prefs: { ...s.prefs, notifications } })),
   setDemo: (demo: Partial<DidiState['demo']>) => set((s) => ({ ...s, demo: { ...s.demo, ...demo } })),
@@ -183,6 +216,23 @@ export const didi = {
   saveProgress: (id: string, done: number, note: string, proofs: Proof[]) =>
     // A rejected task stays rejected while the Didi works on it, until she resubmits.
     updateTask(id, (t) => ({ ...t, done, draftNote: '', status: t.status === 'pending' ? 'in_progress' : t.status, submissions: [...t.submissions, { id: stamp(), at: new Date().toISOString(), count: done, note, proofs, kind: 'progress' }] })),
+  /**
+   * Farm Manager: progress stays one editable entry until it is submitted, so
+   * saving again changes it instead of adding another update.
+   */
+  saveDraft: (id: string, done: number, note: string, proofs: Proof[]) =>
+    updateTask(id, (t) => {
+      const draft = openDraft(t);
+      const entry = { id: draft?.id ?? stamp(), at: new Date().toISOString(), count: done, note, proofs, kind: 'progress' as const };
+      return { ...t, done, status: t.status === 'pending' ? 'in_progress' : t.status, submissions: [...(draft ? t.submissions.slice(0, -1) : t.submissions), entry] };
+    }),
+  submitDraft: (id: string, done: number, note: string, proofs: Proof[]) => {
+    updateTask(id, (t) => (openDraft(t) ? { ...t, submissions: t.submissions.slice(0, -1) } : t));
+    didi.submitForReview(id, done, note, proofs);
+  },
+  /** Farm Manager: opens a lapsed task again with a new due date. Work already done is kept. */
+  reopenTask: (id: string, dueOn: string, reason: string) =>
+    updateTask(id, (t) => (t.status === 'lapsed' ? { ...t, status: t.submissions.length ? 'in_progress' : 'pending', dueOn: new Date(`${dueOn}T18:00:00`).toISOString(), reopened: { at: new Date().toISOString(), reason, previousDueOn: t.dueOn } } : t)),
   submitForReview: (id: string, done: number, note: string, proofs: Proof[]) =>
     updateTask(id, (t) => {
       const again = t.submissions.some((x) => x.outcome === 'rejected');
@@ -206,7 +256,7 @@ export const didi = {
   /* ---------- Land geo-tagging ---------- */
   /** Saves a location pin (no shape) or a drawn boundary for a farmer's land. */
   tagLand: (farmerId: string, landId: string, tag: Omit<LandTag, 'taggedOn' | 'by'>) =>
-    set((s) => ({ ...s, landTags: { ...s.landTags, [`${farmerId}:${landId}`]: { ...tag, taggedOn: new Date().toISOString(), by: `${s.profile.name} (KD)` } } })),
+    set((s) => ({ ...s, landTags: { ...s.landTags, [`${farmerId}:${landId}`]: { ...tag, taggedOn: new Date().toISOString(), by: actor(s) } } })),
 
   /* ---------- Bank accounts ---------- */
   /** Adds an account; the first one, or one marked primary, becomes the primary account. Returns its ID. */
@@ -234,7 +284,7 @@ export const didi = {
     const now = new Date().toISOString();
     set((s) => {
       const no = s.collection.filter((c) => c.farmerId === farmerId).length + 1;
-      return { ...s, collection: [...s.collection, { id, no, farmerId, landId, startedAt: now, steps: { land_prep: { entries: firstStep, submittedAt: now, updatedAt: now, updatedBy: `${s.profile.name} (KD)` } } }] };
+      return { ...s, collection: [...s.collection, { id, no, farmerId, landId, startedAt: now, steps: { land_prep: { entries: firstStep, submittedAt: now, updatedAt: now, updatedBy: actor(s) } } }] };
     });
     return id;
   },
@@ -246,9 +296,17 @@ export const didi = {
         if (c.id !== cycleId) return c;
         const now = new Date().toISOString();
         const prev = c.steps[step];
-        return { ...c, steps: { ...c.steps, [step]: { entries, submittedAt: prev?.submittedAt ?? now, updatedAt: now, updatedBy: `${s.profile.name} (KD)` } } };
+        return { ...c, steps: { ...c.steps, [step]: { entries, submittedAt: prev?.submittedAt ?? now, updatedAt: now, updatedBy: actor(s) } } };
       }),
     })),
+
+  /* ---------- Bookings ---------- */
+  /** Farm Manager: books straw clearing for a farmer. Returns the booking ID. */
+  createBooking: (d: BookingDraft): string => {
+    const b = newBooking(d, [...state.addedBookings, ...BOOKINGS], 'Farm Manager');
+    set((s) => ({ ...s, addedBookings: [b, ...s.addedBookings] }));
+    return b.id;
+  },
 
   /** Farm Manager: a farmer registered with Add Farmer. */
   addFarmer: (f: Farmer) => set((s) => ({ ...s, addedFarmers: [f, ...s.addedFarmers.filter((x) => x.id !== f.id)] })),
@@ -256,9 +314,15 @@ export const didi = {
   /* ---------- Farmer verification ---------- */
   /** The Didi verifies a farmer herself, in person or by phone. */
   verifyFarmer: (id: string, method: VerifyMethod, remarks: string) =>
-    set((s) => ({ ...s, farmerVerify: { ...s.farmerVerify, [id]: { status: 'verified', method, remarks: remarks || undefined, verifiedOn: new Date().toISOString(), verifiedBy: `${s.profile.name} (KD)` } } })),
+    set((s) => ({ ...s, farmerVerify: { ...s.farmerVerify, [id]: { status: 'verified', method, remarks: remarks || undefined, verifiedOn: new Date().toISOString(), verifiedBy: actor(s) } } })),
 
   /* ---------- Attendance ---------- */
+  /** Farm Manager check-in: the work type (and mandal on deputation) stands in for the place. */
+  checkInFm: (workType: WorkType, mandal: string | undefined, proof: CheckProof) => {
+    const date = isoDay(new Date());
+    didi.checkIn(workPlace(workType, mandal), proof);
+    set((s) => ({ ...s, attendance: s.attendance.map((d) => (d.date === date && !d.out ? { ...d, workType, mandal, km: proof.km } : d)) }));
+  },
   checkIn: (place: string, proof: CheckProof) =>
     set((s) => {
       const date = isoDay(new Date());

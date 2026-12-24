@@ -10,7 +10,7 @@ import { SWAP } from '@/d3/motion/tokens';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { Facts, Ring, Section } from '../../ui/Kit';
-import { didi, useDidi } from '../../store';
+import { didi, useAccount, useDidi, useProfile } from '../../store';
 import type { DidiProfile } from '../../data/didi';
 import { profilePct } from './profileCompletion';
 import s from './Profile.module.css';
@@ -19,19 +19,14 @@ import { isoDay } from '../../data/dates';
 import { PickField } from '../../ui/PickField';
 import { PhotoSource } from '../../ui/PhotoSource';
 import { EDUCATION } from '../../data/places';
-import { useAccount } from '../../store';
-import FmMyProfile from '../fm/FmMyProfile';
 
 type Errors = Partial<Record<keyof DidiProfile, string | null>>;
 
-/** My profile for the signed-in role. */
+/** My profile, the same screen for both roles. The Farm Manager has no farm manager of his own to show. */
 export default function MyProfile() {
-  return useAccount() === 'farm-manager' ? <FmMyProfile /> : <DidiMyProfile />;
-}
-
-function DidiMyProfile() {
+  const fm = useAccount() === 'farm-manager';
   const toast = useToast();
-  const p = useDidi((st) => st.profile);
+  const p = useProfile();
   const v = useDidi((st) => st.verification);
   const [edit, setEdit] = useState(false);
   const [form, setForm] = useState(p);
@@ -193,20 +188,22 @@ function DidiMyProfile() {
                   ))}
                 </dl>
               </Section>
-              <Section title="Farm manager" id="pfm">
-                <div className={s.managerCard}>
-                  <span className={s.managerIcon} aria-hidden>
-                    <UserCog />
-                  </span>
-                  <span className={s.managerText}>
-                    <strong>{p.farmManager.name}</strong>
-                    <small>{formatPhone(p.farmManager.phone)}</small>
-                  </span>
-                  <Button size="sm" variant="secondary" href={`tel:${p.farmManager.phone}`} icon={<Phone aria-hidden />}>
-                    Call
-                  </Button>
-                </div>
-              </Section>
+              {!fm && (
+                <Section title="Farm manager" id="pfm">
+                  <div className={s.managerCard}>
+                    <span className={s.managerIcon} aria-hidden>
+                      <UserCog />
+                    </span>
+                    <span className={s.managerText}>
+                      <strong>{p.farmManager.name}</strong>
+                      <small>{formatPhone(p.farmManager.phone)}</small>
+                    </span>
+                    <Button size="sm" variant="secondary" href={`tel:${p.farmManager.phone}`} icon={<Phone aria-hidden />}>
+                      Call
+                    </Button>
+                  </div>
+                </Section>
+              )}
               <Section title="Work area" id="pa">
                 <Facts
                   items={[

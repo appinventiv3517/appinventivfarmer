@@ -5,7 +5,7 @@ import { formatDate } from '@/lib/format';
 import { TAP } from '@/d3/motion/tokens';
 import { StatusTag } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
-import { STATUS_LABEL, STATUS_TONE, TASK_TYPE_LABEL, completedOn, progressOf, taskType, type Task } from '../../data/tasks';
+import { STATUS_LABEL, STATUS_TONE, TASK_TYPE_LABEL, completedOn, progressOf, scoreOf, taskType, type Task } from '../../data/tasks';
 import { dayDiff } from '../../data/dates';
 import { to } from '../../paths';
 import s from './Tasks.module.css';
@@ -23,6 +23,8 @@ export function dueLabel(iso: string): string {
 export function TaskCard({ task }: { task: Task }) {
   const pct = progressOf(task);
   const type = taskType(task);
+  const fm = task.owner === 'farm-manager';
+  const score = scoreOf(task);
   const closed = task.status === 'approved' || task.status === 'lapsed';
   const d = dayDiff(task.dueOn);
   const waiting = task.status === 'in_review' || task.status === 'resubmitted';
@@ -34,10 +36,13 @@ export function TaskCard({ task }: { task: Task }) {
       <Link to={to(`/tasks/${task.id}`)} className={s.card}>
         <span className={s.cardTop}>
           <span className={s.typeRow}>
-            <span className={`${s.typeBadge} ${type === 'event' ? s.typeEvent : ''}`}>
-              {type === 'event' ? <CalendarDays aria-hidden /> : <ClipboardList aria-hidden />}
-              {TASK_TYPE_LABEL[type]}
-            </span>
+            {/* The Farm Manager has tasks only, so no Task / Event badge. */}
+            {!fm && (
+              <span className={`${s.typeBadge} ${type === 'event' ? s.typeEvent : ''}`}>
+                {type === 'event' ? <CalendarDays aria-hidden /> : <ClipboardList aria-hidden />}
+                {TASK_TYPE_LABEL[type]}
+              </span>
+            )}
             {!(type === 'event' && task.category === 'Events') && <span className={s.category}>{task.category}</span>}
           </span>
           <StatusTag tone={STATUS_TONE[task.status]}>{STATUS_LABEL[task.status]}</StatusTag>
@@ -50,6 +55,16 @@ export function TaskCard({ task }: { task: Task }) {
             {task.done}/{task.target} {task.unit}
           </span>
         </span>
+        {fm && (
+          <span className={s.targets}>
+            <span>
+              Target <strong>{task.target} {task.unit}</strong>
+            </span>
+            <span>
+              Score <strong>{score !== undefined ? `${score} / 10` : 'Not scored yet'}</strong>
+            </span>
+          </span>
+        )}
         <span className={s.dates}>
           <span>
             <CalendarPlus aria-hidden /> Assigned {formatDate(task.assignedOn, 'short')}
