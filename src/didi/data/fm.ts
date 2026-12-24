@@ -1,6 +1,7 @@
 import { DIDI_PROFILE, type DidiProfile } from './didi';
 import type { Farmer } from './farmers';
 import { isoDay } from './dates';
+import type { DidiEvent } from './events';
 
 /*
  * The Farm Manager role. The demo Farm Manager is Rahul Deshmukh, the same
@@ -60,18 +61,6 @@ export const WORK_TYPES: WorkType[] = ['On designated', 'On deputation'];
 export const DEPUTATION_MANDALS = ['Buldhana', 'Chikhli', 'Deulgaon Raja', 'Jalgaon Jamod', 'Khamgaon', 'Lonar', 'Malkapur', 'Mehkar', 'Motala', 'Nandura', 'Sangrampur', 'Shegaon', 'Sindkhed Raja'];
 export const workPlace = (type: WorkType, mandal?: string) => (type === 'On deputation' && mandal ? `${type} · ${mandal}` : type);
 
-export interface DidiEvent {
-  id: string;
-  title: string;
-  /** Upcoming, Completed or Lapsed (date passed without being closed). */
-  status: 'upcoming' | 'completed' | 'lapsed';
-  location: string;
-  date: string;
-  start: string;
-  end: string;
-  villages: string[];
-}
-
 /** A Kisani Didi who reports to the Farm Manager. */
 export interface ManagedDidi {
   id: string;
@@ -108,11 +97,8 @@ export const MANAGED_DIDIS: ManagedDidi[] = [
     address: 'Near Gram Panchayat office, Ratanpur',
     pin: { lat: 20.5301, lng: 76.1812 },
     completion: 100,
-    events: [
-      { id: 'ev1', title: 'Farmer awareness camp', status: 'upcoming', location: 'Gram Panchayat hall, Ratanpur, Buldhana 443001', date: day(3), start: '10:30', end: '13:00', villages: ['Ratanpur', 'Dhad', 'Sakegaon'] },
-      { id: 'ev2', title: 'Kisan Samriddhi session', status: 'completed', location: 'Krishi Vigyan Kendra, Buldhana 443001', date: day(-19), start: '15:30', end: '18:10', villages: ['Ratanpur', 'Dhad'] },
-      { id: 'ev3', title: 'Residue management demo', status: 'lapsed', location: 'Field 4, Dhad, Buldhana 443106', date: day(-6), start: '16:59', end: '17:57', villages: ['Dhad'] },
-    ],
+    // Hers come from the store, so events she creates show here too (useEventsOf).
+    events: [],
   },
   {
     id: 'KD00007',
@@ -147,10 +133,3 @@ export const MANAGED_DIDIS: ManagedDidi[] = [
 
 /** The Kisani Didi a farmer belongs to. The demo cluster's farmers are all Sumita's. */
 export const didiOf = (f?: Pick<Farmer, 'didiId'>): ManagedDidi => MANAGED_DIDIS.find((d) => d.id === f?.didiId) ?? MANAGED_DIDIS[0];
-
-export type EventFilter = { status: DidiEvent['status'] | 'all'; from?: string; to?: string };
-export const NO_EVENT_FILTER: EventFilter = { status: 'all' };
-export const filterEvents = (list: DidiEvent[], f: EventFilter) => list.filter((e) => (f.status === 'all' || e.status === f.status) && (!f.from || e.date >= f.from) && (!f.to || e.date <= f.to)).sort((a, b) => b.date.localeCompare(a.date));
-
-export const EVENT_LABEL = { upcoming: 'Upcoming', completed: 'Completed', lapsed: 'Lapsed' } as const;
-export const EVENT_TONE = { upcoming: 'info', completed: 'success', lapsed: 'warning' } as const;

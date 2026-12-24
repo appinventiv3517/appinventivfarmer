@@ -1,109 +1,74 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { AlertTriangle, ClipboardList, Clock, History, Info, PenLine, Play, Plus, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CalendarPlus, ChevronRight, ClipboardList, Clock, Info, PenLine, Plus, RotateCcw, Send, ShieldCheck } from 'lucide-react';
 import { formatDate, formatDateTime } from '@/lib/format';
-import { Sheet } from '@/d3/ui/Sheet';
-import { useToast } from '@/d3/ui/Toast';
-import { SPRING_SOFT } from '@/d3/motion/tokens';
-import { Screen, PageTitle } from '../../layout/Screen';
+import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { Note, StatusTag } from '../../ui/Blocks';
-import { Facts, Ring, Section } from '../../ui/Kit';
+import { Section } from '../../ui/Kit';
 import { didi, useDidi } from '../../store';
-import { STATUS_EXPLAIN, STATUS_LABEL, STATUS_TONE, actionsFor, completedOn, lastReview, openDraft, progressOf, scoreOf } from '../../data/tasks';
+import { STATUS_EXPLAIN, actionsFor, graceEnds, lastReview, openDraft, taskType } from '../../data/tasks';
+import { EVENT_LABEL, EVENT_TONE } from '../../data/events';
 import { to } from '../../paths';
-import { dueLabel } from './TaskCard';
-import { ReopenSheet } from './ReopenSheet';
+import { SubmitSheet } from './SubmitSheet';
+import { TaskFacts, TaskHead } from './TaskHead';
 import s from './Tasks.module.css';
 
+/**
+ * Task details, as in the live apps. One action at a time: add progress (or
+ * create an event, for a Kisani Didi's event tasks), then submit what was
+ * saved. The Farm Manager's saved progress stays editable until then.
+ */
 export default function TaskDetail() {
   const { id = '' } = useParams();
   const task = useDidi((st) => st.tasks.find((t) => t.id === id));
-  const toast = useToast();
-  const [starting, setStarting] = useState(false);
-  const [reopening, setReopening] = useState(false);
+  const allEvents = useDidi((st) => st.events);
+  const [submitting, setSubmitting] = useState(false);
   if (!task) return <Navigate to={to('/tasks')} replace />;
 
-  const pct = progressOf(task);
   const fm = task.owner === 'farm-manager';
-  const act = actionsFor(task.status, fm);
-  const draft = fm ? openDraft(task) : undefined;
+  const act = actionsFor(task);
+  const draft = openDraft(task);
   const review = lastReview(task);
-  const score = scoreOf(task);
-  const done = completedOn(task);
   const waiting = task.status === 'in_review' || task.status === 'resubmitted';
   const sent = [...task.submissions].reverse().find((x) => x.kind === 'review');
-  const closed = task.status === 'approved' || task.status === 'lapsed';
+  const events = allEvents.filter((e) => e.taskId === task.id).sort((a, b) => b.date.localeCompare(a.date));
+  const form = `/tasks/${task.id}/progress`;
+  const last = task.submissions[task.submissions.length - 1];
 
-  const progressLink = `/tasks/${task.id}/history`;
-  const footer = act.start ? (
-    <Button size="lg" block icon={<Play aria-hidden />} onClick={() => setStarting(true)}>
-      Start task
+  const footer = act.createEvent ? (
+    <Button size="lg" block icon={<CalendarPlus aria-hidden />} to={`/tasks/${task.id}/events/new`}>
+      Create event
     </Button>
-  ) : fm && task.status === 'pending' ? (
-    <Button size="lg" block icon={<Plus aria-hidden />} to={`/tasks/${task.id}/progress`}>
+  ) : act.submit ? (
+    <div className="fj3-stack" style={{ ['--gap' as string]: '8px' }}>
+      <Button size="lg" block icon={<Send aria-hidden />} onClick={() => setSubmitting(true)}>
+        Submit for approval
+      </Button>
+      <Button size="lg" block variant="secondary" icon={fm ? <PenLine aria-hidden /> : <Plus aria-hidden />} to={form}>
+        {fm ? 'Edit progress' : 'Add progress'}
+      </Button>
+    </div>
+  ) : act.addProgress ? (
+    <Button size="lg" block icon={<Plus aria-hidden />} to={form}>
       Add progress
     </Button>
-  ) : act.addProgress ? (
-    <div className={s.footRow}>
-      <Button size="lg" variant="secondary" icon={<History aria-hidden />} to={progressLink} aria-label="Progress details" />
-      <Button size="lg" block icon={draft ? <PenLine aria-hidden /> : <Plus aria-hidden />} to={`/tasks/${task.id}/progress`}>
-        {draft ? 'Edit progress' : 'Add progress'}
-      </Button>
-    </div>
   ) : act.resubmit ? (
-    <div className={s.footRow}>
-      <Button size="lg" variant="secondary" icon={<History aria-hidden />} to={progressLink} aria-label="Progress details" />
-      <Button size="lg" block icon={<RotateCcw aria-hidden />} to={`/tasks/${task.id}/progress`}>
-        Resubmit
-      </Button>
-    </div>
-  ) : act.reopen ? (
-    <div className={s.footRow}>
-      <Button size="lg" variant="secondary" icon={<History aria-hidden />} to={progressLink} aria-label="Progress details" />
-      <Button size="lg" block icon={<RotateCcw aria-hidden />} onClick={() => setReopening(true)}>
-        Reopen task
-      </Button>
-    </div>
-  ) : (
-    <Button size="lg" block variant="secondary" icon={<History aria-hidden />} to={progressLink}>
-      View progress details
+    <Button size="lg" block icon={<RotateCcw aria-hidden />} to={form}>
+      Resubmit
     </Button>
-  );
+  ) : act.reopen ? (
+    <Button size="lg" block icon={<RotateCcw aria-hidden />} to={form}>
+      Reopen and add progress
+    </Button>
+  ) : undefined;
 
   return (
-    <Screen title={task.title} backTo="/tasks" footer={footer}>
-      <PageTitle kicker={`${task.category} · ${task.id}`} title={task.title} deck={task.summary} />
+    <Screen title="Task details" backTo="/tasks" footer={footer}>
       <div className={s.detail}>
-        <motion.div className={s.statusCard} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={SPRING_SOFT}>
-          <Ring value={pct} size={88} stroke={8} label={`${pct}% of target done`} tone={task.status === 'approved' ? 'green' : 'clay'} />
-          <div className={s.statusText}>
-            <StatusTag tone={STATUS_TONE[task.status]} size="lg">
-              {STATUS_LABEL[task.status]}
-            </StatusTag>
-            <strong className="didi-num">
-              {task.done} of {task.target} {task.unit}
-            </strong>
-            <span>{closed ? (done ? `Completed ${formatDate(done, 'medium')}` : `Due was ${formatDate(task.dueOn, 'medium')}`) : waiting ? `Due ${formatDate(task.dueOn, 'medium')}` : dueLabel(task.dueOn)}</span>
-          </div>
-        </motion.div>
-        <p className={s.explain}>{fm && task.status === 'pending' ? 'Assigned to you. Add progress when you begin the work.' : draft && task.status === 'in_progress' ? 'You can change your progress until you submit it.' : STATUS_EXPLAIN[task.status]}</p>
-
-        <div className={s.kpis}>
-          <span>
-            <small>{done ? 'Completed' : 'Due'}</small>
-            <strong className="didi-num">{formatDate(done ?? task.dueOn, 'short')}</strong>
-          </span>
-          <span>
-            <small>Score</small>
-            <strong className="didi-num">{score !== undefined ? `${score} / 10` : '—'}</strong>
-          </span>
-          <span>
-            <small>Updates</small>
-            <strong className="didi-num">{task.submissions.length}</strong>
-          </span>
-        </div>
+        <TaskHead task={task} />
+        <TaskFacts task={task} />
+        {(waiting || task.status === 'approved' || task.status === 'lapsed') ? null : <p className={s.explain}>{fm && act.submit ? 'You can change your progress until you submit it.' : act.createEvent ? 'Create events for this task and invite farmers to them.' : STATUS_EXPLAIN[task.status]}</p>}
 
         {task.status === 'rejected' && review && (
           <Note tone="danger" icon={<AlertTriangle aria-hidden />} title="Rejected · returned for changes">
@@ -122,13 +87,17 @@ export default function TaskDetail() {
           </Note>
         )}
         {task.status === 'lapsed' && (
-          <Note tone="neutral" icon={<Clock aria-hidden />} title="Lapsed">
-            The due date passed before this task was submitted. {fm ? 'Reopen it with a new due date to carry on.' : 'It can’t be changed now.'}
+          <Note tone="neutral" icon={<Clock aria-hidden />} title={`Lapsed on ${formatDate(task.dueOn, 'medium')}`}>
+            {act.reopen
+              ? `You can still add progress and submit it until ${formatDate(graceEnds(task), 'medium')}.`
+              : fm
+                ? 'The 7-day grace period has expired. You can no longer add progress or submit this task.'
+                : 'The due date passed before this task was submitted. It can’t be changed now.'}
           </Note>
         )}
-        {task.reopened && !closed && (
-          <Note tone="info" icon={<RotateCcw aria-hidden />} title={`Reopened on ${formatDate(task.reopened.at, 'medium')}`}>
-            Was due {formatDate(task.reopened.previousDueOn, 'medium')}. {task.reopened.reason}
+        {task.reopenedOn && task.status === 'in_progress' && (
+          <Note tone="info" icon={<RotateCcw aria-hidden />} title={`Reopened on ${formatDate(task.reopenedOn, 'medium')}`}>
+            Submit it by {formatDate(graceEnds(task), 'medium')}, when its grace period ends.
           </Note>
         )}
         {task.adminNote && (
@@ -137,51 +106,40 @@ export default function TaskDetail() {
           </Note>
         )}
 
-        <Section title="Task details" id="td">
-          <Facts
-            items={[
-              { label: 'Assigned on', value: formatDate(task.assignedOn, 'medium') },
-              { label: 'Due on', value: formatDate(task.dueOn, 'medium') },
-              ...(done ? [{ label: 'Completed on', value: formatDate(done, 'medium') }] : []),
-              { label: 'Total target', value: `${task.target} ${task.unit}` },
-              { label: 'Target completed', value: `${task.done} ${task.unit} (${pct}%)` },
-              { label: 'Score', value: score !== undefined ? `${score} / 10` : 'Not scored yet' },
-              { label: 'Assigned by', value: task.assignedBy },
-            ]}
-          />
-        </Section>
+        {taskType(task) === 'event' && events.length > 0 && (
+          <Section title="Event details" id="ted">
+            <ul className={s.eventList}>
+              {events.map((e) => (
+                <li key={e.id}>
+                  <Link to={to(`/tasks/${task.id}/events/${e.id}`)} className={s.eventRow}>
+                    <span>
+                      <strong>{e.title}</strong>
+                      <small>{formatDate(`${e.date}T00:00`, 'medium')}</small>
+                    </span>
+                    <StatusTag tone={EVENT_TONE[e.status]}>{EVENT_LABEL[e.status]}</StatusTag>
+                    <ChevronRight aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
-        <Section title="Progress" id="ph">
-          <Link to={to(progressLink)} className={s.historyLink}>
-            <ClipboardList aria-hidden />
-            <span>
-              <strong>Progress details</strong>
-              <small>{task.submissions.length ? `${task.submissions.length} ${task.submissions.length === 1 ? 'update' : 'updates'} · last ${formatDate(task.submissions[task.submissions.length - 1].at, 'short')}` : 'No updates yet'}</small>
-            </span>
-          </Link>
-        </Section>
-
+        {last && (
+          <Section title="Progress" id="ph">
+            <Link to={to(`/tasks/${task.id}/history`)} className={s.historyLink}>
+              <ClipboardList aria-hidden />
+              <span>
+                <strong>Progress details</strong>
+                <small>
+                  {task.submissions.length} {task.submissions.length === 1 ? 'update' : 'updates'} · last {formatDate(last.at, 'short')}
+                </small>
+              </span>
+            </Link>
+          </Section>
+        )}
       </div>
-
-      <Sheet
-        open={starting}
-        onClose={() => setStarting(false)}
-        variant="dialog"
-        icon={<Play aria-hidden />}
-        title="Start this task?"
-        description={`It moves to In progress, and you can add progress as you work. Due ${formatDate(task.dueOn, 'medium')}.`}
-        footer={
-          <div className="fj3-stack" style={{ ['--gap' as string]: '8px' }}>
-            <Button block onClick={() => (didi.startTask(task.id), setStarting(false), toast({ message: 'Task started. It’s now in progress.', tone: 'success' }))}>
-              Start task
-            </Button>
-            <Button block variant="ghost" onClick={() => setStarting(false)}>
-              Not now
-            </Button>
-          </div>
-        }
-      />
-      <ReopenSheet task={task} open={reopening} onClose={() => setReopening(false)} />
+      <SubmitSheet task={task} done={draft?.count ?? task.done} open={submitting} onClose={() => setSubmitting(false)} onSubmit={() => didi.submitSaved(task.id)} />
     </Screen>
   );
 }

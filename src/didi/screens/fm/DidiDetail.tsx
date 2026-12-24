@@ -7,7 +7,9 @@ import { Button } from '../../ui/Button';
 import { EmptyState, StatusTag } from '../../ui/Blocks';
 import { Bar, Facts, Section } from '../../ui/Kit';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
-import { EVENT_LABEL, EVENT_TONE, MANAGED_DIDIS, NO_EVENT_FILTER, filterEvents, type EventFilter } from '../../data/fm';
+import { MANAGED_DIDIS } from '../../data/fm';
+import { EVENT_LABEL, EVENT_TONE, NO_EVENT_FILTER, filterEvents, type EventFilter } from '../../data/events';
+import { useEventsOf } from '../../store';
 import { clock } from '../../data/bookings';
 import { mapsUrl } from '../../data/lands';
 import { to } from '../../paths';
@@ -17,6 +19,7 @@ import s from './Fm.module.css';
 export default function DidiDetail() {
   const { id } = useParams();
   const d = MANAGED_DIDIS.find((x) => x.id === id);
+  const allEvents = useEventsOf(id ?? '');
   const [filter, setFilter] = useState<EventFilter>(NO_EVENT_FILTER);
   const [open, setOpen] = useState(false);
   if (!d)
@@ -25,7 +28,7 @@ export default function DidiDetail() {
         <EmptyState title="Kisani Didi not found" body="She may have moved to another farm manager." action={<Button to="/home">Back to Home</Button>} />
       </Screen>
     );
-  const events = filterEvents(d.events, filter);
+  const events = filterEvents(allEvents, filter);
   const nFilters = (filter.status !== 'all' ? 1 : 0) + (filter.from || filter.to ? 1 : 0);
   return (
     <Screen title="Kisani Didi details" backTo="/home">
@@ -98,8 +101,8 @@ export default function DidiDetail() {
           />
         </Section>
 
-        <Section title="Events" id="kd-ev" aside={d.events.length > 0 ? <span className={s.evTools}><FilterButton count={nFilters} onClick={() => setOpen(true)} /></span> : undefined}>
-          {d.events.length === 0 ? (
+        <Section title="Events" id="kd-ev" aside={allEvents.length > 0 ? <span className={s.evTools}><FilterButton count={nFilters} onClick={() => setOpen(true)} /></span> : undefined}>
+          {allEvents.length === 0 ? (
             <div className={s.card}>
               <p className={s.muted}>No events yet.</p>
             </div>
@@ -122,7 +125,7 @@ export default function DidiDetail() {
                     </span>
                     <span className={s.evRow}>
                       <MapPin aria-hidden />
-                      <span>{e.location}</span>
+                      <span>{e.location || 'Location not added'}</span>
                     </span>
                     <span className={s.evMore}>
                       View event <ChevronRight aria-hidden />
@@ -139,8 +142,8 @@ export default function DidiDetail() {
                   <FilterChip on={x.status === 'all'} onClick={() => set({ ...x, status: 'all' })}>
                     All
                   </FilterChip>
-                  {(['upcoming', 'completed', 'lapsed'] as const).map((st) => (
-                    <FilterChip key={st} on={x.status === st} onClick={() => set({ ...x, status: st })} count={d.events.filter((e) => e.status === st).length}>
+                  {(['upcoming', 'completed', 'lapsed', 'cancelled'] as const).map((st) => (
+                    <FilterChip key={st} on={x.status === st} onClick={() => set({ ...x, status: st })} count={allEvents.filter((e) => e.status === st).length}>
                       {EVENT_LABEL[st]}
                     </FilterChip>
                   ))}

@@ -16,7 +16,7 @@ import s from './Tasks.module.css';
 
 const EMPTY: Record<TaskTab, { title: string; body: string }> = {
   pending: { title: 'No pending tasks', body: 'New tasks from Kisani Urjaa will appear here.' },
-  progress: { title: 'Nothing in progress', body: 'Start a task from Pending to see it here.' },
+  progress: { title: 'Nothing in progress', body: 'Add progress to a pending task to see it here.' },
   closed: { title: 'No closed tasks yet', body: 'Approved and lapsed tasks are kept here.' },
 };
 
@@ -24,7 +24,7 @@ const EMPTY: Record<TaskTab, { title: string; body: string }> = {
 const TAB_STATUSES: Record<TaskTab, TaskStatus[]> = {
   pending: ['pending'],
   progress: ['in_progress', 'in_review', 'rejected', 'resubmitted'],
-  closed: ['approved', 'lapsed'],
+  closed: ['approved', 'lapsed', 'removed'],
 };
 
 type TaskFilters = { status: TaskStatus | 'all'; from?: string; to?: string };
@@ -81,7 +81,7 @@ export default function Tasks() {
               ) : count ? (
                 <EmptyState animation="search" title="No tasks match" body="Try another status or date range." action={<Button variant="secondary" onClick={() => setFilters(NONE)}>Clear filters</Button>} compact />
               ) : (
-                <EmptyState animation="records" title={EMPTY[tab].title} body={fm && tab === 'progress' ? 'Add progress to a pending task to see it here.' : EMPTY[tab].body} compact />
+                <EmptyState animation="records" title={EMPTY[tab].title} body={EMPTY[tab].body} compact />
               )}
             </motion.div>
           </AnimatePresence>
@@ -96,7 +96,7 @@ export default function Tasks() {
                 <FilterChip on={d.status === 'all'} onClick={() => set({ ...d, status: 'all' })}>
                   All
                 </FilterChip>
-                {TAB_STATUSES[tab].map((st) => (
+                {TAB_STATUSES[tab].filter((st) => !fm || st !== 'removed').map((st) => (
                   <FilterChip key={st} on={d.status === st} onClick={() => set({ ...d, status: st })} count={tasksIn(tasks, tab).filter((t) => t.status === st).length}>
                     {STATUS_LABEL[st]}
                   </FilterChip>

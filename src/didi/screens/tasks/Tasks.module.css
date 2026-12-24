@@ -92,27 +92,6 @@
 .detail > :not(section) {
   margin-inline: var(--fj3-gutter);
 }
-.statusCard {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 18px;
-  border-radius: var(--r-xl);
-  background: var(--fj3-surface);
-  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
-}
-.statusText {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-}
-.statusText strong {
-  font: var(--fj3-heading);
-}
-.statusText span:last-child {
-  font: var(--fj3-small);
-  color: var(--fj3-fg-2);
-}
 .description {
   font: var(--fj3-body);
   color: var(--fj3-fg-2);
@@ -143,11 +122,6 @@
   margin-bottom: 8px;
   font: var(--fj3-label);
 }
-.footRow {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px;
-}
 .historyLink {
   display: flex;
   align-items: center;
@@ -177,15 +151,6 @@
 }
 
 /* ---------- Proofs ---------- */
-.proofs {
-  display: grid;
-  gap: 12px;
-}
-.addRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
 .addProof {
   display: flex;
   flex-direction: column;
@@ -395,58 +360,8 @@
   font: var(--fj3-small);
   color: var(--fj3-fg-2);
 }
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.kpis > span {
-  display: grid;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: var(--r-lg);
-  background: var(--fj3-surface-2);
-}
-.kpis small {
-  font: var(--fj3-caption);
-  font-weight: 500;
-  color: var(--fj3-fg-2);
-}
-.kpis strong {
-  font: var(--fj3-sub);
-}
-.demoBox {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--r-lg);
-  border: 1px dashed var(--fj3-line-strong);
-}
-.demoBox p {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: var(--fj3-caption);
-  font-weight: 500;
-  color: var(--fj3-fg-2);
-}
-.demoBox svg {
-  width: 16px;
-  height: 16px;
-}
 
 /* Add progress */
-.liveBar {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-}
-.liveBar > span {
-  font: 700 0.875rem/1 var(--font);
-  color: var(--fj3-fg-2);
-}
 .fieldHint {
   margin-bottom: 12px;
   font: var(--fj3-small);
@@ -499,7 +414,19 @@
   color: var(--fj3-info-fg);
 }
 
-/* Farm Manager: target and score on the card, and the reopen sheet */
+/* Upload tile, beside the added photos and videos */
+.uploadTile {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+.uploadTile small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+
+/* Farm Manager: target and score on the card */
 .targets {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -519,11 +446,137 @@
   font: var(--fj3-label);
   color: var(--fj3-fg);
 }
-.reopen {
+
+/* Task head: type and status, title, description, progress */
+.headCard {
   display: grid;
-  gap: 16px;
+  gap: 8px;
+  padding: 18px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
 }
-.reopen p {
+.headCard h2 {
+  margin-top: 6px;
+  font: var(--fj3-title);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.headCard > p {
   font: var(--fj3-body);
   color: var(--fj3-fg-2);
+}
+.headProgress {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fj3-line);
+  font: var(--fj3-label);
+}
+.headProgress > span {
+  display: flex;
+  justify-content: space-between;
+}
+.headTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* Dates, score, target and amount */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  gap: 16px 8px;
+  margin: 0;
+  padding: 18px 14px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+}
+.factIcon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--fj3-surface-2);
+  color: var(--fj3-primary);
+}
+.factIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.facts dt {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.facts dd {
+  margin: 0;
+  font: var(--fj3-label);
+}
+.remaining {
+  margin-top: 8px;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+  text-align: right;
+}
+
+/* Events under an event task */
+.eventList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eventRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+  color: inherit;
+  text-decoration: none;
+}
+.eventRow > span:first-child {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.eventRow strong {
+  font: var(--fj3-label);
+}
+.eventRow small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.eventRow > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--fj3-fg-3);
+}
+
+/* Add progress form */
+.formDetail > section {
+  padding-inline: var(--fj3-gutter);
+}
+.req {
+  color: var(--fj3-danger-fg);
 }

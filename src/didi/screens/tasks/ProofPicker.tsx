@@ -1,13 +1,13 @@
 import { useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, FileText, Video, X } from 'lucide-react';
+import { FileText, ImagePlus, Video, X } from 'lucide-react';
 import { useToast } from '@/d3/ui/Toast';
 import { Photo } from '@/d3/photo/Photo';
 import { SPRING_SOFT } from '@/d3/motion/tokens';
 import type { Proof } from '../../data/tasks';
 import s from './Tasks.module.css';
 
-const MAX = 10 * 1024 * 1024;
+const MAX = 30 * 1024 * 1024;
 
 function kb(n?: number) {
   if (!n) return '';
@@ -34,53 +34,50 @@ export function ProofTile({ proof, onRemove }: { proof: Proof; onRemove?: () => 
   );
 }
 
-/** Add proof by photo (camera on phones) or video. Both stay on this device. */
+export const MAX_PROOFS = 5;
+const TYPES = ['image/jpeg', 'image/png', 'video/mp4'];
+
+/** Up to five photos (JPG, PNG) and videos (MP4) as proof, 30 MB each. They stay on this device. */
 export function ProofPicker({ value, onChange }: { value: Proof[]; onChange: (p: Proof[]) => void }) {
   const toast = useToast();
-  const refs = { photo: useRef<HTMLInputElement>(null), video: useRef<HTMLInputElement>(null) };
-  const add = async (kind: Proof['kind'], files: FileList | null) => {
-    if (!files?.length) return;
+  const input = useRef<HTMLInputElement>(null);
+  const add = async (files: FileList | null) => {
     const next: Proof[] = [];
-    for (const f of Array.from(files)) {
-      if (f.size > MAX) {
-        toast({ message: `${f.name} is over 10 MB. Choose a smaller file.`, tone: 'error' });
-        continue;
+    let problem = '';
+    for (const f of Array.from(files ?? [])) {
+      if (value.length + next.length >= MAX_PROOFS) problem = `You can add up to ${MAX_PROOFS} photos and videos.`;
+      else if (!TYPES.includes(f.type)) problem = `${f.name} isn’t a JPG, PNG or MP4 file.`;
+      else if (f.size > MAX) problem = `${f.name} is over 30 MB. Choose a smaller one.`;
+      else {
+        const kind = f.type.startsWith('image/') ? 'photo' : 'video';
+        next.push({ id: Math.random().toString(36).slice(2, 9), kind, name: f.name, size: f.size, url: kind === 'photo' ? await shrink(f) : undefined });
       }
-      const url = kind === 'photo' ? await shrink(f) : undefined;
-      next.push({ id: Math.random().toString(36).slice(2, 9), kind, name: f.name, size: f.size, url });
     }
-    if (next.length) {
-      onChange([...value, ...next]);
-      toast({ message: `${next.length} ${next.length === 1 ? 'file' : 'files'} added`, tone: 'success' });
-    }
+    if (next.length) onChange([...value, ...next]);
+    if (problem) toast({ message: problem, tone: 'error' });
   };
-  const btn = (kind: 'photo' | 'video', label: string, Icon: typeof Camera, accept: string, capture?: boolean) => (
-    <>
-      <button type="button" className={s.addProof} onClick={() => refs[kind].current?.click()}>
-        <Icon aria-hidden />
-        {label}
-      </button>
-      <input ref={refs[kind]} type="file" hidden accept={accept} multiple {...(capture ? { capture: 'environment' } : {})} onChange={(e) => (add(kind, e.target.files), (e.target.value = ''))} />
-    </>
-  );
   return (
-    <div className={s.proofs}>
-      <div className={s.addRow}>
-        {btn('photo', 'Photo', Camera, 'image/*', true)}
-        {btn('video', 'Video', Video, 'video/*')}
-      </div>
-      {value.length > 0 && (
-        <ul className={s.proofGrid}>
-          <AnimatePresence initial={false}>
-            {value.map((p) => (
-              <motion.li key={p.id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={SPRING_SOFT}>
-                <ProofTile proof={p} onRemove={() => onChange(value.filter((x) => x.id !== p.id))} />
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
+    <ul className={s.proofGrid}>
+      <AnimatePresence initial={false}>
+        {value.map((p) => (
+          <motion.li key={p.id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={SPRING_SOFT}>
+            <ProofTile proof={p} onRemove={() => onChange(value.filter((x) => x.id !== p.id))} />
+          </motion.li>
+        ))}
+      </AnimatePresence>
+      {value.length < MAX_PROOFS && (
+        <li>
+          <button type="button" className={`${s.addProof} ${s.uploadTile}`} onClick={() => input.current?.click()}>
+            <ImagePlus aria-hidden />
+            Upload
+            <small>
+              ({value.length}/{MAX_PROOFS})
+            </small>
+          </button>
+          <input ref={input} type="file" hidden multiple accept=".jpg,.jpeg,.png,.mp4,image/jpeg,image/png,video/mp4" onChange={(e) => (add(e.target.files), (e.target.value = ''))} />
+        </li>
       )}
-    </div>
+    </ul>
   );
 }
 

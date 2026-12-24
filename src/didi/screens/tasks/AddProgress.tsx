@@ -1,173 +1,128 @@
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, PenLine, RotateCcw, Save, Send } from 'lucide-react';
-import { formatDateTime } from '@/lib/format';
+import { AlertTriangle, RotateCcw, Save } from 'lucide-react';
 import { Counter } from '@/d3/ui/Controls';
 import { TextArea } from '@/d3/ui/Field';
-import { Sheet } from '@/d3/ui/Sheet';
 import { useToast } from '@/d3/ui/Toast';
-import { Screen, PageTitle } from '../../layout/Screen';
+import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, Note } from '../../ui/Blocks';
-import { Bar, Section } from '../../ui/Kit';
-import { SuccessMark } from '../../ui/SuccessMark';
 import { didi, useDidi } from '../../store';
-import { STATUS_LABEL, actionsFor, lastReview, openDraft, progressOf, type Proof } from '../../data/tasks';
+import { STATUS_LABEL, actionsFor, lastReview, openDraft, type Proof } from '../../data/tasks';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { ProofPicker } from './ProofPicker';
+import { SubmitSheet } from './SubmitSheet';
+import { TaskHead } from './TaskHead';
 import s from './Tasks.module.css';
 
 /**
- * Add progress to an in-progress task, or rework a rejected one and resubmit.
- * Save progress keeps the task open; Submit sends it to Kisani Urjaa for approval.
+ * Add progress, as in the live apps: photos and videos, target completed and
+ * notes, all required, then Save progress. Submitting for approval happens on
+ * the task's page. A rejected task is reworked and sent again from here.
  */
 export default function AddProgress() {
   const { id = '' } = useParams();
   const task = useDidi((st) => st.tasks.find((t) => t.id === id));
   const nav = useNav();
   const toast = useToast();
-  const [done, setDone] = useState(task?.done ?? 0);
-  // The Farm Manager's saved progress opens again for editing until it is submitted.
   const fm = task?.owner === 'farm-manager';
-  const [draft] = useState(() => (fm && task ? openDraft(task) : undefined));
-  const [note, setNote] = useState(draft?.note ?? task?.draftNote ?? '');
-  const [proofs, setProofs] = useState<Proof[]>(draft?.proofs ?? []);
-  const [noteErr, setNoteErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'save' | 'submit' | null>(null);
+  const act = task && actionsFor(task);
+  const [start] = useState(() => {
+    // The Farm Manager's saved progress opens again for editing. A rejected task is counted afresh.
+    const draft = fm && task ? openDraft(task) : undefined;
+    const again = task?.status === 'rejected';
+    const before = again ? 0 : draft ? (task!.submissions[task!.submissions.length - 2]?.count ?? 0) : task?.done ?? 0;
+    return { draft, again, before, value: again ? task!.done : draft ? draft.count - before : 0 };
+  });
+  const [value, setValue] = useState(start.value);
+  const [note, setNote] = useState(start.draft?.note ?? '');
+  const [proofs, setProofs] = useState<Proof[]>(start.draft?.proofs ?? []);
+  const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const [sent, setSent] = useState(false);
-  if (!task) return <Navigate to={to("/tasks")} replace />;
+  if (!task || !act) return <Navigate to={to('/tasks')} replace />;
 
-  const act = actionsFor(task.status, fm);
-  const resubmit = act.resubmit;
-  if (!act.addProgress && !resubmit && !sent)
+  if (!act.addProgress && !act.resubmit && !act.reopen && !confirm)
     return (
       <Screen title="Add progress" backTo={`/tasks/${task.id}`}>
-        <EmptyState animation="records" title="Progress can’t be added now" body={`This task is ${STATUS_LABEL[task.status].toLowerCase()}. ${task.status === 'pending' ? 'Start it first.' : 'There’s nothing to update.'}`} action={<Button to={`/tasks/${task.id}`}>Back to task</Button>} />
+        <EmptyState animation="records" title="Progress can’t be added now" body={`This task is ${STATUS_LABEL[task.status].toLowerCase()}.`} action={<Button to={`/tasks/${task.id}`}>Back to task</Button>} />
       </Screen>
     );
 
-  const title = resubmit ? 'Resubmit task' : draft ? 'Edit progress' : 'Add progress';
   const review = lastReview(task);
-  const pct = progressOf({ done, target: task.target });
-  const changed = draft ? done !== draft.count || note.trim() !== draft.note || proofs !== draft.proofs : done !== task.done || note.trim() !== '' || proofs.length > 0;
+  const room = Math.max(0, task.target - start.before);
+  const done = start.before + value;
+  const ready = proofs.length > 0 && note.trim() !== '' && (value > 0 || room === 0);
+  const title = start.again ? 'Resubmit task' : start.draft && !act.reopen ? 'Edit progress' : 'Add progress';
 
   const save = async () => {
-    if (!changed) return toast({ message: 'Nothing new to save. Update the count, add a note, photo or video.', tone: 'info' });
-    setBusy('save');
+    setBusy(true);
     await new Promise((r) => setTimeout(r, 600));
     (fm ? didi.saveDraft : didi.saveProgress)(task.id, done, note.trim(), proofs);
-    setBusy(null);
-    toast({ message: 'Progress saved', tone: 'success' });
+    toast({ message: act.reopen ? 'Task reopened and progress saved' : 'Progress saved', tone: 'success', carry: true });
     nav(`/tasks/${task.id}`, { replace: true });
   };
-  const askSubmit = () => {
-    if (done === 0) return toast({ message: 'Add the target completed before submitting.', tone: 'info' });
-    if (!note.trim()) return setNoteErr('Add a short note on what you did, for the reviewer.');
-    setConfirm(true);
-  };
-  const submit = async () => {
-    setBusy('submit');
-    await new Promise((r) => setTimeout(r, 900));
-    (fm ? didi.submitDraft : didi.submitForReview)(task.id, done, note.trim(), proofs);
-    setBusy(null);
-    setSent(true);
-  };
+
+  const uploads = (
+    <section key="up" aria-labelledby="up-h">
+      <h3 className={s.fieldLabel} id="up-h">
+        Upload photos &amp; videos (max 5) <span className={s.req}>*</span>
+      </h3>
+      <p className={s.fieldHint}>JPG, PNG or MP4, up to 30 MB each.</p>
+      <ProofPicker value={proofs} onChange={setProofs} />
+    </section>
+  );
+  const target = (
+    <section key="tc" aria-labelledby="tc-h">
+      <h3 className={s.fieldLabel} id="tc-h">
+        Target completed <span className={s.req}>*</span>
+      </h3>
+      <div className={s.counterRow}>
+        <span>
+          <strong className="didi-num">
+            {done} of {task.target} {task.unit}
+          </strong>
+        </span>
+        <Counter value={value} onChange={setValue} label={task.unit} max={room} />
+      </div>
+      <p className={s.remaining}>
+        Remaining target: {room - value} out of {task.target}
+      </p>
+    </section>
+  );
+  const notes = (
+    <section key="no">
+      <TextArea label={start.again ? 'What did you change?' : 'Add notes'} required placeholder="Add note details" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
+    </section>
+  );
 
   return (
     <Screen
       title={title}
       backTo={`/tasks/${task.id}`}
       footer={
-        <div className={s.footRow}>
-          <Button size="lg" variant="secondary" icon={<Save aria-hidden />} onClick={save} loading={busy === 'save'} aria-label="Save progress" />
-          <Button size="lg" block icon={resubmit ? <RotateCcw aria-hidden /> : <Send aria-hidden />} onClick={askSubmit}>
-            {resubmit ? 'Resubmit' : 'Submit for approval'}
+        start.again ? (
+          <Button size="lg" block icon={<RotateCcw aria-hidden />} onClick={() => setConfirm(true)} disabled={!ready}>
+            Resubmit
           </Button>
-        </div>
+        ) : (
+          <Button size="lg" block icon={<Save aria-hidden />} onClick={save} loading={busy} disabled={!ready}>
+            Save progress
+          </Button>
+        )
       }
     >
-      <PageTitle kicker={`${task.id} · ${task.category}`} title={title} deck={task.title} />
-      <div className={s.detail}>
-        {resubmit && review?.adminComment && (
+      <div className={`${s.detail} ${s.formDetail}`}>
+        <TaskHead task={task} />
+        {start.again && review?.adminComment && (
           <Note tone="danger" icon={<AlertTriangle aria-hidden />} title="What to fix">
             “{review.adminComment}”
           </Note>
         )}
-
-        {draft && (
-          <Note tone="info" icon={<PenLine aria-hidden />} title="Not submitted yet">
-            Saved {formatDateTime(draft.at)}. You can change it until you submit.
-          </Note>
-        )}
-
-        <Section title="Target completed" id="tc">
-          <div className={s.counterRow}>
-            <span>
-              <strong className="didi-num">
-                {done} of {task.target} {task.unit}
-              </strong>
-              <small>Total done so far, including earlier updates.</small>
-            </span>
-            <Counter value={done} onChange={setDone} label={task.unit} max={task.target} />
-          </div>
-          <div className={s.liveBar}>
-            <Bar value={pct} label={`${pct}% of target`} tone={pct === 100 ? 'green' : 'clay'} />
-            <span className="didi-num">{pct}%</span>
-          </div>
-        </Section>
-
-        <Section title="Progress notes" id="pn">
-          <TextArea label="Notes" placeholder={resubmit ? 'What did you change since it was returned?' : 'What did you do? Anything the reviewer should know?'} value={note} maxLength={300} onChange={(e) => (setNote(e.target.value), setNoteErr(null))} error={noteErr} />
-        </Section>
-
-        <Section title="Photos and videos" id="pf">
-          <p className={s.fieldHint}>Add photos or videos as proof. Photos are resized on this phone. Each photo or video can be up to 10 MB. Tap × to remove one before submitting.</p>
-          <ProofPicker value={proofs} onChange={setProofs} />
-        </Section>
+        {/* The two live apps ask for these in a different order. */}
+        {fm ? [notes, target, uploads] : [uploads, target, notes]}
       </div>
-
-      <Sheet
-        open={confirm}
-        onClose={() => (sent ? nav(`/tasks/${task.id}`, { replace: true }) : setConfirm(false))}
-        variant="dialog"
-        icon={sent ? undefined : resubmit ? <RotateCcw aria-hidden /> : <Send aria-hidden />}
-        tone={sent ? 'success' : 'neutral'}
-        title={sent ? (resubmit ? 'Resubmitted' : 'Submitted for approval') : resubmit ? 'Resubmit for approval?' : 'Submit for approval?'}
-        description={
-          sent
-            ? 'Kisani Urjaa will review it. You’ll get a notification with the result.'
-            : `You’re reporting ${done} of ${task.target} ${task.unit}${proofs.length ? ` with ${proofs.length} ${proofs.length === 1 ? 'file' : 'files'}` : ', with no files attached'}. You can’t change it while it’s in review.`
-        }
-        footer={
-          <AnimatePresence mode="wait" initial={false}>
-            {sent ? (
-              <motion.div key="ok" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fj3-stack" style={{ ['--gap' as string]: '8px' }}>
-                <div className={s.sentMark}>
-                  <SuccessMark size={72} label="Sent" />
-                </div>
-                <Button block onClick={() => nav(`/tasks/${task.id}`, { replace: true })}>
-                  View task
-                </Button>
-                <Button block variant="ghost" onClick={() => nav('/tasks?tab=progress', { replace: true })}>
-                  Back to my tasks
-                </Button>
-              </motion.div>
-            ) : (
-              <motion.div key="ask" className="fj3-stack" style={{ ['--gap' as string]: '8px' }}>
-                <Button block onClick={submit} loading={busy === 'submit'}>
-                  {resubmit ? 'Resubmit' : 'Submit'}
-                </Button>
-                <Button block variant="ghost" onClick={() => setConfirm(false)}>
-                  Keep editing
-                </Button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        }
-      />
+      <SubmitSheet task={task} done={done} again open={confirm} onClose={() => setConfirm(false)} onSubmit={() => didi.submitForReview(task.id, done, note.trim(), proofs)} />
     </Screen>
   );
 }

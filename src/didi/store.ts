@@ -8,7 +8,8 @@ import { withTag, type LandTag } from './data/lands';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
 import { FM_NOTIFICATIONS, INITIALLY_UNREAD, NOTIFICATIONS } from './data/notifications';
 import { BOOKINGS, newBooking, type BookingDraft, type DidiBooking } from './data/bookings';
-import { FM_ACCOUNT, workPlace, type WorkType } from './data/fm';
+import { FM_ACCOUNT, MANAGED_DIDIS, workPlace, type WorkType } from './data/fm';
+import { SAMPLE_EVENTS, type DidiEvent } from './data/events';
 import { isoDay } from './data/dates';
 import type { AttendanceDay, CheckProof } from './data/attendance';
 
@@ -77,6 +78,8 @@ export interface DidiState {
   landTags: Record<string, LandTag>;
   /** Farmers the Farm Manager added on this phone. */
   addedFarmers: Farmer[];
+  /** The Kisani Didi's events. */
+  events: DidiEvent[];
   /** Bookings the Farm Manager created on this phone. */
   addedBookings: DidiBooking[];
   /** Prototype controls: show loading, error and empty states on demand. */
@@ -86,7 +89,7 @@ export interface DidiState {
 }
 
 /** Bump when the sample tasks change shape, so returning visitors see the new ones. */
-const DATA_VERSION = 4;
+const DATA_VERSION = 5;
 
 const KEY = 'kisani-urjaa:didi';
 
@@ -107,6 +110,7 @@ function initial(): DidiState {
     landTags: {},
     addedFarmers: [],
     addedBookings: [],
+    events: SAMPLE_EVENTS,
     demo: { slow: false, fail: false, empty: false },
     dataVersion: DATA_VERSION,
   };
@@ -182,6 +186,11 @@ export const useTasks = (): Task[] => {
   const fm = useAccount() === 'farm-manager';
   return useMemo(() => tasks.filter((t) => (t.owner === 'farm-manager') === fm), [tasks, fm]);
 };
+/** A Kisani Didi's events. The demo Kisani Didi's are kept in the store, so both roles see the same ones. */
+export const useEventsOf = (didiId: string): DidiEvent[] => {
+  const own = useDidi((st) => st.events);
+  return didiId === DIDI_PROFILE.partnerId ? own : MANAGED_DIDIS.find((d) => d.id === didiId)?.events ?? [];
+};
 /** The signed-in person's profile. */
 export const useProfile = (): DidiProfile => useDidi((st) => (accountOf(st) === 'farm-manager' ? st.fmProfile : st.profile));
 /** Notifications for the signed-in role, and which are unread. */
@@ -197,6 +206,9 @@ const actor = (s: DidiState) => (accountOf(s) === 'farm-manager' ? `${s.fmProfil
 const updateTask = (id: string, fn: (t: Task) => Task) => set((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? fn(t) : t)) }));
 const stamp = () => Math.random().toString(36).slice(2, 8);
 
+/** Adding progress starts a pending task, and opens a lapsed one again. */
+const started = (t: Task): Task => (t.status === 'pending' ? { ...t, status: 'in_progress' } : t.status === 'lapsed' ? { ...t, status: 'in_progress', reopenedOn: new Date().toISOString() } : t);
+
 export const didi = {
   finishOnboarding: (language: string) => set((s) => ({ ...s, session: { ...s.session, onboarded: true, language } })),
   setLanguage: (language: string) => set((s) => ({ ...s, session: { ...s.session, language } })),
@@ -210,12 +222,11 @@ export const didi = {
   setDemo: (demo: Partial<DidiState['demo']>) => set((s) => ({ ...s, demo: { ...s.demo, ...demo } })),
 
   /* ---------- Tasks ---------- */
-  startTask: (id: string) => updateTask(id, (t) => (t.status === 'pending' ? { ...t, status: 'in_progress' } : t)),
   saveDraftNote: (id: string, draftNote: string) => updateTask(id, (t) => ({ ...t, draftNote })),
   /** Save progress: records what was done so far, with the note and proofs. */
   saveProgress: (id: string, done: number, note: string, proofs: Proof[]) =>
     // A rejected task stays rejected while the Didi works on it, until she resubmits.
-    updateTask(id, (t) => ({ ...t, done, draftNote: '', status: t.status === 'pending' ? 'in_progress' : t.status, submissions: [...t.submissions, { id: stamp(), at: new Date().toISOString(), count: done, note, proofs, kind: 'progress' }] })),
+    updateTask(id, (t) => ({ ...started(t), done, draftNote: '', submissions: [...t.submissions, { id: stamp(), at: new Date().toISOString(), count: done, note, proofs, kind: 'progress' }] })),
   /**
    * Farm Manager: progress stays one editable entry until it is submitted, so
    * saving again changes it instead of adding another update.
@@ -224,15 +235,26 @@ export const didi = {
     updateTask(id, (t) => {
       const draft = openDraft(t);
       const entry = { id: draft?.id ?? stamp(), at: new Date().toISOString(), count: done, note, proofs, kind: 'progress' as const };
-      return { ...t, done, status: t.status === 'pending' ? 'in_progress' : t.status, submissions: [...(draft ? t.submissions.slice(0, -1) : t.submissions), entry] };
+      return { ...started(t), done, submissions: [...(draft ? t.submissions.slice(0, -1) : t.submissions), entry] };
     }),
-  submitDraft: (id: string, done: number, note: string, proofs: Proof[]) => {
-    updateTask(id, (t) => (openDraft(t) ? { ...t, submissions: t.submissions.slice(0, -1) } : t));
-    didi.submitForReview(id, done, note, proofs);
+  /** Sends the latest saved progress for approval. */
+  submitSaved: (id: string) => {
+    const draft = openDraft(state.tasks.find((t) => t.id === id) ?? { submissions: [] });
+    if (!draft) return;
+    updateTask(id, (t) => ({ ...t, submissions: t.submissions.slice(0, -1) }));
+    didi.submitForReview(id, draft.count, draft.note, draft.proofs);
   },
-  /** Farm Manager: opens a lapsed task again with a new due date. Work already done is kept. */
-  reopenTask: (id: string, dueOn: string, reason: string) =>
-    updateTask(id, (t) => (t.status === 'lapsed' ? { ...t, status: t.submissions.length ? 'in_progress' : 'pending', dueOn: new Date(`${dueOn}T18:00:00`).toISOString(), reopened: { at: new Date().toISOString(), reason, previousDueOn: t.dueOn } } : t)),
+
+  /* ---------- Events ---------- */
+  /** Creates an event for an event task, which moves the task to In progress. Returns the event ID. */
+  createEvent: (e: Omit<DidiEvent, 'id' | 'status' | 'interested' | 'notInterested'>): string => {
+    const id = `ev-${stamp()}`;
+    set((s) => ({ ...s, events: [{ ...e, id, status: 'upcoming', interested: [], notInterested: [] }, ...s.events] }));
+    if (e.taskId) updateTask(e.taskId, started);
+    return id;
+  },
+  cancelEvent: (id: string) => set((s) => ({ ...s, events: s.events.map((e) => (e.id === id && e.status === 'upcoming' ? { ...e, status: 'cancelled' } : e)) })),
+
   submitForReview: (id: string, done: number, note: string, proofs: Proof[]) =>
     updateTask(id, (t) => {
       const again = t.submissions.some((x) => x.outcome === 'rejected');

@@ -146,35 +146,6 @@
 .evRow .mapLink {
   grid-column: 2;
 }
-.evGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.evGrid span,
-.evVillages {
-  display: grid;
-  gap: 2px;
-}
-.evGrid small,
-.evVillages small {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font: var(--fj3-caption);
-  font-weight: 500;
-  color: var(--fj3-fg-3);
-}
-.evGrid small svg {
-  width: 13px;
-  height: 13px;
-}
-.evGrid strong {
-  font: var(--fj3-label);
-}
-.evVillages span {
-  font: var(--fj3-small);
-}
 
 /* Add Farmer */
 .form {
@@ -304,9 +275,6 @@
 .evMore svg {
   width: 16px;
   height: 16px;
-}
-.evMap {
-  margin-top: 12px;
 }
 .heldBy {
   margin-bottom: 12px;

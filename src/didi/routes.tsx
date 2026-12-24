@@ -29,6 +29,8 @@ const Forgot = page(() => import('./screens/onboarding/Forgot'));
 const Notifications = page(() => import('./screens/notifications/Notifications'));
 const Tasks = page(() => import('./screens/tasks/Tasks'));
 const TaskDetail = page(() => import('./screens/tasks/TaskDetail'));
+const NewEvent = page(() => import('./screens/events/NewEvent'));
+const TaskEvent = page(() => import('./screens/events/EventDetail'));
 const TaskHistory = page(() => import('./screens/tasks/TaskHistory'));
 const AddProgress = page(() => import('./screens/tasks/AddProgress'));
 const Cycles = page(() => import('./screens/collection/Cycles'));
@@ -100,6 +102,8 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="notifications" element={authed(<Notifications />)} />
         <Route path="tasks" element={authed(<Tasks />)} />
         <Route path="tasks/:id" element={authed(<TaskDetail />)} />
+        <Route path="tasks/:id/events/new" element={authed(<NewEvent />)} />
+        <Route path="tasks/:id/events/:event" element={authed(<TaskEvent />)} />
         <Route path="tasks/:id/history" element={authed(<TaskHistory />)} />
         <Route path="tasks/:id/progress" element={authed(<AddProgress />)} />
         <Route path="farmers" element={authed(<Farmers />)} />

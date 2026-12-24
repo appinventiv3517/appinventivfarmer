@@ -29,7 +29,7 @@ export default function TaskHistory() {
   const subs = [...task.submissions].reverse();
   const scored = task.submissions.filter((x) => x.score !== undefined);
   const lastReview = subs.find((x) => x.outcome);
-  const act = actionsFor(task.status, task.owner === 'farm-manager');
+  const act = actionsFor(task);
   const done = completedOn(task);
   return (
     <Screen
@@ -42,7 +42,7 @@ export default function TaskHistory() {
           </Button>
         ) : act.addProgress ? (
           <Button size="lg" block icon={<Plus aria-hidden />} to={`/tasks/${task.id}/progress`}>
-            {task.owner === 'farm-manager' ? (openDraft(task) ? 'Edit progress' : 'Add progress') : 'Add more progress'}
+            {task.owner === 'farm-manager' && openDraft(task) ? 'Edit progress' : 'Add progress'}
           </Button>
         ) : undefined
       }

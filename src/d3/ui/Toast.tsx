@@ -11,6 +11,8 @@ export interface ToastOptions {
   tone?: 'success' | 'error' | 'info';
   action?: { label: string; onClick: () => void };
   duration?: number;
+  /** Raised just before leaving the screen: shown on the next one instead of being cleared. */
+  carry?: boolean;
 }
 
 interface Item extends ToastOptions {
@@ -40,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timers.current.forEach((t) => clearTimeout(t));
     timers.current.clear();
   }, []);
-  useEffect(clear, [pathname, clear]);
+  useEffect(() => setItems((l) => l.filter((t) => t.carry).map((t) => ({ ...t, carry: false }))), [pathname]);
 
   const dismiss = useCallback((id: number) => {
     setItems((l) => l.filter((t) => t.id !== id));

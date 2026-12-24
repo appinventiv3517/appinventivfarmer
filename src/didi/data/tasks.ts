@@ -1,6 +1,6 @@
 import { daysFromNow } from './dates';
 
-export type TaskStatus = 'pending' | 'in_progress' | 'in_review' | 'approved' | 'rejected' | 'resubmitted' | 'lapsed';
+export type TaskStatus = 'pending' | 'in_progress' | 'in_review' | 'approved' | 'rejected' | 'resubmitted' | 'lapsed' | 'removed';
 export type TaskTab = 'pending' | 'progress' | 'closed';
 
 export const TASK_TABS: { value: TaskTab; label: string }[] = [
@@ -17,6 +17,7 @@ export const STATUS_LABEL: Record<TaskStatus, string> = {
   rejected: 'Rejected',
   resubmitted: 'Resubmitted',
   lapsed: 'Lapsed',
+  removed: 'Removed',
 };
 
 export const STATUS_TONE: Record<TaskStatus, 'neutral' | 'info' | 'warning' | 'success' | 'danger'> = {
@@ -26,18 +27,20 @@ export const STATUS_TONE: Record<TaskStatus, 'neutral' | 'info' | 'warning' | 's
   approved: 'success',
   rejected: 'danger',
   resubmitted: 'warning',
-  lapsed: 'neutral',
+  lapsed: 'danger',
+  removed: 'neutral',
 };
 
 /** One line on what the status means for the Didi. */
 export const STATUS_EXPLAIN: Record<TaskStatus, string> = {
-  pending: 'Assigned to you. Start it when you begin the work.',
+  pending: 'Assigned to you. Add progress when you begin the work.',
   in_progress: 'Add progress as you go, then submit it for approval.',
   in_review: 'Submitted. Kisani Urjaa is reviewing your work.',
   approved: 'Approved by Kisani Urjaa. This task is closed.',
   rejected: 'Returned for changes. Fix it and resubmit.',
   resubmitted: 'Resubmitted. Kisani Urjaa is reviewing it again.',
   lapsed: 'Closed without approval.',
+  removed: 'Kisani Urjaa removed this task. There’s nothing left to do.',
 };
 
 /**
@@ -46,14 +49,40 @@ export const STATUS_EXPLAIN: Record<TaskStatus, string> = {
  */
 export function tabOf(status: TaskStatus): TaskTab {
   if (status === 'pending') return 'pending';
-  if (status === 'approved' || status === 'lapsed') return 'closed';
+  if (status === 'approved' || status === 'lapsed' || status === 'removed') return 'closed';
   return 'progress';
 }
 
-/** What the Didi can do with a task in each status. Nothing else is offered. */
-export function actionsFor(status: TaskStatus, fm = false): { start: boolean; addProgress: boolean; resubmit: boolean; reopen: boolean } {
-  // The Farm Manager has one step on a pending task (adding progress starts it) and can reopen a lapsed one.
-  return { start: status === 'pending' && !fm, addProgress: status === 'in_progress' || (status === 'pending' && fm), resubmit: status === 'rejected', reopen: status === 'lapsed' && fm };
+/** Days after the due date in which a Farm Manager can still finish a lapsed task. */
+export const GRACE_DAYS = 7;
+export const graceEnds = (t: Pick<Task, 'dueOn'>): Date => {
+  const d = new Date(t.dueOn);
+  d.setDate(d.getDate() + GRACE_DAYS);
+  return d;
+};
+
+export interface TaskActions {
+  addProgress: boolean;
+  /** Event tasks: progress comes from the events created for them. */
+  createEvent: boolean;
+  /** There is saved progress to send for approval. */
+  submit: boolean;
+  resubmit: boolean;
+  /** A lapsed task still in its grace period: adding progress opens it again. */
+  reopen: boolean;
+}
+
+/** What can be done with a task now. Nothing else is offered. */
+export function actionsFor(t: Pick<Task, 'status' | 'owner' | 'type' | 'category' | 'dueOn' | 'submissions'>, now = new Date()): TaskActions {
+  const open = t.status === 'pending' || t.status === 'in_progress';
+  const event = taskType(t) === 'event';
+  return {
+    addProgress: open && !event,
+    createEvent: open && event,
+    submit: t.status === 'in_progress' && !!openDraft(t),
+    resubmit: t.status === 'rejected',
+    reopen: t.status === 'lapsed' && t.owner === 'farm-manager' && now <= graceEnds(t),
+  };
 }
 
 export interface Proof {
@@ -93,6 +122,10 @@ export interface Task {
   assignedBy: string;
   assignedOn: string;
   dueOn: string;
+  /** The most the task can pay, in rupees (Kisani Didi tasks). */
+  amount?: number;
+  /** When Kisani Urjaa removed the task. */
+  removedOn?: string;
   target: number;
   unit: string;
   done: number;
@@ -103,12 +136,12 @@ export interface Task {
   adminNote?: string;
   /** Whose task it is. Tasks without it are the Kisani Didi's. */
   owner?: 'farm-manager';
-  /** Set when a lapsed task was opened again, with the new due date. */
-  reopened?: { at: string; reason: string; previousDueOn: string };
+  /** When a lapsed task was opened again by adding progress in its grace period. */
+  reopenedOn?: string;
 }
 
 /** Saved progress that hasn't been submitted yet: it can still be changed. */
-export function openDraft(t: Task): Submission | undefined {
+export function openDraft(t: Pick<Task, 'submissions'>): Submission | undefined {
   const last = t.submissions[t.submissions.length - 1];
   return last?.kind === 'progress' ? last : undefined;
 }
@@ -117,7 +150,40 @@ const ADMIN = 'Kisani Urjaa field team';
 
 export const SAMPLE_TASKS: Task[] = [
   {
+    id: 'T-2620',
+    amount: 1000,
+    title: 'Residue management sessions',
+    summary: 'Hold sessions on clearing straw without burning it, in your villages.',
+    description: 'Hold sessions on clearing straw without burning it, in your villages.',
+    category: 'Events',
+    assignedBy: ADMIN,
+    assignedOn: daysFromNow(-1, 10),
+    dueOn: daysFromNow(12, 18),
+    target: 3,
+    unit: 'events',
+    done: 0,
+    status: 'pending',
+    submissions: [],
+  },
+  {
+    id: 'T-2605',
+    amount: 1200,
+    title: 'Rabi awareness camps',
+    summary: 'Hold camps on rabi crop care and invite farmers from nearby villages.',
+    description: 'Hold camps on rabi crop care and invite farmers from nearby villages.',
+    category: 'Events',
+    assignedBy: ADMIN,
+    assignedOn: daysFromNow(-9, 10),
+    dueOn: daysFromNow(8, 18),
+    target: 2,
+    unit: 'events',
+    done: 0,
+    status: 'in_progress',
+    submissions: [],
+  },
+  {
     id: 'T-2611',
+    amount: 1000,
     title: 'Register new farmers in Mehkar',
     summary: 'Add farmers from Mehkar to the app with their personal details and land.',
     description: 'Visit Mehkar and register farmers who have not joined Kisani Urjaa yet. For each farmer, add personal details, address and at least one land record. Take a photo of the farmer at the visit as proof.',
@@ -133,6 +199,7 @@ export const SAMPLE_TASKS: Task[] = [
   },
   {
     id: 'T-2612',
+    amount: 900,
     title: 'Geo-tag rabi wheat plots',
     summary: 'Walk the boundary of each wheat plot and capture its geo-tag.',
     description: 'Geo-tag the wheat plots registered for Rabi 2026–27 in the Ratanpur cluster. Walk the boundary with the farmer and capture each corner. Upload a photo of the plot with the farmer.',
@@ -149,6 +216,7 @@ export const SAMPLE_TASKS: Task[] = [
   },
   {
     id: 'T-2598',
+    amount: 750,
     title: 'Straw clearing follow-up calls',
     summary: 'Call farmers whose paddy straw was baled and note their feedback.',
     description: 'Call every farmer whose paddy straw was cleared this month. Ask whether the field was left clean and note any problems. Upload a short note or file listing who you reached.',
@@ -164,6 +232,7 @@ export const SAMPLE_TASKS: Task[] = [
   },
   {
     id: 'T-2590',
+    amount: 1500,
     title: 'Soil health camp turnout',
     summary: 'Bring farmers to the soil testing camp in Chikhli and record attendance.',
     description: 'Invite farmers from Chikhli and Amdapur to the soil health camp. Record how many attended and upload photos from the camp.',
@@ -182,6 +251,7 @@ export const SAMPLE_TASKS: Task[] = [
   },
   {
     id: 'T-2584',
+    amount: 600,
     title: 'Profile photos for Lonar farmers',
     summary: 'Add a clear profile photo for each registered farmer in Lonar.',
     description: 'Add a clear, front-facing profile photo for each farmer registered in Lonar. Photos must be taken in daylight.',
@@ -198,6 +268,7 @@ export const SAMPLE_TASKS: Task[] = [
   },
   {
     id: 'T-2576',
+    amount: 800,
     title: 'Residue-free field photos',
     summary: 'Photograph fields after straw clearing to show they were left clean.',
     description: 'Visit fields where straw was cleared this season and photograph each one, with the farmer, showing the field is clean. One photo per field.',
@@ -217,6 +288,7 @@ export const SAMPLE_TASKS: Task[] = [
   },
   {
     id: 'T-2561',
+    amount: 1500,
     title: 'Samriddhi awareness meeting',
     summary: 'Host the Samriddhi meeting in Ratanpur and share photos.',
     description: 'Host the Samriddhi awareness meeting in Ratanpur. Upload photos of the meeting and the attendance count.',
@@ -232,6 +304,7 @@ export const SAMPLE_TASKS: Task[] = [
   },
   {
     id: 'T-2547',
+    amount: 1000,
     title: 'Kharif crop survey',
     summary: 'Record the kharif crop on every registered plot.',
     description: 'Record the crop sown on each registered plot for Kharif 2026, with the sowing date.',
@@ -247,6 +320,7 @@ export const SAMPLE_TASKS: Task[] = [
   },
   {
     id: 'T-2533',
+    amount: 500,
     title: 'Collect bank details',
     summary: 'Add bank details for farmers who have none on file.',
     description: 'Collect and add bank account details for farmers who have none on file.',
@@ -260,9 +334,26 @@ export const SAMPLE_TASKS: Task[] = [
     status: 'lapsed',
     submissions: [{ id: 's1', at: daysFromNow(-28, 15), count: 3, note: 'Three farmers added. Others were away for the harvest.', proofs: [], kind: 'progress' }],
   },
+  {
+    id: 'T-2519',
+    amount: 400,
+    title: 'Seed trial photos',
+    summary: 'Photograph the seed trial plots in Dhad.',
+    description: 'Photograph the seed trial plots in Dhad.',
+    category: 'Field verification',
+    assignedBy: ADMIN,
+    assignedOn: daysFromNow(-33, 10),
+    dueOn: daysFromNow(-20, 18),
+    removedOn: daysFromNow(-28, 12),
+    target: 4,
+    unit: 'plots',
+    done: 0,
+    status: 'removed',
+    submissions: [],
+  },
 ];
 
-/** The Farm Manager's own tasks: one in every status. Tasks only, no events. */
+/** The Farm Manager's own tasks: every status, and lapsed both inside and past the grace period. Tasks only, no events. */
 export const FM_TASKS: Task[] = [
   {
     id: 'T-3107',
@@ -344,6 +435,19 @@ export const FM_TASKS: Task[] = [
     done: 3,
     status: 'approved',
     submissions: [{ id: 's1', at: daysFromNow(-24, 16), count: 3, note: 'All three have complete profiles.', proofs: [{ id: 'p1', kind: 'photo', name: 'team-training.jpg', slot: 'kisani-farmer-training' }], kind: 'review', outcome: 'approved', score: 9, adminComment: 'Good support to the new team.', reviewedAt: daysFromNow(-21, 10) }],
+  },
+  {
+    id: 'T-3078',
+    title: 'Operator route planning',
+    summary: 'Agree the baler route for Dhad and Sakegaon with the operators.',
+    category: 'Team support',
+    assignedOn: daysFromNow(-15, 10),
+    dueOn: daysFromNow(-3, 18),
+    target: 4,
+    unit: 'routes',
+    done: 2,
+    status: 'lapsed',
+    submissions: [{ id: 's1', at: daysFromNow(-6, 15), count: 2, note: 'Two routes agreed for Dhad.', proofs: [{ id: 'p1', kind: 'photo', name: 'route-meeting.jpg', slot: 'kisani-farmer-training' }], kind: 'progress' }],
   },
   {
     id: 'T-3066',
