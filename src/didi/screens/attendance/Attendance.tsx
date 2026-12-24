@@ -8,8 +8,8 @@ import { Screen, PageTitle } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { ErrorState, Skel, StatusTag } from '../../ui/Blocks';
 import { Facts, Section, useLoad } from '../../ui/Kit';
-import { useAccount, useDidi, useToday } from '../../store';
-import { fmAttendance, hoursLabel, sampleAttendance, workedMinutes, type AttendanceDay } from '../../data/attendance';
+import { useAccount, useMyAttendance, useToday } from '../../store';
+import { fmAttendance, operatorAttendance, hoursLabel, sampleAttendance, workedMinutes, type AttendanceDay } from '../../data/attendance';
 import { isoDay } from '../../data/dates';
 import { CheckSheet } from './CheckSheet';
 import s from './Attendance.module.css';
@@ -23,8 +23,9 @@ function useClock() {
   return now;
 }
 
-/** Everything the Farm Manager filled in for a day: work type, mandal, KM reading, location and photos. */
+/** Everything filled in for a day: work type, mandal, location and photos, and the Farm Manager's KM reading. */
 function DayRecord({ d }: { d: AttendanceDay }) {
+  const fm = useAccount() === 'farm-manager';
   const p = d.inProof;
   const photos = [
     p && { src: p.selfie, label: 'Check-in selfie' },
@@ -39,7 +40,7 @@ function DayRecord({ d }: { d: AttendanceDay }) {
           ...(d.mandal ? [{ label: 'Mandal', value: d.mandal }] : []),
           ...(d.km !== undefined ? [{ label: 'KM reading', value: `${d.km.toLocaleString('en-IN')} km` }] : []),
           ...(p ? [{ label: 'Location', value: <span className="didi-num">{p.lat.toFixed(4)}° N, {p.lng.toFixed(4)}° E</span> }] : []),
-          ...(photos.length ? [] : [{ label: 'Selfie', value: 'Added' }, { label: 'Fuel meter photo', value: 'Added' }]),
+          ...(photos.length ? [] : [{ label: 'Selfie', value: 'Added' }, ...(fm ? [{ label: 'Fuel meter photo', value: 'Added' }] : [])]),
         ]}
       />
       {photos.length > 0 && (
@@ -57,20 +58,22 @@ function DayRecord({ d }: { d: AttendanceDay }) {
 }
 
 export default function Attendance() {
-  const fm = useAccount() === 'farm-manager';
+  const account = useAccount();
+  // The Farm Manager and Farm Operator choose a work type, and Attendance is one of their tabs.
+  const staff = account !== 'kisani-didi';
   const now = useClock();
   const today = useToday();
-  const local = useDidi((st) => st.attendance);
+  const local = useMyAttendance();
   const load = useLoad('attendance');
   const [sheet, setSheet] = useState<'in' | 'out' | null>(null);
   const [viewDay, setViewDay] = useState<AttendanceDay | null>(null);
 
   const records = useMemo(() => {
     const map = new Map<string, AttendanceDay>();
-    (fm ? fmAttendance() : sampleAttendance()).forEach((d) => map.set(d.date, d));
+    (account === 'farm-manager' ? fmAttendance() : account === 'farm-operator' ? operatorAttendance() : sampleAttendance()).forEach((d) => map.set(d.date, d));
     local.forEach((d) => map.set(d.date, d));
     return map;
-  }, [local, fm]);
+  }, [local, account]);
 
   const todayIso = isoDay(now);
   const recent = [...records.values()].filter((r) => r.date !== todayIso).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
@@ -78,8 +81,8 @@ export default function Attendance() {
   const state = !today?.in ? 'none' : today.out ? 'done' : 'working';
 
   return (
-    <Screen title="Attendance" backTo="/home" tabRoot={fm} back={!fm}>
-      <PageTitle kicker={formatDate(now, 'weekday')} title="Attendance" deck={fm ? 'Check in with your work type, a selfie, your location, a fuel meter photo and the KM reading when you start, and check out when you finish.' : 'Check in with a selfie and your location when you start field work, and check out when you finish.'} />
+    <Screen title="Attendance" backTo="/home" tabRoot={staff} back={!staff}>
+      <PageTitle kicker={formatDate(now, 'weekday')} title="Attendance" deck={account === 'farm-operator' ? 'Check in with your work type, a selfie and your location when you start, and check out when you finish.' : staff ? 'Check in with your work type, a selfie, your location, a fuel meter photo and the KM reading when you start, and check out when you finish.' : 'Check in with a selfie and your location when you start field work, and check out when you finish.'} />
       <div className={s.page}>
         <motion.div className={`${s.today} ${s[`today_${state}`]}`} layout>
           <div className={s.todayTop}>
@@ -101,7 +104,7 @@ export default function Attendance() {
               <strong>{today?.in ? hoursLabel(workedMinutes(today, now)) : '—'}</strong>
             </span>
           </div>
-          {fm && today?.in ? (
+          {staff && today?.in ? (
             <DayRecord d={today} />
           ) : (
             <>
@@ -152,7 +155,7 @@ export default function Attendance() {
             <Section title="Last two days" id="hist">
               <ul className={s.history}>
                 {recent.map((r) => (
-                  <li key={r.date} className={fm && r.in ? s.hOpen : undefined}>
+                  <li key={r.date} className={staff && r.in ? s.hOpen : undefined}>
                     <span className={s.hDate}>
                       <strong>{new Date(`${r.date}T00:00`).getDate()}</strong>
                       <small>{new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(new Date(`${r.date}T00:00`))}</small>
@@ -172,7 +175,7 @@ export default function Attendance() {
                       )}
                     </span>
                     <StatusTag tone={r.in ? 'success' : 'danger'}>{r.in ? 'Present' : 'Absent'}</StatusTag>
-                    {fm && r.in && (
+                    {staff && r.in && (
                       <button type="button" className={s.viewDay} onClick={() => setViewDay(r)} aria-label={`View ${formatDate(`${r.date}T00:00`, 'medium')}`}>
                         <ChevronRight aria-hidden />
                       </button>

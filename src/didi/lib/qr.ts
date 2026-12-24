@@ -252,3 +252,5 @@ export function qrPath(m: boolean[][], quiet = 4): { d: string; size: number } {
 export function didiQrText(partnerId: string): string {
   return `kisaniurjaa:didi:${partnerId}`;
 }
+/** The same for a Farm Operator. */
+export const operatorQrText = (id: string) => `kisaniurjaa:operator:${id}`;

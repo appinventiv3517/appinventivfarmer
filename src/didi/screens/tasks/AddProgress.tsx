@@ -9,7 +9,7 @@ import { Button } from '../../ui/Button';
 import { EmptyState, Note } from '../../ui/Blocks';
 import { didi, useDidi } from '../../store';
 import { STATUS_LABEL, actionsFor, lastReview, openDraft, type Proof } from '../../data/tasks';
-import { useNav } from '../../nav';
+import { useReturn } from '../../nav';
 import { to } from '../../paths';
 import { ProofPicker } from './ProofPicker';
 import { SubmitSheet } from './SubmitSheet';
@@ -24,7 +24,7 @@ import s from './Tasks.module.css';
 export default function AddProgress() {
   const { id = '' } = useParams();
   const task = useDidi((st) => st.tasks.find((t) => t.id === id));
-  const nav = useNav();
+  const goBack = useReturn();
   const toast = useToast();
   const fm = task?.owner === 'farm-manager';
   const act = task && actionsFor(task);
@@ -60,7 +60,7 @@ export default function AddProgress() {
     await new Promise((r) => setTimeout(r, 600));
     (fm ? didi.saveDraft : didi.saveProgress)(task.id, done, note.trim(), proofs);
     toast({ message: act.reopen ? 'Task reopened and progress saved' : 'Progress saved', tone: 'success', carry: true });
-    nav(`/tasks/${task.id}`, { replace: true });
+    goBack(`/tasks/${task.id}`);
   };
 
   const uploads = (

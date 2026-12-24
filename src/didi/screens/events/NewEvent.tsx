@@ -14,7 +14,7 @@ import { didi, useDidi, useFarmers } from '../../store';
 import { actionsFor } from '../../data/tasks';
 import { eventTimeError } from '../../data/events';
 import { isoDay } from '../../data/dates';
-import { useNav } from '../../nav';
+import { useReturn } from '../../nav';
 import { to } from '../../paths';
 import { PinMap } from './PinMap';
 import s from './Events.module.css';
@@ -31,7 +31,7 @@ export default function NewEvent() {
   const { id = '' } = useParams();
   const task = useDidi((st) => st.tasks.find((t) => t.id === id));
   const farmers = useFarmers();
-  const nav = useNav();
+  const goBack = useReturn();
   const toast = useToast();
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
@@ -72,7 +72,7 @@ export default function NewEvent() {
     await new Promise((r) => setTimeout(r, 700));
     didi.createEvent({ taskId: task.id, title: title.trim(), date, start, end, villages, participants: people, location: pin ? pinText(pin) : '', pin: pin ?? undefined });
     toast({ message: 'Event created successfully', tone: 'success', carry: true });
-    nav(`/tasks/${task.id}`, { replace: true });
+    goBack(`/tasks/${task.id}`);
   };
 
   return (
@@ -81,7 +81,7 @@ export default function NewEvent() {
       backTo={`/tasks/${task.id}`}
       footer={
         <div className={s.foot}>
-          <Button size="lg" block variant="secondary" to={`/tasks/${task.id}`} replace>
+          <Button size="lg" block variant="secondary" onClick={() => goBack(`/tasks/${task.id}`)}>
             Cancel
           </Button>
           <Button size="lg" block onClick={create} disabled={!ready} loading={busy}>

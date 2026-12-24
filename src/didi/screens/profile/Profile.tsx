@@ -61,7 +61,9 @@ export default function Profile() {
   const text = useDidi((st) => st.prefs.text);
   const [logout, setLogout] = useState(false);
   const [textOpen, setTextOpen] = useState(false);
-  const fm = useAccount() === "farm-manager";
+  const account = useAccount();
+  // Payouts, the leaderboard and a farm manager of her own are only the Kisani Didi's.
+  const staff = account !== "kisani-didi";
   const pct = profilePct(p, v);
   const langName =
     LANGUAGE_CATALOG.find((l) => l.code === lang)?.native ?? "English";
@@ -91,7 +93,7 @@ export default function Profile() {
             <span>
               {p.role} · {p.partnerId}
             </span>
-            {!fm && (
+            {!staff && (
               <span className={s.manager}>
                 <small>Farm manager</small>
                 {p.farmManager.name}
@@ -117,7 +119,7 @@ export default function Profile() {
           <Row
             icon={<BellRing aria-hidden />}
             title="Notifications"
-            subtitle={notify ? (fm ? "Tasks, bookings, farmers" : "Tasks, bookings, payments") : "Off"}
+            subtitle={notify ? { "kisani-didi": "Tasks, bookings, payments", "farm-manager": "Tasks, bookings, farmers", "farm-operator": "Bookings, attendance" }[account] : "Off"}
             trailing={
               <Switch
                 checked={notify}
@@ -151,7 +153,7 @@ export default function Profile() {
             value={TEXT_SIZES.find((t) => t.value === text)?.label}
             onClick={() => setTextOpen(true)}
           />
-          {fm && (
+          {staff && (
             <Row
               icon={<Bell aria-hidden />}
               title="Notification inbox"
@@ -160,7 +162,7 @@ export default function Profile() {
             />
           )}
         </RowGroup>
-        {!fm && (
+        {!staff && (
           <RowGroup title="My work">
             <Row
               icon={<Tractor aria-hidden />}

@@ -22,9 +22,9 @@ import { EDUCATION } from '../../data/places';
 
 type Errors = Partial<Record<keyof DidiProfile, string | null>>;
 
-/** My profile, the same screen for both roles. The Farm Manager has no farm manager of his own to show. */
+/** My profile, the same screen for every role. Only the Kisani Didi has a farm manager to show. */
 export default function MyProfile() {
-  const fm = useAccount() === 'farm-manager';
+  const staff = useAccount() !== 'kisani-didi';
   const toast = useToast();
   const p = useProfile();
   const v = useDidi((st) => st.verification);
@@ -188,7 +188,7 @@ export default function MyProfile() {
                   ))}
                 </dl>
               </Section>
-              {!fm && (
+              {!staff && (
                 <Section title="Farm manager" id="pfm">
                   <div className={s.managerCard}>
                     <span className={s.managerIcon} aria-hidden>

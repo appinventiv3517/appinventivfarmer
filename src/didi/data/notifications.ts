@@ -50,4 +50,13 @@ export const FM_NOTIFICATIONS: DidiNotification[] = [
   { id: 'm5', category: 'review', title: 'Approved: Kisani Didi onboarding support', body: 'Score 9 / 10. “Good support to the new team.”', at: daysFromNow(-21, 10, 2), link: '/tasks/T-3071' },
 ];
 
-export const INITIALLY_UNREAD = ['b1', 'b2', 'b3', 'n1', 'n2', 'n3', 'n4', 'n5', 'm-b1', 'm-b2', 'm1', 'm2', 'm3'];
+/** The Farm Operator's notifications: his assigned bookings and attendance. */
+export const OP_NOTIFICATIONS: DidiNotification[] = [
+  { id: 'o1', category: 'booking', title: 'New booking #4619 assigned', body: 'Paddy, 3.5 acres in Chikhli. Your work: slashing and raking.', at: daysFromNow(0, 11, 12), link: '/bookings/4619' },
+  { id: 'o2', category: 'booking', title: 'Booking #4621 is today', body: 'Soybean, 3 acres in Dhad. 3:00 PM – 6:00 PM.', at: daysFromNow(0, 7, 0), link: '/bookings/4621' },
+  { id: 'o3', category: 'booking', title: 'Cancellation requested: booking #4603', body: 'Don’t visit until Kisani Urjaa decides.', at: daysFromNow(-1, 19, 5), link: '/bookings/4603' },
+  { id: 'o4', category: 'booking', title: 'Booking #4594 completed', body: '41 bales collected. Good work.', at: daysFromNow(-8, 14, 0), link: '/bookings/4594' },
+  { id: 'o5', category: 'attendance', title: 'You didn’t check out yesterday', body: 'Your day was closed at 7:00 PM. Contact support if this is wrong.', at: daysFromNow(-4, 19, 0), link: '/attendance' },
+];
+
+export const INITIALLY_UNREAD = ['b1', 'b2', 'b3', 'n1', 'n2', 'n3', 'n4', 'n5', 'm-b1', 'm-b2', 'm1', 'm2', 'm3', 'o1', 'o2', 'o3'];

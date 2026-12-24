@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { validateUserId } from '@/lib/validation';
 import { InfoTip, UserIdField } from '@/d3/screens/onboarding/fields';
 import { Button } from '../../ui/Button';
-import { DIDI_DEMO } from '../../data/didi';
+import { isTakenId } from '../../data/accounts';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
@@ -18,7 +18,7 @@ export default function CreateUserId() {
   if (!flow?.verified) return <Navigate to={to('/signup')} replace />;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const err = validateUserId(value) ?? (value.trim().toUpperCase() === DIDI_DEMO.partnerId ? 'This User ID is taken. Choose another.' : null);
+    const err = validateUserId(value) ?? (isTakenId(value) ? 'This User ID is taken. Choose another.' : null);
     setError(err);
     if (err) return;
     updateSignUp({ userId: value.trim() });

@@ -21,6 +21,7 @@ import { SectionHead, StatusTag } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
 import { didi, useAccount, useBookings, useDidi, useNotifications, useTasks, useToday } from '../../store';
 import FmHome from './FmHome';
+import OpHome from './OpHome';
 import { LanguageList } from '../profile/LanguageList';
 import { FARMERS, completion } from '../../data/farmers';
 import { STATUS_LABEL, STATUS_TONE, progressOf, tabOf } from '../../data/tasks';
@@ -96,7 +97,7 @@ export function Hero({ name, unread, sub }: { name: string; unread: number; sub:
 }
 
 export function AttendanceCard() {
-  const fm = useAccount() === 'farm-manager';
+  const account = useAccount();
   const today = useToday();
   const [sheet, setSheet] = useState<'in' | 'out' | null>(null);
   const nav = useNav();
@@ -108,7 +109,7 @@ export function AttendanceCard() {
         <span className={s.attendText}>
           <span className={s.kicker}>Attendance</span>
           <strong>{state === 'none' ? 'Not checked in yet' : state === 'working' ? `Checked in at ${formatTime(today!.in!)}` : 'Day complete'}</strong>
-          <small>{state === 'none' ? (fm ? 'Add your work type, a selfie, the fuel meter photo and KM reading to check in.' : 'Take a selfie and share your location to check in.') : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
+          <small>{state === 'none' ? { 'kisani-didi': 'Take a selfie and share your location to check in.', 'farm-manager': 'Add your work type, a selfie, the fuel meter photo and KM reading to check in.', 'farm-operator': 'Add your work type, a selfie and your location to check in.' }[account] : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
         </span>
         <ChevronRight aria-hidden className={s.attendArrow} />
       </button>
@@ -183,9 +184,10 @@ function LeaderCard() {
   );
 }
 
-/** Home for the signed-in role: the Kisani Didi's, or the Farm Manager's. */
+/** Home for the signed-in role. */
 export default function Home() {
-  return useAccount() === 'farm-manager' ? <FmHome /> : <DidiHome />;
+  const account = useAccount();
+  return account === 'farm-manager' ? <FmHome /> : account === 'farm-operator' ? <OpHome /> : <DidiHome />;
 }
 
 function DidiHome() {

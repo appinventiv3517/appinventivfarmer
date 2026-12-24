@@ -10,7 +10,8 @@ import { EmptyState, ErrorState, Note, Skel, StatusTag } from '../../ui/Blocks';
 import { Section, useLoad } from '../../ui/Kit';
 import { BOOKING_EXPLAIN, BOOKING_LABEL, BOOKING_TONE, SERVICE_LABEL, acres, bookingById, slotRange } from '../../data/bookings';
 import { VERIFY_LABEL, VERIFY_TONE, farmerById } from '../../data/farmers';
-import { useAccount, useFarmerVerification } from '../../store';
+import { useAccount, useFarmerVerification, useJobs } from '../../store';
+import { OP_DEMO, PROCESS_TONE, processStatus } from '../../data/operator';
 import { didiOf } from '../../data/fm';
 import { to } from '../../paths';
 import s from './Bookings.module.css';
@@ -40,6 +41,7 @@ export default function BookingDetail() {
   // The Farm Manager also sees the farmer's Kisani Didi .
   const kd = useAccount() === 'farm-manager' ? didiOf(f) : undefined;
   const load = useLoad(`booking-${id}`);
+  const jobs = useJobs();
 
   if (!b)
     return (
@@ -51,7 +53,9 @@ export default function BookingDetail() {
   const land = f?.lands.find((l) => l.name === b.landName);
   const place = f ? [f.address, f.village, f.mandal, f.district, f.state, f.pincode].filter(Boolean).join(', ') : '';
   const mapUrl = land?.geo ? `https://www.google.com/maps/search/?api=1&query=${land.geo.lat},${land.geo.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
-  const ops = b.operators ?? [];
+  // The operator's own progress on this booking, as he records it.
+  const job = jobs.find((x) => x.id === b.id);
+  const ops = (b.operators ?? []).map((o) => (job && o.phone === OP_DEMO.phone ? { ...o, jobs: o.jobs.map((x) => ({ ...x, status: processStatus(job, x.name) })) } : o));
   const cancelled = (b.status === 'cancel_requested' || b.status === 'cancelled') && b.cancelReason;
 
   return (
@@ -229,7 +233,7 @@ export default function BookingDetail() {
                       {o.jobs.map((j) => (
                         <li key={j.name}>
                           <span>{j.name}</span>
-                          <StatusTag tone={j.status === 'completed' ? 'success' : 'warning'}>{SERVICE_LABEL[j.status]}</StatusTag>
+                          <StatusTag tone={PROCESS_TONE[j.status]}>{SERVICE_LABEL[j.status]}</StatusTag>
                         </li>
                       ))}
                     </ul>

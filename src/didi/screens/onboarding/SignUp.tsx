@@ -7,7 +7,7 @@ import { useToast } from '@/d3/ui/Toast';
 import s from '@/d3/screens/onboarding/Onboarding.module.css';
 import { Button } from '../../ui/Button';
 import { getDidi } from '../../store';
-import { DIDI_DEMO } from '../../data/didi';
+import { isRegisteredPhone } from '../../data/accounts';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
@@ -27,7 +27,7 @@ export default function SignUp() {
     const err = validatePhone(digits);
     setError(err);
     if (err) return toast({ message: 'Invalid mobile number', tone: 'error' });
-    if (digits === DIDI_DEMO.phone || getDidi().newAccount?.phone === digits) return setError('This number already has an account. Log in instead.');
+    if (isRegisteredPhone(digits) || getDidi().newAccount?.phone === digits) return setError('This number already has an account. Log in instead.');
     setBusy(true);
     await api.sendOtp(digits);
     setBusy(false);

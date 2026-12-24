@@ -1,4 +1,4 @@
-import { isFarmManager } from './store';
+import { accountOf, getDidi } from './store';
 
 /**
  * Kisani Didi app routes live under /didi. Paths inside the app are written
@@ -20,6 +20,9 @@ export const TAB_ROOTS = ['/home', '/tasks', '/farmers', '/bookings', '/profile'
 /** Farm Manager tabs: Home, Bookings, Attendance, My Tasks, Profile. */
 export const FM_TAB_ROOTS = ['/home', '/bookings', '/attendance', '/tasks', '/profile'].map(to);
 
+/** Farm Operator tabs: Home, Bookings, Attendance, Profile. */
+export const OP_TAB_ROOTS = ['/home', '/bookings', '/attendance', '/profile'].map(to);
+
 export function isTabRoot(pathname: string): boolean {
-  return (isFarmManager() ? FM_TAB_ROOTS : TAB_ROOTS).includes(pathname);
+  return { 'kisani-didi': TAB_ROOTS, 'farm-manager': FM_TAB_ROOTS, 'farm-operator': OP_TAB_ROOTS }[accountOf(getDidi())].includes(pathname);
 }

@@ -38,15 +38,16 @@ export const MAX_PROOFS = 5;
 const TYPES = ['image/jpeg', 'image/png', 'video/mp4'];
 
 /** Up to five photos (JPG, PNG) and videos (MP4) as proof, 30 MB each. They stay on this device. */
-export function ProofPicker({ value, onChange }: { value: Proof[]; onChange: (p: Proof[]) => void }) {
+export function ProofPicker({ value, onChange, photosOnly }: { value: Proof[]; onChange: (p: Proof[]) => void; photosOnly?: boolean }) {
+  const types = photosOnly ? TYPES.slice(0, 2) : TYPES;
   const toast = useToast();
   const input = useRef<HTMLInputElement>(null);
   const add = async (files: FileList | null) => {
     const next: Proof[] = [];
     let problem = '';
     for (const f of Array.from(files ?? [])) {
-      if (value.length + next.length >= MAX_PROOFS) problem = `You can add up to ${MAX_PROOFS} photos and videos.`;
-      else if (!TYPES.includes(f.type)) problem = `${f.name} isn’t a JPG, PNG or MP4 file.`;
+      if (value.length + next.length >= MAX_PROOFS) problem = `You can add up to ${MAX_PROOFS} ${photosOnly ? 'photos' : 'photos and videos'}.`;
+      else if (!types.includes(f.type)) problem = `${f.name} isn’t a ${photosOnly ? 'JPG or PNG' : 'JPG, PNG or MP4'} file.`;
       else if (f.size > MAX) problem = `${f.name} is over 30 MB. Choose a smaller one.`;
       else {
         const kind = f.type.startsWith('image/') ? 'photo' : 'video';
@@ -74,12 +75,15 @@ export function ProofPicker({ value, onChange }: { value: Proof[]; onChange: (p:
               ({value.length}/{MAX_PROOFS})
             </small>
           </button>
-          <input ref={input} type="file" hidden multiple accept=".jpg,.jpeg,.png,.mp4,image/jpeg,image/png,video/mp4" onChange={(e) => (add(e.target.files), (e.target.value = ''))} />
+          <input ref={input} type="file" hidden multiple accept={types.join()} onChange={(e) => (add(e.target.files), (e.target.value = ''))} />
         </li>
       )}
     </ul>
   );
 }
+
+/** Up to five photos, no videos. */
+export const PhotoPicker = (p: { value: Proof[]; onChange: (p: Proof[]) => void }) => <ProofPicker {...p} photosOnly />;
 
 /** Photos are scaled down to 640 px so they fit in this device's storage. */
 function shrink(file: File): Promise<string | undefined> {

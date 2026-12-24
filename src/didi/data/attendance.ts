@@ -1,13 +1,16 @@
 import { isoDay, startOfDay } from './dates';
 import { workPlace, type WorkType } from './fm';
+import type { Account } from './accounts';
 
 export interface AttendanceDay {
   date: string;
+  /** Whose day it is, so each role on this phone has its own attendance. */
+  account?: Account;
   /** ISO times; absent days have none. */
   in?: string;
   out?: string;
   place?: string;
-  /** Farm Manager: the work type for the day, and the mandal when on deputation. */
+  /** Farm Manager and Farm Operator: the work type for the day, and the mandal when on deputation. */
   workType?: WorkType;
   mandal?: string;
   /** Farm Manager: the KM reading at check-in. */
@@ -66,6 +69,9 @@ export function fmAttendance(now = new Date()): AttendanceDay[] {
     return { ...d, workType, mandal, place: workPlace(workType, mandal), km: 48_120 + i * 37 };
   });
 }
+
+/** The same sample days for the Farm Operator: a work type, no KM reading. */
+export const operatorAttendance = (now = new Date()): AttendanceDay[] => fmAttendance(now).map(({ km: _km, ...d }) => d);
 
 export function workedMinutes(d: AttendanceDay, now = new Date()): number {
   if (!d.in) return 0;

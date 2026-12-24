@@ -3,6 +3,7 @@ import { SearchBox } from '@/d3/ui/SearchBox';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { Accordion, EmptyState } from '../../ui/Blocks';
 import { Button } from '../../ui/Button';
+import { useAccount } from '../../store';
 import s from './Profile.module.css';
 
 const FAQS = [
@@ -19,9 +20,19 @@ const FAQS = [
   { q: 'How is the leaderboard decided?', a: 'Kisani Urjaa sets points from reviewed tasks. The app shows the ranks it receives.' },
 ];
 
+/** The Farm Operator works on bookings, not on tasks, farmers or payouts. */
+const OP_FAQS = [
+  { q: 'How do I start work on a booking?', a: 'Open the booking from Home or Bookings and tap Proceed to check-in. When you’re at the field, tap Check in. The booking moves to In progress.' },
+  { q: 'How do I record the work I did?', a: 'Open the booking and tap Proceed to check-out. Choose the process, enter the hours, acres and fuel, add photos if you have them, then tap Save progress & check out.' },
+  { q: 'I couldn’t finish the field in one day.', a: 'Enter the acres you worked and check out. The rest stays open. Check in again on your next visit.' },
+  { q: 'When is a booking completed?', a: 'When every process assigned to you covers all of the booked land.' },
+  ...FAQS.filter((f) => /^(I forgot|My QR|How do I mark)/.test(f.q)),
+];
+
 export default function Faqs() {
+  const faqs = useAccount() === 'farm-operator' ? OP_FAQS : FAQS;
   const [q, setQ] = useState('');
-  const list = FAQS.filter((f) => `${f.q} ${f.a}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const list = faqs.filter((f) => `${f.q} ${f.a}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <Screen title="FAQs" backTo="/profile">
       <PageTitle title="FAQs" deck="Answers to common questions." />

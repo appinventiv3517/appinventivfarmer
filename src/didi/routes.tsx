@@ -1,6 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { Navigate, Route, Routes, type Location } from 'react-router-dom';
-import { useDidi } from './store';
+import { useAccount, useDidi } from './store';
 import Home from './screens/home/Home';
 import { to } from './paths';
 
@@ -40,6 +40,9 @@ const StepView = page(() => import('./screens/collection/StepView'));
 const Bookings = page(() => import('./screens/bookings/Bookings'));
 const BookingDetail = page(() => import('./screens/bookings/BookingDetail'));
 const NewBooking = page(() => import('./screens/bookings/NewBooking'));
+const OpBookings = page(() => import('./screens/operator/OpBookings'));
+const OpBookingDetail = page(() => import('./screens/operator/OpBookingDetail'));
+const JobVisit = page(() => import('./screens/operator/JobVisit'));
 const Farmers = page(() => import('./screens/farmers/Farmers'));
 const FarmerDetail = page(() => import('./screens/farmers/FarmerDetail'));
 const Attendance = page(() => import('./screens/attendance/Attendance'));
@@ -77,6 +80,10 @@ function RootRedirect() {
 function RequireAuth({ children }: { children: JSX.Element }) {
   const signedIn = useDidi((s) => s.session.signedIn);
   return signedIn ? children : <Navigate to={to('/')} replace />;
+}
+/** Bookings are the same paths for every role; the Farm Operator sees the ones assigned to him. */
+function ForOperator({ screen, others }: { screen: JSX.Element; others: JSX.Element }) {
+  return useAccount() === 'farm-operator' ? screen : others;
 }
 const authed = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
 
@@ -120,9 +127,10 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="farmers/:id/collection/:cid" element={authed(<CycleDetail />)} />
         <Route path="farmers/:id/collection/:cid/:step" element={authed(<StepView />)} />
         <Route path="farmers/:id/collection/:cid/:step/edit" element={authed(<StepForm />)} />
-        <Route path="bookings" element={authed(<Bookings />)} />
+        <Route path="bookings" element={authed(<ForOperator screen={<OpBookings />} others={<Bookings />} />)} />
         <Route path="bookings/new" element={authed(<NewBooking />)} />
-        <Route path="bookings/:id" element={authed(<BookingDetail />)} />
+        <Route path="bookings/:id" element={authed(<ForOperator screen={<OpBookingDetail />} others={<BookingDetail />} />)} />
+        <Route path="bookings/:id/visit" element={authed(<ForOperator screen={<JobVisit />} others={<Navigate to={to('/bookings')} replace />} />)} />
         <Route path="attendance" element={authed(<Attendance />)} />
         <Route path="qr" element={authed(<MyQr />)} />
         <Route path="transactions" element={authed(<Transactions />)} />

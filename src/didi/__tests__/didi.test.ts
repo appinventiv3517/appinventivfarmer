@@ -414,3 +414,71 @@ describe('Kisani Didi events', () => {
     didi.resetAll();
   });
 });
+
+describe('Farm Operator', () => {
+  const form = { process: 'Slashing' as const, already: false, hours: '2', acres: '1', fuel: '5', bales: '', tons: '' };
+
+  it('has bookings that match the Kisani Didi’s where they share a number', async () => {
+    const { SAMPLE_JOBS, OP_DEMO, jobStatus } = await import('../data/operator');
+    const shared = SAMPLE_JOBS.filter((j) => BOOKINGS.some((b) => b.id === j.id));
+    expect(shared.map((j) => j.id).sort()).toEqual(['4588', '4594', '4603', '4619']);
+    for (const j of shared) {
+      const b = bookingById(j.id)!;
+      expect(b).toMatchObject({ farmerId: j.farmerId, landName: j.landName, crop: j.crop, acres: j.acres, date: j.date, slot: j.slot, slotEnd: j.slotEnd, dueDate: j.dueDate, sowingDate: j.sowingDate, harvestDate: j.harvestDate });
+      expect(b.operators!.find((o) => o.phone === OP_DEMO.phone)!.jobs.map((x) => x.name)).toEqual(j.processes);
+      expect(jobStatus(j) === 'completed').toBe(b.status === 'completed');
+    }
+    for (const j of SAMPLE_JOBS) expect(farmerById(j.farmerId)!.lands.find((l) => l.name === j.landName), j.id).toBeTruthy();
+    expect(SAMPLE_JOBS.map(jobStatus)).toEqual(['in_progress', 'in_progress', 'pending', 'pending', 'cancel_requested', 'completed', 'completed']);
+  });
+
+  it('checks the work form', async () => {
+    const { SAMPLE_JOBS, workErrors } = await import('../data/operator');
+    const j = SAMPLE_JOBS.find((x) => x.id === '4619')!;
+    expect(workErrors(j, form)).toEqual({});
+    expect(workErrors(j, { ...form, hours: '' })).toEqual({ hours: '' });
+    expect(workErrors(j, { ...form, acres: '4' }).acres).toMatch(/Only 3.5 acres are left/);
+    expect(workErrors(j, { ...form, hours: '1.2.3' }).hours).toMatch(/number/);
+    expect(Object.keys(workErrors(j, { ...form, process: 'Baling' }))).toEqual(['bales']);
+    expect(workErrors(j, { ...form, already: true, hours: '', acres: '', fuel: '' })).toEqual({});
+  });
+
+  it('completes a booking once every process covers the land', async () => {
+    const { jobStatus, processStatus, workProgress } = await import('../data/operator');
+    didi.resetAll();
+    const get = () => getDidi().jobs.find((x) => x.id === '4619')!;
+    const work = (process: 'Slashing' | 'Raking', acres: number, already?: true) => {
+      didi.checkInJob('4619');
+      didi.checkInJob('4619');
+      expect(get().visits.filter((v) => !v.out)).toHaveLength(1);
+      didi.checkOutJob('4619', { process, acres, already, hours: 2, fuel: 5, photos: [] });
+    };
+    work('Slashing', 2);
+    expect([processStatus(get(), 'Slashing'), processStatus(get(), 'Raking'), jobStatus(get()), workProgress(get())]).toEqual(['in_progress', 'pending', 'in_progress', 28]);
+    work('Slashing', 1.5);
+    expect(processStatus(get(), 'Slashing')).toBe('completed');
+    work('Raking', 0, true);
+    expect([jobStatus(get()), workProgress(get())]).toEqual(['completed', 100]);
+    didi.resetAll();
+  });
+
+  it('keeps attendance, profile and password apart from the other roles', async () => {
+    const { passwordHashOf } = await import('../store');
+    const { accountForRole, DEMO_LOGIN } = await import('../data/accounts');
+    didi.resetAll();
+    const proof = { selfie: 's', lat: 1, lng: 1 };
+    didi.signIn('kisani-didi');
+    didi.checkIn('Ratanpur', proof);
+    didi.signIn('farm-operator');
+    didi.checkInFm('On designated', undefined, proof);
+    didi.checkOut(proof);
+    didi.saveProfile({ email: 'new@example.com' });
+    didi.setPasswordHash('h', 'farm-operator');
+    const s = getDidi();
+    expect(s.attendance.map((d) => [d.account, !!d.out, d.workType])).toEqual([['kisani-didi', false, undefined], ['farm-operator', true, 'On designated']]);
+    expect([s.opProfile.email, s.profile.email === 'new@example.com', passwordHashOf('kisani-didi'), passwordHashOf('farm-operator')]).toEqual(['new@example.com', false, null, 'h']);
+    expect([accountForRole(undefined), accountForRole('farm-operator'), accountForRole('mtcc')]).toEqual(['kisani-didi', 'farm-operator', null]);
+    expect(new Set(Object.values(DEMO_LOGIN).map((l) => l.phone)).size).toBe(3);
+    didi.resetAll();
+  });
+});

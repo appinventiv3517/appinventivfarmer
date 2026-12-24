@@ -7,7 +7,7 @@ import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
 import { getLoginPhone } from './flow';
-import { FM_DEMO } from '../../data/fm';
+import { accountForRole } from '../../data/accounts';
 
 export default function LoginOtp() {
   const nav = useNav();
@@ -25,9 +25,10 @@ export default function LoginOtp() {
         onVerified={() => {
           if (reset) nav('/login/forgot?step=new', { replace: true });
           else {
+            const account = accountForRole(getDidi().session.role);
             const acc = getDidi().newAccount;
-            if (acc && acc.phone === flow.phone) return nav(acc.step === 'submitted' ? '/setup/submitted' : `/setup/${acc.step}`, { replace: true });
-            didi.signIn(flow.phone === FM_DEMO.phone && getDidi().session.role === 'farm-manager' ? 'farm-manager' : 'kisani-didi');
+            if (account === 'kisani-didi' && acc && acc.phone === flow.phone) return nav(acc.step === 'submitted' ? '/setup/submitted' : `/setup/${acc.step}`, { replace: true });
+            didi.signIn(account ?? undefined);
             nav('/home', { replace: true });
           }
         }}

@@ -10,8 +10,8 @@ export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'cancel_reques
 
 /** The operator's jobs on the field, each tracked by Kisani Urjaa. */
 export type ServiceName = 'Slashing' | 'Raking' | 'Baling' | 'Trolley';
-export type ServiceStatus = 'pending' | 'completed';
-export const SERVICE_LABEL: Record<ServiceStatus, string> = { pending: 'Pending', completed: 'Completed' };
+export type ServiceStatus = 'pending' | 'in_progress' | 'completed';
+export const SERVICE_LABEL: Record<ServiceStatus, string> = { pending: 'Pending', in_progress: 'In progress', completed: 'Completed' };
 
 export interface AssignedOperator {
   name: string;

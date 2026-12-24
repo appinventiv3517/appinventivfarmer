@@ -11,9 +11,8 @@ import { useToast } from '@/d3/ui/Toast';
 import { SWAP } from '@/d3/motion/tokens';
 import s from '@/d3/screens/onboarding/Onboarding.module.css';
 import { Button } from '../../ui/Button';
-import { didi, getDidi } from '../../store';
-import { DIDI_DEMO } from '../../data/didi';
-import { FM_DEMO } from '../../data/fm';
+import { didi, getDidi, passwordHashOf } from '../../store';
+import { DEMO_LOGIN, accountForRole } from '../../data/accounts';
 import { useNav } from '../../nav';
 import { to } from '../../paths';
 import { AuthShell } from './AuthShell';
@@ -26,7 +25,8 @@ type Mode = 'password' | 'otp';
  * The demo Didi logs in with Partner ID KD00001 as her User ID. Someone who
  * signed up on this device carries on with profile setup (or sees its review).
  * The account must match the role chosen before the language: the demo Farm
- * Manager (FM00001) logs in under Farm Manager.
+ * Manager (FM00001) logs in under Farm Manager, and the demo Farm Operator
+ * (OP00001) under Farm Operator.
  */
 export default function Login() {
   const nav = useNav();
@@ -39,13 +39,13 @@ export default function Login() {
   const [errors, setErrors] = useState<{ id?: string | null; pw?: string | null; phone?: string | null }>({});
   const [busy, setBusy] = useState(false);
   const digits = phone.replace(/\D/g, '');
-  const role = getDidi().session.role;
-  const fm = role === 'farm-manager';
-  /** Roles with Kisani Didi accounts (also an older install that never chose a role). */
-  const didiRole = !role || role === 'kisani-didi';
+  /** The account for the chosen role; O&M and MTCC have none yet. */
+  const account = accountForRole(getDidi().session.role);
+  const demo = account && DEMO_LOGIN[account];
+  const didiRole = account === 'kisani-didi';
 
   const enter = () => {
-    didi.signIn(fm ? 'farm-manager' : 'kisani-didi');
+    didi.signIn(account ?? undefined);
     nav('/home', { replace: true });
   };
   const resume = () => {
@@ -59,20 +59,15 @@ export default function Login() {
     if (next.id || next.pw) return;
     setBusy(true);
     await new Promise((r) => setTimeout(r, 500));
-    if (!didiRole) {
-      setBusy(false);
-      const ok = fm && partnerId.trim().toUpperCase() === FM_DEMO.id && pw === FM_DEMO.password;
-      return ok ? enter() : setErrors({ pw: 'User ID or password is incorrect.' });
-    }
-    const acc = getDidi().newAccount;
+    const acc = didiRole ? getDidi().newAccount : undefined;
     if (acc && partnerId.trim().toLowerCase() === acc.userId.toLowerCase()) {
       const ok = await checkPassword(acc.userId, pw, acc.passwordHash);
       setBusy(false);
       return ok ? resume() : setErrors({ pw: 'User ID or password is incorrect.' });
     }
-    const hash = getDidi().passwordHash;
-    const idOk = partnerId.trim().toUpperCase() === DIDI_DEMO.partnerId;
-    const pwOk = hash ? await checkPassword(DIDI_DEMO.partnerId, pw, hash) : pw === DIDI_DEMO.password;
+    const hash = account && passwordHashOf(account);
+    const idOk = !!demo && partnerId.trim().toUpperCase() === demo.id;
+    const pwOk = !!demo && (hash ? await checkPassword(demo.id, pw, hash) : pw === demo.password);
     setBusy(false);
     if (!idOk || !pwOk) return setErrors({ pw: 'User ID or password is incorrect.' });
     enter();
@@ -81,7 +76,7 @@ export default function Login() {
   const sendOtp = async () => {
     const err = validatePhone(digits);
     if (err) return setErrors({ phone: err });
-    const registered = fm ? digits === FM_DEMO.phone : didiRole && (digits === DIDI_DEMO.phone || digits === getDidi().newAccount?.phone);
+    const registered = digits === demo?.phone || (didiRole && digits === getDidi().newAccount?.phone);
     if (!registered) return setErrors({ phone: 'This number isn’t registered yet. Check it, or sign up.' });
     setBusy(true);
     try {
@@ -120,7 +115,7 @@ export default function Login() {
         <motion.div key={mode} className="fj3-stack" style={{ ['--gap' as string]: '16px' }} {...SWAP}>
           {mode === 'password' ? (
             <>
-              <UserIdField label="User ID" placeholder={fm ? 'e.g. FM00001' : 'e.g. KD00001'} value={partnerId} onChange={(v) => (setPartnerId(v), errors.id && setErrors((x) => ({ ...x, id: null })))} error={errors.id} autoComplete="username" />
+              <UserIdField label="User ID" placeholder={`e.g. ${demo?.id ?? 'KD00001'}`} value={partnerId} onChange={(v) => (setPartnerId(v), errors.id && setErrors((x) => ({ ...x, id: null })))} error={errors.id} autoComplete="username" />
               <div>
                 <PasswordField label="Password" placeholder="Enter password" autoComplete="current-password" value={pw} onChange={(v) => (setPw(v), errors.pw && setErrors((x) => ({ ...x, pw: null })))} error={errors.pw} />
                 <div className={s.linkEnd}>

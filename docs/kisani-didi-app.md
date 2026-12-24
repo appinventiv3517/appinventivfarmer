@@ -109,3 +109,16 @@ The Kisani Didi screens now follow the manual edits in the "Kisani Partners (KD)
 - **Farm Manager:** tasks only, with target and score but no amount or progress bar. Saved progress is one entry that stays editable until submitted. A lapsed task can still take progress for 7 days, then it is closed. The Farm Manager sees a Kisani Didi's events but can't change them.
 - **Events** live in the store (`events`), so an event a Kisani Didi creates also shows on the Farm Manager's Kisani Didi details.
 - **To confirm:** how an event becomes Completed and when it counts towards the task's target. Creating one leaves the target unchanged.
+
+## Farm Operator role (25 Dec 2026)
+
+Built from the live-app video. The operator is Arpit Verma (`OP00001`), who is already the assigned operator on the Kisani Didi's sample bookings. Data and rules: `src/didi/data/operator.ts`; sign-in for every role: `src/didi/data/accounts.ts`.
+
+- **Same as the other roles:** onboarding, log in, forgot password, profile, notifications, language, weather. Profile has no payouts or leaderboard. FAQs are about bookings.
+- **Tabs:** Home, Bookings, Attendance, Profile. **Home:** attendance, My QR code, weather, Booking overview (pending and completed), My bookings.
+- **Bookings:** Pending, In progress and Others (completed, cancellation requested). Details: dates, process assigned with each status, progress timeline with totals, photos, crop dates, land address with Open in map, farmer and Kisani Didi with call buttons.
+- **Check in and out (`/bookings/:id/visit`):** check-out records process type, Already completed, hours, acres, fuel, notes, tractor or vehicle number, equipment number and up to 5 photos.
+- **Status comes from the visits:** a process is complete when its acres reach the booked land; a booking is complete when all its processes are. Kisani Didi and Farm Manager booking details show the operator's progress.
+- **Attendance:** work type (mandal on deputation), selfie, location with a map. No fuel photo or KM reading.
+- Attendance and changed passwords are now kept per role.
+- **To confirm (not in the video):** the check-in screen before a visit, the work type options, bales for baling and tons for trolley, what Already completed does, and when a booking completes.

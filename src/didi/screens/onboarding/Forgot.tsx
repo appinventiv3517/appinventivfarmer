@@ -7,8 +7,8 @@ import { PasswordField } from '@/d3/screens/onboarding/fields';
 import { PhoneField } from '../../ui/PhoneField';
 import { useToast } from '@/d3/ui/Toast';
 import { Button } from '../../ui/Button';
-import { didi } from '../../store';
-import { DIDI_DEMO } from '../../data/didi';
+import { didi, getDidi } from '../../store';
+import { DEMO_LOGIN, accountForRole } from '../../data/accounts';
 import { useNav } from '../../nav';
 import { AuthShell } from './AuthShell';
 import { getLoginPhone, setLoginPhone } from './flow';
@@ -16,6 +16,8 @@ import { getLoginPhone, setLoginPhone } from './flow';
 /** Forgot password: OTP to the registered number, then a new password. */
 export default function Forgot() {
   const nav = useNav();
+  const account = accountForRole(getDidi().session.role);
+  const demo = account && DEMO_LOGIN[account];
   const toast = useToast();
   const [params] = useSearchParams();
   const step = params.get('step') === 'new' && getLoginPhone()?.purpose === 'reset' ? 'new' : 'phone';
@@ -29,7 +31,7 @@ export default function Forgot() {
     e.preventDefault();
     if (step === 'phone') {
       const d = phone.replace(/\D/g, '');
-      const err = validatePhone(d) ?? (d !== DIDI_DEMO.phone ? 'This number isn’t registered as a Kisani Partner.' : null);
+      const err = validatePhone(d) ?? (d !== demo?.phone ? 'This number isn’t registered as a Kisani Partner.' : null);
       if (err) return setErrors({ phone: err });
       setBusy(true);
       await api.sendOtp(d).catch(() => undefined);
@@ -41,8 +43,9 @@ export default function Forgot() {
     const next = { pw: validatePassword(pw), confirm: validateConfirmPassword(pw, confirm) };
     setErrors(next);
     if (next.pw || next.confirm) return;
+    if (!account || !demo) return;
     setBusy(true);
-    didi.setPasswordHash(await hashPassword(DIDI_DEMO.partnerId, pw));
+    didi.setPasswordHash(await hashPassword(demo.id, pw), account);
     setBusy(false);
     toast({ message: 'Password changed. Log in with your new password.', tone: 'success' });
     nav('/login', { replace: true });

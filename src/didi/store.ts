@@ -6,9 +6,11 @@ import { FARMERS as BASE_FARMERS, TEAM_FARMERS, type Farmer, type FarmerLand, ty
 import { SAMPLE_ACCOUNTS, type BankAccount, type BankDraft } from './data/bank';
 import { withTag, type LandTag } from './data/lands';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
-import { FM_NOTIFICATIONS, INITIALLY_UNREAD, NOTIFICATIONS } from './data/notifications';
+import { FM_NOTIFICATIONS, INITIALLY_UNREAD, NOTIFICATIONS, OP_NOTIFICATIONS } from './data/notifications';
 import { BOOKINGS, newBooking, type BookingDraft, type DidiBooking } from './data/bookings';
 import { FM_ACCOUNT, MANAGED_DIDIS, workPlace, type WorkType } from './data/fm';
+import { OP_ACCOUNT, SAMPLE_JOBS, openVisit, type OperatorJob, type Visit } from './data/operator';
+import type { Account } from './data/accounts';
 import { SAMPLE_EVENTS, type DidiEvent } from './data/events';
 import { isoDay } from './data/dates';
 import type { AttendanceDay, CheckProof } from './data/attendance';
@@ -51,8 +53,7 @@ export interface NewAccount {
   submittedAt?: string;
 }
 
-/** Which account is signed in: the role decides the app's tabs and Home. */
-export type Account = 'kisani-didi' | 'farm-manager';
+export type { Account };
 
 export interface DidiState {
   /** role: the role chosen before the language (see ROLES in screens/onboarding/ChooseRole). */
@@ -60,7 +61,13 @@ export interface DidiState {
   profile: DidiProfile;
   /** The Farm Manager's profile (same shape). */
   fmProfile: DidiProfile;
+  /** The Farm Operator's profile (same shape). */
+  opProfile: DidiProfile;
   passwordHash: string | null;
+  /** Passwords changed on this phone for the other roles. */
+  rolePasswords: Partial<Record<Account, string>>;
+  /** The Farm Operator's assigned bookings and his visits to them. */
+  jobs: OperatorJob[];
   tasks: Task[];
   /** Today's attendance and the days recorded on this device. */
   attendance: AttendanceDay[];
@@ -89,7 +96,7 @@ export interface DidiState {
 }
 
 /** Bump when the sample tasks change shape, so returning visitors see the new ones. */
-const DATA_VERSION = 5;
+const DATA_VERSION = 6;
 
 const KEY = 'kisani-urjaa:didi';
 
@@ -98,7 +105,10 @@ function initial(): DidiState {
     session: { onboarded: false, signedIn: false, language: 'en' },
     profile: DIDI_PROFILE,
     fmProfile: FM_ACCOUNT,
+    opProfile: OP_ACCOUNT,
     passwordHash: null,
+    rolePasswords: {},
+    jobs: SAMPLE_JOBS,
     tasks: [...SAMPLE_TASKS, ...FM_TASKS],
     attendance: [],
     unread: INITIALLY_UNREAD,
@@ -123,11 +133,12 @@ function load(): DidiState {
   // Older saves keep their session, profile and attendance; sample tasks and notifications are refreshed.
   if (saved.dataVersion !== DATA_VERSION) {
     delete saved.tasks;
+    delete saved.jobs;
     delete saved.unread;
     delete saved.farmerVerify;
     saved.dataVersion = DATA_VERSION;
   }
-  return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, fmProfile: { ...base.fmProfile, ...saved.fmProfile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
+  return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, fmProfile: { ...base.fmProfile, ...saved.fmProfile }, opProfile: { ...base.opProfile, ...saved.opProfile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
 }
 
 let state: DidiState = typeof window === 'undefined' ? initial() : load();
@@ -150,9 +161,13 @@ function set(update: (s: DidiState) => DidiState) {
 
 export const getDidi = () => state;
 
-/** The signed-in account (Kisani Didi unless a Farm Manager signed in). */
+/** The signed-in account (Kisani Didi unless another role signed in). */
 export const accountOf = (s: DidiState): Account => s.session.account ?? 'kisani-didi';
-export const isFarmManager = () => accountOf(state) === 'farm-manager';
+/** The key each account's profile is kept under. */
+const PROFILE_KEY = { 'kisani-didi': 'profile', 'farm-manager': 'fmProfile', 'farm-operator': 'opProfile' } as const;
+const profileOf = (s: DidiState): DidiProfile => s[PROFILE_KEY[accountOf(s)]];
+/** The account's changed password, or null while it still has its first one. */
+export const passwordHashOf = (a: Account): string | null => (a === 'kisani-didi' ? state.passwordHash : state.rolePasswords[a] ?? null);
 
 export function useDidi<T>(selector: (s: DidiState) => T): T {
   return useSyncExternalStore(
@@ -183,8 +198,8 @@ export const useBookings = (): DidiBooking[] => {
 /** The signed-in role's own tasks. */
 export const useTasks = (): Task[] => {
   const tasks = useDidi((st) => st.tasks);
-  const fm = useAccount() === 'farm-manager';
-  return useMemo(() => tasks.filter((t) => (t.owner === 'farm-manager') === fm), [tasks, fm]);
+  const account = useAccount();
+  return useMemo(() => tasks.filter((t) => (t.owner ?? 'kisani-didi') === account), [tasks, account]);
 };
 /** A Kisani Didi's events. The demo Kisani Didi's are kept in the store, so both roles see the same ones. */
 export const useEventsOf = (didiId: string): DidiEvent[] => {
@@ -192,16 +207,20 @@ export const useEventsOf = (didiId: string): DidiEvent[] => {
   return didiId === DIDI_PROFILE.partnerId ? own : MANAGED_DIDIS.find((d) => d.id === didiId)?.events ?? [];
 };
 /** The signed-in person's profile. */
-export const useProfile = (): DidiProfile => useDidi((st) => (accountOf(st) === 'farm-manager' ? st.fmProfile : st.profile));
+export const useProfile = (): DidiProfile => useDidi(profileOf);
+/** The Farm Operator's assigned bookings. */
+export const useJobs = (): OperatorJob[] => useDidi((st) => st.jobs);
 /** Notifications for the signed-in role, and which are unread. */
 export function useNotifications() {
-  const fm = useAccount() === 'farm-manager';
+  const account = useAccount();
   const all = useDidi((st) => st.unread);
-  const list = fm ? FM_NOTIFICATIONS : NOTIFICATIONS;
+  const list = account === 'farm-manager' ? FM_NOTIFICATIONS : account === 'farm-operator' ? OP_NOTIFICATIONS : NOTIFICATIONS;
   return { list, unread: useMemo(() => all.filter((id) => list.some((n) => n.id === id)), [all, list]) };
 }
 /** "Sumita Kumari (KD)" or "Rahul Deshmukh (FM)", for records of who did something. */
-const actor = (s: DidiState) => (accountOf(s) === 'farm-manager' ? `${s.fmProfile.name} (FM)` : `${s.profile.name} (KD)`);
+const actor = (s: DidiState) => `${profileOf(s).name} (${{ 'kisani-didi': 'KD', 'farm-manager': 'FM', 'farm-operator': 'OP' }[accountOf(s)]})`;
+/** The signed-in role's attendance record for a day. Records saved before roles had their own have no account. */
+const isMine = (s: DidiState, d: AttendanceDay) => !d.account || d.account === accountOf(s);
 
 const updateTask = (id: string, fn: (t: Task) => Task) => set((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? fn(t) : t)) }));
 const stamp = () => Math.random().toString(36).slice(2, 8);
@@ -215,8 +234,8 @@ export const didi = {
   setRole: (role: string) => set((s) => ({ ...s, session: { ...s.session, role } })),
   signIn: (account: Account = 'kisani-didi') => set((s) => ({ ...s, session: { ...s.session, onboarded: true, signedIn: true, account } })),
   signOut: () => set((s) => ({ ...s, session: { ...s.session, signedIn: false } })),
-  setPasswordHash: (passwordHash: string) => set((s) => ({ ...s, passwordHash })),
-  saveProfile: (p: Partial<DidiProfile>) => set((s) => (accountOf(s) === 'farm-manager' ? { ...s, fmProfile: { ...s.fmProfile, ...p } } : { ...s, profile: { ...s.profile, ...p } })),
+  setPasswordHash: (hash: string, a: Account = 'kisani-didi') => set((s) => (a === 'kisani-didi' ? { ...s, passwordHash: hash } : { ...s, rolePasswords: { ...s.rolePasswords, [a]: hash } })),
+  saveProfile: (p: Partial<DidiProfile>) => set((s) => ({ ...s, [PROFILE_KEY[accountOf(s)]]: { ...profileOf(s), ...p } })),
   setText: (text: TextSize) => set((s) => ({ ...s, prefs: { ...s.prefs, text } })),
   setNotifications: (notifications: boolean) => set((s) => ({ ...s, prefs: { ...s.prefs, notifications } })),
   setDemo: (demo: Partial<DidiState['demo']>) => set((s) => ({ ...s, demo: { ...s.demo, ...demo } })),
@@ -339,22 +358,29 @@ export const didi = {
     set((s) => ({ ...s, farmerVerify: { ...s.farmerVerify, [id]: { status: 'verified', method, remarks: remarks || undefined, verifiedOn: new Date().toISOString(), verifiedBy: actor(s) } } })),
 
   /* ---------- Attendance ---------- */
-  /** Farm Manager check-in: the work type (and mandal on deputation) stands in for the place. */
+  /** Farm Operator: checks in at a booking's field. */
+  checkInJob: (id: string) =>
+    set((s) => ({ ...s, jobs: s.jobs.map((j) => (j.id === id && !openVisit(j) ? { ...j, visits: [...j.visits, { id: stamp(), in: new Date().toISOString(), hours: 0, acres: 0, fuel: 0, photos: [] }] } : j)) })),
+  /** Farm Operator: saves the work done on this visit and checks out. */
+  checkOutJob: (id: string, work: Omit<Visit, 'id' | 'in' | 'out'>) =>
+    set((s) => ({ ...s, jobs: s.jobs.map((j) => (j.id === id ? { ...j, visits: j.visits.map((v) => (v.out ? v : { ...v, ...work, out: new Date().toISOString() })) } : j)) })),
+
+  /** Farm Manager and Farm Operator check-in: the work type (and mandal on deputation) stands in for the place. */
   checkInFm: (workType: WorkType, mandal: string | undefined, proof: CheckProof) => {
     const date = isoDay(new Date());
     didi.checkIn(workPlace(workType, mandal), proof);
-    set((s) => ({ ...s, attendance: s.attendance.map((d) => (d.date === date && !d.out ? { ...d, workType, mandal, km: proof.km } : d)) }));
+    set((s) => ({ ...s, attendance: s.attendance.map((d) => (d.date === date && !d.out && isMine(s, d) ? { ...d, workType, mandal, km: proof.km } : d)) }));
   },
   checkIn: (place: string, proof: CheckProof) =>
     set((s) => {
       const date = isoDay(new Date());
-      if (s.attendance.some((d) => d.date === date && d.in)) return s;
-      return { ...s, attendance: [...s.attendance.filter((d) => d.date !== date), { date, in: new Date().toISOString(), place, inProof: proof }] };
+      if (s.attendance.some((d) => d.date === date && d.in && isMine(s, d))) return s;
+      return { ...s, attendance: [...s.attendance.filter((d) => d.date !== date || !isMine(s, d)), { date, account: accountOf(s), in: new Date().toISOString(), place, inProof: proof }] };
     }),
   checkOut: (proof: CheckProof) =>
     set((s) => {
       const date = isoDay(new Date());
-      return { ...s, attendance: s.attendance.map((d) => (d.date === date && d.in && !d.out ? { ...d, out: new Date().toISOString(), outProof: proof } : d)) };
+      return { ...s, attendance: s.attendance.map((d) => (d.date === date && d.in && !d.out && isMine(s, d) ? { ...d, out: new Date().toISOString(), outProof: proof } : d)) };
     }),
 
   /* ---------- Notifications ---------- */
@@ -387,5 +413,12 @@ export function useFarmerVerification(f: Farmer | undefined): FarmerVerification
 /** Today's attendance record, if any. */
 export function useToday(): AttendanceDay | undefined {
   const date = isoDay(new Date());
-  return useDidi((s) => s.attendance.find((d) => d.date === date));
+  return useDidi((s) => s.attendance.find((d) => d.date === date && isMine(s, d)));
+}
+
+/** The signed-in role's attendance recorded on this phone. */
+export function useMyAttendance(): AttendanceDay[] {
+  const all = useDidi((s) => s.attendance);
+  const account = useAccount();
+  return useMemo(() => all.filter((d) => !d.account || d.account === account), [all, account]);
 }

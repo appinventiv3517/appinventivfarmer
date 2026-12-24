@@ -3,13 +3,14 @@ import { Send } from 'lucide-react';
 import { Sheet } from '@/d3/ui/Sheet';
 import { Button } from '../../ui/Button';
 import { SuccessMark } from '../../ui/SuccessMark';
-import { useNav } from '../../nav';
+import { useNav, useReturn } from '../../nav';
 import type { Task } from '../../data/tasks';
 import s from './Tasks.module.css';
 
 /** Asks before work goes to Kisani Urjaa, then confirms it was sent. */
 export function SubmitSheet({ task, done, again, open, onClose, onSubmit }: { task: Task; done: number; again?: boolean; open: boolean; onClose: () => void; onSubmit: () => void }) {
   const nav = useNav();
+  const goBack = useReturn();
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const submit = async () => {
@@ -21,7 +22,8 @@ export function SubmitSheet({ task, done, again, open, onClose, onSubmit }: { ta
   };
   const close = () => {
     if (busy) return;
-    if (sent) nav(`/tasks/${task.id}`, { replace: true });
+    // Resubmitting happens on the form; submitting saved progress, on the task's own page.
+    if (sent && again) goBack(`/tasks/${task.id}`);
     setSent(false);
     onClose();
   };
