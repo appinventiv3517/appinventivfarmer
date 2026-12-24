@@ -46,6 +46,7 @@ const TransactionDetail = page(() => import('./screens/transactions/TransactionD
 /** Development only: every component for the Figma export (scripts/figma/capture-didi.cjs). */
 const FigmaKit = import.meta.env.DEV ? lazy(() => import('./screens/system/FigmaKit')) : null;
 const LandTagging = page(() => import('./screens/farmers/LandTagging'));
+const LandCrops = page(() => import('./screens/farmers/LandCrops'));
 const Weather = page(() => import('./screens/weather/Weather'));
 const DidiDetail = page(() => import('./screens/fm/DidiDetail'));
 const AddFarmer = page(() => import('./screens/fm/AddFarmer'));
@@ -104,6 +105,7 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="didis/:id" element={authed(<DidiDetail />)} />
         <Route path="scan" element={authed(<ScanQr />)} />
         <Route path="farmers/:id/lands/tag" element={authed(<LandTagging />)} />
+        <Route path="farmers/:id/lands/:land/crops" element={authed(<LandCrops />)} />
         <Route path="farmers/:id" element={authed(<FarmerDetail />)} />
         <Route path="farmers/:id/collection" element={authed(<Cycles />)} />
         <Route path="farmers/:id/collection/:cid" element={authed(<CycleDetail />)} />

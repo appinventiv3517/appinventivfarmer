@@ -118,7 +118,6 @@ export default function TaskDetail() {
         )}
 
         <Section title="Task details" id="td">
-          <p className={s.description}>{task.description}</p>
           <Facts
             items={[
               { label: 'Assigned on', value: formatDate(task.assignedOn, 'medium') },

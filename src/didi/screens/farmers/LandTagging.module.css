@@ -204,28 +204,9 @@
 .bottom > * {
   pointer-events: auto;
 }
-.goTo {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  margin-right: var(--fj3-gutter);
-  padding: 0 14px;
-  border-radius: 20px;
-  background: var(--fj3-surface);
-  box-shadow: var(--fj3-shadow-2);
-  font: var(--fj3-caption);
-  font-weight: 700;
-  color: var(--fj3-link);
-}
-.goTo svg {
-  width: 16px;
-  height: 16px;
-}
 .rail {
   display: flex;
-  gap: 12px;
+  gap: calc(var(--fj3-gutter) * 2);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -234,15 +215,12 @@
 .rail::-webkit-scrollbar {
   display: none;
 }
-.rail > .slide:only-child {
-  width: 100%;
-}
 .slide {
   flex: none;
   display: grid;
   gap: 8px;
-  width: calc(100% - 28px);
-  padding: 14px;
+  width: 100%;
+  padding: 16px;
   border-radius: var(--r-xl);
   background: var(--fj3-surface);
   box-shadow: var(--fj3-shadow-2);

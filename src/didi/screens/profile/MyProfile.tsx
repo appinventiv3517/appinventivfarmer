@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, Check, Circle, GraduationCap, Mail, Pencil, Phone, UserCog, UserRound, Users } from 'lucide-react';
+import { Camera, GraduationCap, Mail, Pencil, Phone, UserCog, UserRound, Users } from 'lucide-react';
 import { formatDate, formatPhone, initials } from '@/lib/format';
 import { validateDob, validateEmail, validatePersonName, validatePhone, validatePincode, validatePlaceName } from '@/lib/validation';
 import { TextField } from '@/d3/ui/Field';
 import { Toggle } from '@/d3/ui/Controls';
 import { useToast } from '@/d3/ui/Toast';
 import { SWAP } from '@/d3/motion/tokens';
-import { Screen, PageTitle } from '../../layout/Screen';
+import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { Facts, Ring, Section } from '../../ui/Kit';
 import { didi, useDidi } from '../../store';
 import type { DidiProfile } from '../../data/didi';
-import { profileItems, profilePct } from './profileCompletion';
+import { profilePct } from './profileCompletion';
 import s from './Profile.module.css';
 import { DateField } from '../../ui/DateField';
 import { isoDay } from '../../data/dates';
@@ -105,8 +105,7 @@ function DidiMyProfile() {
         ) : undefined
       }
     >
-      <PageTitle kicker={`${p.role} · ${p.partnerId}`} title={p.name} />
-      <div className={s.sub}>
+      <div className={`${s.sub} ${s.meSub}`}>
         <div className={s.photoRow}>
           <button type="button" className={s.bigPhoto} onClick={() => setPhotoOpen(true)} aria-label={p.photo ? 'Change profile photo' : 'Add profile photo'}>
             {p.photo ? <img src={p.photo} alt="" /> : <span>{initials(p.name)}</span>}
@@ -121,16 +120,13 @@ function DidiMyProfile() {
             onPick={pickPhoto}
             onRemove={() => (didi.saveProfile({ photo: undefined }), setForm((x) => ({ ...x, photo: undefined })), toast({ message: 'Profile photo removed', tone: 'info' }))}
           />
-          <div className={s.completion}>
-            <Ring value={pct} size={64} stroke={6} label={`Profile ${pct}% complete`} tone={pct === 100 ? 'green' : 'clay'} />
-            <ul>
-              {profileItems(p, v).map((i) => (
-                <li key={i.label} className={i.done ? s.itemDone : ''}>
-                  {i.done ? <Check aria-hidden /> : <Circle aria-hidden />} {i.label}
-                </li>
-              ))}
-            </ul>
+          <div className={s.identity}>
+            <h2>{p.name}</h2>
+            <p>
+              {p.role} · {p.partnerId}
+            </p>
           </div>
+          <Ring value={pct} size={64} stroke={6} label={`Profile ${pct}% complete`} tone={pct === 100 ? 'green' : 'clay'} />
         </div>
 
         <AnimatePresence mode="wait" initial={false}>

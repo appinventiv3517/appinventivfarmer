@@ -7,10 +7,10 @@ import s from './Profile.module.css';
 
 const FAQS = [
   { q: 'How do I start a task?', a: 'Open My tasks, choose a task in Pending and tap Start task. It moves to In progress, where you add progress and submit it for approval.' },
-  { q: 'A task was rejected. What now?', a: 'Open the task to read the rejection reason, then tap Resubmit. Fix what was asked, add new photos or files if needed, and resubmit it for approval.' },
+  { q: 'A task was rejected. What now?', a: 'Open the task to read the rejection reason, then tap Resubmit. Fix what was asked, add new photos or videos if needed, and resubmit it for approval.' },
   { q: 'Where do I see bookings?', a: 'Home → Bookings, or Profile → Bookings. You get a notification, with the booking number, whenever Kisani Urjaa approves, rejects or cancels a booking.' },
   { q: 'How do I verify a farmer?', a: 'Open an unverified farmer and tap Verify now. Choose how you verified them, Physical verification (in person) or Telephonic verification (by phone), add remarks if needed (up to 500 characters) and tap Submit. The farmer is marked Verified with the method, date and your name.' },
-  { q: 'What counts as proof?', a: 'A clear photo, a short video or a file that shows the work, such as a photo of the farmer at the visit. Each file can be up to 10 MB.' },
+  { q: 'What counts as proof?', a: 'A clear photo, or a short video that shows the work, such as a photo of the farmer at the visit. Each photo or video can be up to 10 MB.' },
   { q: 'My task was rejected. What now?', a: 'Open the task to read the reviewer’s comment, fix what they asked for, add new proof and tap Resubmit.' },
   { q: 'I forgot to check out. What happens?', a: 'You’ll see a notification. If your times are wrong, contact support with the date.' },
   { q: 'My QR code won’t scan.', a: 'Turn up your screen brightness and hold the phone steady. You can also read out your Partner ID, shown under the code.' },

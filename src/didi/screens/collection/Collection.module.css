@@ -173,6 +173,10 @@
   border-radius: var(--r-md);
   background: var(--fj3-surface-2);
 }
+.placeWide {
+  grid-column: 1 / -1;
+  max-width: 200px;
+}
 .place dd {
   margin: 2px 0 0;
   font: var(--fj3-label);

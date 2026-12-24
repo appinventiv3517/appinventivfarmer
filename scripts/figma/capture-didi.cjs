@@ -152,6 +152,8 @@ const FLOWS = [
     { name: 'Farmer · verify', route: 'farmers/KU-F-10257', state: SIGNED, setup: seq(btn(/Verify now/), radio(/Physical/, (p) => p.getByRole('dialog').last())) },
     { name: 'Farmer · overview (verified)', route: 'farmers/KU-F-10231', state: SIGNED },
     { name: 'Farmer · land & crops', route: 'farmers/KU-F-10231?tab=land', state: SIGNED },
+    { name: 'Farmer · land & crops (area history expanded)', route: 'farmers/KU-F-10231?tab=land', state: SIGNED, setup: btn(/Area history/) },
+    { name: 'Crops on this plot · 10 active crops', route: 'farmers/KU-F-10231/lands/l2/crops', state: SIGNED },
     { name: 'Farmer · land filters', route: 'farmers/KU-F-10231?tab=land', state: SIGNED, setup: btn(/^Filters/) },
     { name: 'Farmer · address', route: 'farmers/KU-F-10231?tab=address', state: SIGNED },
     { name: 'Farmer · no land', route: 'farmers/KU-F-10278?tab=land', state: SIGNED },
@@ -159,7 +161,7 @@ const FLOWS = [
   ['09 · Land geo-tagging', [
     { name: 'Land geo tagging', route: 'farmers/KU-F-10257/lands/tag?land=l2', state: SIGNED },
     { name: 'Land geo tagging · geo-fenced', route: 'farmers/KU-F-10257/lands/tag?land=l1', state: SIGNED },
-    { name: 'Draw land boundary', route: 'farmers/KU-F-10257/lands/tag?land=l2', state: SIGNED, setup: seq(btn(/^Draw (land )?boundary/), async (p) => {
+    { name: 'Draw land boundary', route: 'farmers/KU-F-10257/lands/tag?land=l2', state: SIGNED, setup: seq(btn(/^Geo-Tag/), async (p) => {
       const box = await p.locator('#fj3-frame svg[role=img]').first().boundingBox();
       const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
       for (const [dx, dy] of [[-90, -110], [80, -120], [100, 60], [-70, 80]]) { await p.mouse.click(cx + dx, cy + dy); await p.waitForTimeout(200); }

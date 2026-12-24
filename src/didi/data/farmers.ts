@@ -8,6 +8,14 @@ export interface FarmerLand {
   areaAcres: number;
   ownership: 'Owned' | 'Leased';
   crop?: { name: string; season: string; sown: string };
+  /** Every crop on a plot that grows several, with its share of the land. The first is the main crop above. */
+  crops?: { name: string; acres: number }[];
+  /** Active crops on the plot, when the records hold more than the crops listed. */
+  activeCrops?: number;
+  /** Area as recorded by each person in turn; the last entry is the current one. */
+  areaLog?: { by: string; acres: number }[];
+  /** Plot address, e.g. "Plot 24, Ratanpur". */
+  place?: string;
   /** Geo-tag: the land's location, and its boundary (points > 0) once geo-fenced on a field visit. */
   geo?: { lat: number; lng: number; taggedOn: string; points: number; by?: string };
   /** A rough plot outline for the drawing, 0–100 units. */
@@ -109,6 +117,24 @@ const VERIFIED: Record<string, FarmerVerification> = {
   'KU-F-10368': { status: 'verified', method: 'Physical verification', verifiedOn: '2024-11-21', verifiedBy: 'Sumita Kumari (KD)' },
 };
 
+/** Extra land details for plots that have them. */
+const LAND_EXTRA: Record<string, Partial<FarmerLand>> = {
+  'KU-F-10231/l1': { place: 'Plot 24, Ratanpur', areaLog: [{ by: 'Farmer', acres: 2.5 }, { by: 'K.D.', acres: 2 }, { by: 'Admin', acres: 2.3 }] },
+  'KU-F-10231/l2': {
+    place: 'Plot 37, Ratanpur',
+    activeCrops: 10,
+    crops: [
+      { name: 'Wheat', acres: 0.35 },
+      { name: 'Chickpea', acres: 0.2 },
+      { name: 'Mustard', acres: 0.15 },
+      { name: 'Onion', acres: 0.15 },
+      { name: 'Peas', acres: 0.1 },
+      { name: 'Fenugreek', acres: 0.1 },
+      { name: 'Coriander', acres: 0.1 },
+    ],
+  },
+};
+
 export const FARMERS: Farmer[] = SEEDS.map(([id, name, phone, gender, age, village, mandal, pincode, steps, lands, registeredOn]) => ({
   id,
   name,
@@ -123,7 +149,7 @@ export const FARMERS: Farmer[] = SEEDS.map(([id, name, phone, gender, age, villa
   address: `${village}, Tq. ${mandal}`,
   registeredOn,
   steps: { personal: false, address: false, id: false, land: false, crops: false, bank: false, ...steps },
-  lands,
+  lands: lands.map((l) => ({ ...l, ...LAND_EXTRA[`${id}/${l.id}`] })),
   verification: VERIFIED[id] ?? { status: 'unverified' },
 }));
 

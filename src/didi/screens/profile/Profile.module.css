@@ -94,10 +94,6 @@
   color: var(--fj3-fg-3);
   text-align: center;
 }
-.preview {
-  font: var(--fj3-body);
-  color: var(--fj3-fg-2);
-}
 
 /* ---------- Languages ---------- */
 .langs {
@@ -193,7 +189,7 @@
 .photoRow {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   margin: 0 var(--fj3-gutter);
   padding: 16px;
   border-radius: var(--r-xl);
@@ -234,37 +230,49 @@
   width: 16px;
   height: 16px;
 }
-.completion {
+.meSub {
+  gap: 24px;
+  padding-top: 12px;
+}
+.identity {
   flex: 1;
+  min-width: 0;
   display: grid;
-  gap: 10px;
-}
-.completion ul {
-  display: grid;
-  gap: 4px;
-}
-.completion li {
-  display: flex;
-  align-items: center;
   gap: 6px;
-  font: var(--fj3-caption);
-  font-weight: 550;
-  color: var(--fj3-fg-3);
 }
-.completion li svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
+.identity h2 {
+  font: 780 1.25rem/1.2 var(--font);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
-.completion {
-  grid-template-columns: auto 1fr;
-  align-items: center;
+.identity p {
+  font: 700 0.6875rem/1.35 var(--font);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--fj3-primary);
 }
-.itemDone {
-  color: var(--fj3-fg) !important;
+
+/* ---------- Contact us ---------- */
+.contactText {
+  display: grid;
+  gap: 12px;
+  padding-inline: var(--fj3-gutter);
+  font: 400 1rem/1.5 var(--font);
+  color: var(--fj3-fg-2);
 }
-.itemDone svg {
-  color: var(--fj3-success-solid);
+.contactText h2 {
+  margin-bottom: -4px;
+  font: var(--fj3-label);
+  color: var(--fj3-fg);
+}
+.contactTopics {
+  flex-wrap: wrap;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.contactForm {
+  display: grid;
+  gap: var(--fj3-field-gap);
 }
 
 /* ---------- Verification ---------- */

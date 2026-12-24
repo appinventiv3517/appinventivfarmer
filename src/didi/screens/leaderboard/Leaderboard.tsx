@@ -111,11 +111,13 @@ export default function Leaderboard() {
             </motion.div>
           </AnimatePresence>
         )}
-        <div className={s.gutter}>
-          <Note tone="info" icon={<Info aria-hidden />}>
-            Points and ranks are set by Kisani Urjaa from reviewed tasks. They update after each review.
-          </Note>
-        </div>
+        {scope !== 'state' && (
+          <div className={s.gutter}>
+            <Note tone="info" icon={<Info aria-hidden />}>
+              Points and ranks are set by Kisani Urjaa from reviewed tasks. They update after each review.
+            </Note>
+          </div>
+        )}
       </div>
     </Screen>
   );

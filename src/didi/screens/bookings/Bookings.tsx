@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarDays, ChevronRight, Clock, Hash, Info, MapPin, Ruler, Sprout } from 'lucide-react';
+import { CalendarDays, ChevronRight, Clock, Hash, MapPin, Ruler, Sprout } from 'lucide-react';
 import { formatDate, initials } from '@/lib/format';
 import { SearchBox } from '@/d3/ui/SearchBox';
 import { Chip, ChipRow } from '@/d3/ui/Controls';
 import { TAP } from '@/d3/motion/tokens';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
-import { EmptyState, ErrorState, Note, SkelList, StatusTag } from '../../ui/Blocks';
+import { EmptyState, ErrorState, SkelList, StatusTag } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
 import { MultiPickField, PickField } from '../../ui/PickField';
 import { DateRangeGroup, FilterButton, FilterGroup, FilterSheet, SearchRow } from '../../ui/Filters';
@@ -100,7 +100,7 @@ export default function Bookings() {
   const clear = () => (setQ(''), setFilters(NONE));
 
   return (
-    <Screen title="Bookings" variant="masthead" tabRoot kicker="Straw clearing" deck="Baler bookings for farmers in your cluster. Decisions come from Kisani Urjaa.">
+    <Screen title="Bookings" variant="masthead" tabRoot>
       <div className={s.page}>
         <div className={s.tools}>
           <SearchRow>
@@ -123,7 +123,7 @@ export default function Bookings() {
         ) : load.status === 'error' ? (
           <ErrorState error={load.error} onRetry={load.retry} />
         ) : all.length === 0 ? (
-          <EmptyState animation="records" title="No bookings yet" body="Straw clearing bookings for your farmers will appear here." compact />
+          <EmptyState animation="records" title="No bookings yet" body="Bookings for your farmers will appear here." compact />
         ) : list.length === 0 ? (
           <EmptyState animation="search" title="No bookings found" body={q ? `Nothing matches “${q}”. Search by booking number, like 4619, or by farmer name.` : 'No bookings match these filters.'} action={<Button variant="secondary" onClick={clear}>Clear search and filters</Button>} compact />
         ) : (
@@ -142,11 +142,6 @@ export default function Bookings() {
             </motion.ul>
           </>
         )}
-        <div className={s.gutter}>
-          <Note tone="info" icon={<Info aria-hidden />}>
-            Approvals, rejections and cancellations are decided by Kisani Urjaa. You’ll get a notification for each update.
-          </Note>
-        </div>
       </div>
 
       <FilterSheet open={open} onClose={() => setOpen(false)} title="Filter bookings" value={filters} empty={{ ...NONE, status: filters.status }} onApply={setFilters} resultCount={(d) => filterBookings(all, q, d, farmerName).length}>

@@ -38,8 +38,14 @@ export interface LandFilter {
 export const NO_LAND_FILTER: LandFilter = { status: 'all', crops: [] };
 export const NO_CROP = 'none';
 
+/** Names of every crop on the land; empty when none is recorded. */
+export const cropNames = (l: FarmerLand): string[] => l.crops?.map((c) => c.name) ?? (l.crop ? [l.crop.name] : []);
+
+/** The land on Google Maps: its geo-tag, or the place name when it isn't tagged. */
+export const mapsUrl = (q: string | { lat: number; lng: number }) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(typeof q === 'string' ? q : `${q.lat},${q.lng}`)}`;
+
 export function filterLands(lands: FarmerLand[], f: LandFilter): FarmerLand[] {
-  return lands.filter((l) => (f.status === 'all' || landStatus(l) === f.status) && (!f.crops.length || f.crops.includes(l.crop?.name ?? NO_CROP)));
+  return lands.filter((l) => (f.status === 'all' || landStatus(l) === f.status) && (!f.crops.length || (cropNames(l).length ? cropNames(l) : [NO_CROP]).some((c) => f.crops.includes(c))));
 }
 
 /** Area of a polygon given in metres, in acres. */

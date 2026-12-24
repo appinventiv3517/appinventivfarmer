@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, FileText, Paperclip, Video, X } from 'lucide-react';
+import { Camera, FileText, Video, X } from 'lucide-react';
 import { useToast } from '@/d3/ui/Toast';
 import { Photo } from '@/d3/photo/Photo';
 import { SPRING_SOFT } from '@/d3/motion/tokens';
@@ -34,10 +34,10 @@ export function ProofTile({ proof, onRemove }: { proof: Proof; onRemove?: () => 
   );
 }
 
-/** Add proof by photo (camera on phones), video or file. Files stay on this device. */
+/** Add proof by photo (camera on phones) or video. Both stay on this device. */
 export function ProofPicker({ value, onChange }: { value: Proof[]; onChange: (p: Proof[]) => void }) {
   const toast = useToast();
-  const refs = { photo: useRef<HTMLInputElement>(null), video: useRef<HTMLInputElement>(null), file: useRef<HTMLInputElement>(null) };
+  const refs = { photo: useRef<HTMLInputElement>(null), video: useRef<HTMLInputElement>(null) };
   const add = async (kind: Proof['kind'], files: FileList | null) => {
     if (!files?.length) return;
     const next: Proof[] = [];
@@ -54,7 +54,7 @@ export function ProofPicker({ value, onChange }: { value: Proof[]; onChange: (p:
       toast({ message: `${next.length} ${next.length === 1 ? 'file' : 'files'} added`, tone: 'success' });
     }
   };
-  const btn = (kind: Proof['kind'], label: string, Icon: typeof Camera, accept: string, capture?: boolean) => (
+  const btn = (kind: 'photo' | 'video', label: string, Icon: typeof Camera, accept: string, capture?: boolean) => (
     <>
       <button type="button" className={s.addProof} onClick={() => refs[kind].current?.click()}>
         <Icon aria-hidden />
@@ -68,7 +68,6 @@ export function ProofPicker({ value, onChange }: { value: Proof[]; onChange: (p:
       <div className={s.addRow}>
         {btn('photo', 'Photo', Camera, 'image/*', true)}
         {btn('video', 'Video', Video, 'video/*')}
-        {btn('file', 'File', Paperclip, '.pdf,.doc,.docx,.xls,.xlsx,.csv,image/*')}
       </div>
       {value.length > 0 && (
         <ul className={s.proofGrid}>

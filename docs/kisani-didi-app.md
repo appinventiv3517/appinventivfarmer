@@ -71,3 +71,18 @@ The app shows no demo, prototype or sample wording. Hand-off notes for developer
 - Land geo-tagging: the map is illustrated and your position is placed at the chosen land (`me` in `LandTagging.tsx`). Wire it to device GPS and satellite tiles; the 10 m rule and its message are already in place.
 - Attendance check-in needs the phone's location; there is no sample-location fallback.
 - Task reviews and farmer data come from sample data in `src/didi/data/*`; replace with the Kisani Urjaa APIs. Loading and error states are simulated in `useLoad` (`src/didi/ui/Kit.tsx`).
+
+## Aligned with the reviewed Figma file (24 Dec 2026)
+
+The Kisani Didi screens now follow the manual edits in the "Kisani Partners (KD)" Figma file. Where this section and the tables above differ, this section is current. Weather is deliberately unchanged.
+
+- **Tasks:** the long description is gone from Task details. Proof is photos and videos only (no file upload).
+- **Farmer overview:** profile completion is a % in the header card. The Geo-tag land, Profile completion and Active crops cards are removed.
+- **Land & crops:** Current area with an expandable Area history (Farmer, K.D., Admin · Current), Crops count with a Crops on this plot page, Location and View on Map open Google Maps, one Geo-Tag/Geo - Fence Land button.
+- **Land geo-fencing map:** one land card at a time (swipe for the next), one button, no Go to land. Once land is geo-fenced a Kisani Didi can't redraw it; the Farm Manager still can.
+- **Address:** View on Map replaces the list of coordinates.
+- **Data collection:** Complete address replaces Survey no.
+- **Bookings:** no "Straw clearing" label, intro or info note.
+- **Transactions and Leaderboard:** no info note on All time and State. The payment reference is shown as the Transaction ID; Related task is removed.
+- **Profile:** My profile shows photo, name, ID and % in one card, with no checklist. Contact us has the client's text, support hours and the message form.
+- Shared screens change for the Farm Manager too.

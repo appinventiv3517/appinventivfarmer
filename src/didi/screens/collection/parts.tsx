@@ -97,9 +97,11 @@ export function LandCropCard({ f, land, compact }: { f: Farmer; land?: FarmerLan
             <dt>Pincode</dt>
             <dd>{f.pincode}</dd>
           </div>
-          <div>
-            <dt>Survey no.</dt>
-            <dd>{land.surveyNo}</dd>
+          <div className={s.placeWide}>
+            <dt>Complete address</dt>
+            <dd>
+              {f.village}, {f.district}, {f.state} {f.pincode}
+            </dd>
           </div>
         </dl>
       )}

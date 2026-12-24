@@ -50,7 +50,7 @@ export default function AddProgress() {
   const changed = done !== task.done || note.trim() !== '' || proofs.length > 0;
 
   const save = async () => {
-    if (!changed) return toast({ message: 'Nothing new to save. Update the count, add a note or a file.', tone: 'info' });
+    if (!changed) return toast({ message: 'Nothing new to save. Update the count, add a note, photo or video.', tone: 'info' });
     setBusy('save');
     await new Promise((r) => setTimeout(r, 600));
     didi.saveProgress(task.id, done, note.trim(), proofs);
@@ -112,8 +112,8 @@ export default function AddProgress() {
           <TextArea label="Notes" placeholder={resubmit ? 'What did you change since it was returned?' : 'What did you do? Anything the reviewer should know?'} value={note} maxLength={300} onChange={(e) => (setNote(e.target.value), setNoteErr(null))} error={noteErr} />
         </Section>
 
-        <Section title="Photos, videos and documents" id="pf">
-          <p className={s.fieldHint}>Add proof of the work. Photos are resized on this phone; each file can be up to 10 MB. Tap × to remove a file before you submit.</p>
+        <Section title="Photos and videos" id="pf">
+          <p className={s.fieldHint}>Add photos or videos as proof. Photos are resized on this phone. Each photo or video can be up to 10 MB. Tap × to remove one before submitting.</p>
           <ProofPicker value={proofs} onChange={setProofs} />
         </Section>
       </div>

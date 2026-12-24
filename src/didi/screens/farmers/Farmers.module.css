@@ -123,7 +123,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 8px 6px;
   font: var(--fj3-caption);
   font-weight: 500;
   color: var(--fj3-fg-2);
@@ -174,72 +174,6 @@
 .tabBody {
   display: grid;
   gap: var(--fj3-group);
-}
-.completion {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--r-xl);
-  background: var(--fj3-surface);
-  box-shadow: var(--fj3-shadow-1);
-}
-.steps {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.steps li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  line-height: 1.2;
-  font: var(--fj3-caption);
-  font-weight: 550;
-  color: var(--fj3-fg-3);
-}
-.steps svg {
-  flex: none;
-  width: 15px;
-  height: 15px;
-}
-.stepDone {
-  color: var(--fj3-fg) !important;
-}
-.stepDone svg {
-  color: var(--fj3-success-solid);
-}
-.crops {
-  display: grid;
-  gap: 8px;
-}
-.crops li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: var(--r-lg);
-  background: var(--fj3-success-bg);
-}
-.crops svg {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  color: var(--fj3-success-fg);
-}
-.crops span {
-  display: grid;
-  gap: 2px;
-}
-.crops strong {
-  font: var(--fj3-label);
-}
-.crops small {
-  font: var(--fj3-caption);
-  font-weight: 500;
-  color: var(--fj3-fg-2);
 }
 .land {
   border-radius: var(--r-xl);
@@ -428,84 +362,166 @@
   margin-top: 4px;
 }
 
-/* Geo-tag land summary (overview) */
-.tagCard {
-  display: grid;
-  gap: 14px;
-  padding: 16px;
-  border-radius: var(--r-xl);
-  background: var(--fj3-surface);
-  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
-}
-.tagTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.tagTop > span {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.tagTop strong {
-  font: var(--fj3-sub);
-}
-.tagTop small {
-  font: var(--fj3-caption);
-  font-weight: 500;
-  color: var(--fj3-fg-2);
-}
-.tagTop > :last-child {
-  flex: none;
-}
-.tagCounts {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--fj3-line);
-}
-.tagCounts li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  border-bottom: 1px solid var(--fj3-line);
-}
-.tagCounts li:last-child {
-  border-bottom: 0;
-}
-.tagCounts small {
-  flex: 1;
-  font: var(--fj3-label);
-  color: var(--fj3-fg);
-}
-.tagCounts strong {
-  font: var(--fj3-sub);
-}
-.tcDot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.tc_fenced .tcDot {
-  background: #3d8b3a;
-}
-.tc_tagged .tcDot {
-  background: #2f6fb0;
-}
-.tc_none .tcDot {
-  background: #c46a2a;
-}
 .landList {
   display: grid;
   gap: 12px;
 }
 .landAction {
   display: flex;
-  padding: 4px 18px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 18px 14px;
+}
+/* Profile completion, at the end of the header's status row. */
+.pct {
+  margin: 0 -4px 0 auto;
+  padding: 5px 4px;
+  border-radius: 8px;
+  background: var(--fj3-bg);
+  font: 700 0.8125rem/1.1 var(--font);
+  color: var(--fj3-hl-ink);
+}
+.pctDone {
+  color: var(--fj3-success-fg);
+}
+.areaBlock > dl {
+  box-shadow: none;
+  padding-bottom: 0;
+}
+.areaLog {
+  margin: 0 18px 4px;
+  border-radius: 12px;
+  background: var(--fj3-bg);
+  font: 500 0.8125rem/1.4 var(--font);
+  color: var(--fj3-fg-2);
+}
+.areaToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: 700 0.8125rem/1.4 var(--font);
+  color: var(--fj3-fg);
+}
+.areaToggle span {
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+.areaRows {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 12px 8px;
+  list-style: none;
+}
+.areaRows li {
+  display: flex;
+  justify-content: space-between;
+}
+.areaNow {
+  font-weight: 700;
+  color: var(--fj3-fg);
+}
+.areaNow span:first-child {
+  color: var(--fj3-success-fg);
+}
+.landBody dl > div:has(.cropsLink, .cropsOne) {
+  align-items: center;
+}
+.cropsLink,
+.cropsOne {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  margin-block: -9px;
+  color: inherit;
+  text-decoration: none;
+}
+.cropsLink strong {
+  color: var(--fj3-success-fg);
+}
+.cropsLink strong,
+.cropsOne strong {
+  font: inherit;
+}
+.cropsLink small,
+.cropsOne small {
+  font: 500 0.8125rem/1.3 var(--font);
+  color: var(--fj3-fg-2);
+}
+.placeLink {
+  color: var(--fj3-info-fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.addressMap {
+  margin-top: calc(12px - var(--fj3-group));
+}
+
+/* Crops on this plot */
+.cropsTitle h2 {
+  font: 700 1.625rem/1.3 var(--font);
+  letter-spacing: 0;
+}
+.cropsPage {
+  display: grid;
+  gap: 20px;
+  padding: 0 var(--fj3-gutter) 32px;
+}
+.plotCard {
+  display: grid;
+  gap: 6px;
+  padding: 15px 0;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
+}
+.plotCard > p {
+  padding: 0 18px;
+  font: 500 0.875rem/1.43 var(--font);
+  color: var(--fj3-fg-2);
+}
+.season {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--fj3-surface);
+  border: 1px solid var(--fj3-line);
+}
+.season h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--fj3-success-bg);
+  font: 700 0.875rem/1.3 var(--font);
+  color: var(--fj3-success-fg);
+}
+.season h3 span {
+  font-size: 0.8125rem;
+}
+.season ul {
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+}
+.season li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--fj3-line);
+  font: 700 0.9375rem/1.34 var(--font);
+}
+.season li:last-child {
+  border-bottom: 0;
+}
+.season li span {
+  font: 500 0.8125rem/1.34 var(--font);
+  color: var(--fj3-fg-2);
 }
 .landTools {
   display: flex;

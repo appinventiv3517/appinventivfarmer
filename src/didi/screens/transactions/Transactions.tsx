@@ -215,11 +215,13 @@ export default function Transactions() {
               ) : (
                 <EmptyState animation="records" title="No transactions" body={`Nothing was credited in ${year}.`} action={<Button variant="secondary" onClick={() => setRange('all')}>Show all</Button>} compact />
               )}
-              <div className={s.gutter}>
-                <Note tone="info" icon={<Info aria-hidden />}>
-                  These records come from Kisani Urjaa. For a question about a payment, contact support with its reference number.
-                </Note>
-              </div>
+              {range === 'year' && (
+                <div className={s.gutter}>
+                  <Note tone="info" icon={<Info aria-hidden />}>
+                    These records come from Kisani Urjaa. For a question about a payment, contact support with its reference number.
+                  </Note>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronRight, ClipboardList, Circle, MapPin, MapPinned, MapPinOff, MessageCircle, PenLine, Phone, Sprout, Tractor } from 'lucide-react';
+import { ChevronRight, ClipboardList, MapPin, MapPinOff, MessageCircle, Phone, Tractor } from 'lucide-react';
 import { formatDate, formatPhone, initials } from '@/lib/format';
 import { SectionTabs } from '@/d3/ui/Controls';
 import { SWAP } from '@/d3/motion/tokens';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, Skel, StatusTag } from '../../ui/Blocks';
-import { Facts, Ring, Section, useLoad } from '../../ui/Kit';
-import { PROFILE_STEPS, VERIFY_LABEL, VERIFY_TONE, completion, farmerById, type FarmerLand } from '../../data/farmers';
+import { Facts, Section, useLoad } from '../../ui/Kit';
+import { VERIFY_LABEL, VERIFY_TONE, completion, farmerById, type FarmerLand } from '../../data/farmers';
 import { BOOKING_LABEL, BOOKING_TONE, bookingsFor } from '../../data/bookings';
 import { useAccount, useDidi, useFarmerVerification, useLands } from '../../store';
 import { MANAGED_DIDIS } from '../../data/fm';
-import { LAND_STATUS, LAND_STATUS_LABEL, LAND_STATUS_TONE, NO_CROP, NO_LAND_FILTER, filterLands, landStatus, type LandFilter, type LandStatus } from '../../data/lands';
+import { LAND_STATUS, LAND_STATUS_LABEL, LAND_STATUS_TONE, NO_CROP, NO_LAND_FILTER, cropNames, filterLands, landStatus, mapsUrl, type LandFilter } from '../../data/lands';
 import { FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
 import { MultiPickField } from '../../ui/PickField';
 import { STEPS, isComplete, submittedCount } from '../../data/collection';
@@ -25,8 +25,34 @@ import s from './Farmers.module.css';
 
 type Tab = 'overview' | 'land' | 'address';
 
-function LandCard({ land, farmerId }: { land: FarmerLand; farmerId: string }) {
+/** Who recorded the plot's area, one after the other. Collapsed until tapped. */
+function AreaHistory({ log }: { log: NonNullable<FarmerLand['areaLog']> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={s.areaLog}>
+      <button type="button" className={s.areaToggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+        Area history
+        <span aria-hidden>{open ? '−' : '+'}</span>
+      </button>
+      {open && (
+        <ul className={s.areaRows}>
+          {log.map((x, i) => (
+            <li key={x.by} className={i === log.length - 1 ? s.areaNow : ''}>
+              <span>{i === log.length - 1 ? `${x.by} · Current` : x.by}</span>
+              <span>{x.acres} acres</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function LandCard({ land, farmerId, village }: { land: FarmerLand; farmerId: string; village: string }) {
   const st = landStatus(land);
+  const names = cropNames(land);
+  const total = land.activeCrops ?? names.length;
+  const maps = land.geo && mapsUrl(land.geo);
   return (
     <article className={s.land}>
       <div className={s.landBody}>
@@ -36,53 +62,67 @@ function LandCard({ land, farmerId }: { land: FarmerLand; farmerId: string }) {
             {LAND_STATUS_LABEL[st]}
           </StatusTag>
         </div>
+        {land.areaLog && (
+          <div className={s.areaBlock}>
+            <Facts items={[{ label: 'Current area', value: `${land.areaLog[land.areaLog.length - 1].acres} acres` }]} />
+            <AreaHistory log={land.areaLog} />
+          </div>
+        )}
         <Facts
           items={[
-            { label: 'Area', value: `${land.areaAcres} acres` },
+            ...(land.areaLog ? [] : [{ label: 'Area', value: `${land.areaAcres} acres` }]),
             { label: 'Ownership', value: land.ownership },
-            { label: 'Crop', value: land.crop ? `${land.crop.name} · ${land.crop.season}` : 'Not recorded' },
-            ...(land.geo ? [{ label: 'Location', value: <span className="didi-num">{land.geo.lat.toFixed(4)}° N, {land.geo.lng.toFixed(4)}° E</span> }, { label: st === 'fenced' ? 'Geo-fenced on' : 'Geo-tagged on', value: formatDate(land.geo.taggedOn, 'medium') }] : []),
+            {
+              label: 'Crops',
+              value: !land.crop ? (
+                'Not recorded'
+              ) : total > 1 ? (
+                <Link to={to(`/farmers/${farmerId}/lands/${land.id}/crops`)} className={s.cropsLink}>
+                  <strong>{total} active crops ›</strong>
+                  <small>
+                    {names.slice(0, 2).join(', ')}
+                    {total > 2 && ` +${total - 2} more`}
+                  </small>
+                </Link>
+              ) : (
+                <span className={s.cropsOne}>
+                  <strong>1 crop</strong>
+                  <small>
+                    {land.crop.name} · {land.crop.season}
+                  </small>
+                </span>
+              ),
+            },
+            ...(land.geo
+              ? [
+                  {
+                    label: 'Location',
+                    value: (
+                      <a className={s.placeLink} href={maps} target="_blank" rel="noreferrer">
+                        {land.place ?? `${land.name}, ${village}`}
+                      </a>
+                    ),
+                  },
+                  { label: st === 'fenced' ? 'Geo-fenced on' : 'Geo-tagged on', value: formatDate(land.geo.taggedOn, 'medium') },
+                ]
+              : []),
           ]}
         />
         <div className={s.landAction}>
-          <Button size="sm" variant={st === 'fenced' ? 'secondary' : 'primary'} icon={st === 'fenced' ? <PenLine aria-hidden /> : <MapPinned aria-hidden />} to={`/farmers/${farmerId}/lands/tag?land=${land.id}`}>
-            {st === 'fenced' ? 'Redraw boundary' : st === 'tagged' ? 'Draw land boundary' : 'Tag this land'}
-          </Button>
+          {maps && (
+            <Button size="sm" variant="secondary" icon={<MapPin aria-hidden />} href={maps}>
+              View on Map
+            </Button>
+          )}
+          {/* Once land is geo-fenced it can't be redrawn, so there is nothing left to do here. */}
+          {st !== 'fenced' && (
+            <Button size="sm" to={`/farmers/${farmerId}/lands/tag?land=${land.id}`}>
+              Geo-Tag/Geo - Fence Land
+            </Button>
+          )}
         </div>
       </div>
     </article>
-  );
-}
-
-/** Geo-tag land summary on the farmer overview, as in the design: counts by status and Tag now. */
-function TagSummary({ lands, farmerId }: { lands: FarmerLand[]; farmerId: string }) {
-  const n = (st: LandStatus) => lands.filter((l) => landStatus(l) === st).length;
-  const pending = n('none') + n('tagged');
-  return (
-    <div className={s.tagCard}>
-      <div className={s.tagTop}>
-        <span>
-          <strong>Geo-tag land</strong>
-          <small>{lands.length ? (pending ? `${pending} of ${lands.length} still to geo-fence` : 'All land is geo-fenced') : 'No land registered yet'}</small>
-        </span>
-        {lands.length > 0 && (
-          <Button size="sm" variant={pending ? 'primary' : 'secondary'} icon={<MapPinned aria-hidden />} to={`/farmers/${farmerId}/lands/tag`}>
-            {pending ? 'Tag now' : 'View map'}
-          </Button>
-        )}
-      </div>
-      {lands.length > 0 && (
-        <ul className={s.tagCounts}>
-          {LAND_STATUS.map((st) => (
-            <li key={st} className={s[`tc_${st}`]}>
-              <span className={s.tcDot} aria-hidden />
-              <small>{LAND_STATUS_LABEL[st]}</small>
-              <strong className="didi-num">{n(st)}</strong>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
 
@@ -107,14 +147,12 @@ export default function FarmerDetail() {
       </Screen>
     );
   const pct = completion(f);
-  const crops = f.lands.filter((l) => l.crop).map((l) => ({ ...l.crop!, land: l.name, acres: l.areaAcres }));
   const acres = f.lands.reduce((a, l) => a + l.areaAcres, 0);
   const bookings = bookingsFor(f.id);
   const cycles = allCycles.filter((c) => c.farmerId === f.id).sort((a, b) => b.no - a.no);
   const current = cycles.find((c) => !isComplete(c)) ?? cycles[0];
-  const tagged = lands.filter((l) => l.geo);
   const shownLands = filterLands(lands, landFilter);
-  const landCrops = [...new Set(lands.map((l) => l.crop?.name ?? NO_CROP))].sort((a, b) => (a === NO_CROP ? 1 : b === NO_CROP ? -1 : a.localeCompare(b)));
+  const landCrops = [...new Set(lands.flatMap((l) => (l.crop ? cropNames(l) : [NO_CROP])))].sort((a, b) => (a === NO_CROP ? 1 : b === NO_CROP ? -1 : a.localeCompare(b)));
   const nLandFilters = (landFilter.status !== 'all' ? 1 : 0) + (landFilter.crops.length ? 1 : 0);
 
   return (
@@ -152,6 +190,9 @@ export default function FarmerDetail() {
             <div className={s.headTags}>
               {verification && <StatusTag tone={VERIFY_TONE[verification.status]}>{VERIFY_LABEL[verification.status]}</StatusTag>}
               <span>Registered {formatDate(f.registeredOn, 'medium')}</span>
+              <span className={`${s.pct} ${pct === 100 ? s.pctDone : ''}`} aria-label={`Profile ${pct}% complete`}>
+                {pct}%
+              </span>
             </div>
             <div className={s.headContact}>
               <span className={s.phone}>
@@ -183,7 +224,6 @@ export default function FarmerDetail() {
               {tab === 'overview' && (
                 <>
                   <VerifyCard f={f} />
-                  <TagSummary lands={lands} farmerId={f.id} />
                   <Section title="Data collection" id="dc">
                     {current ? (
                       <Link to={to(`/farmers/${f.id}/collection/${current.id}`)} className={cs.cycle} style={{ color: 'inherit', textDecoration: 'none' }}>
@@ -196,20 +236,6 @@ export default function FarmerDetail() {
                     ) : (
                       <EmptyState animation="records" title="No form cycles yet" body="Use Data collection forms below to start the first one." compact />
                     )}
-                  </Section>
-                  <Section title="Profile completion" id="pc">
-                    <div className={s.completion}>
-                      <Ring value={pct} size={76} stroke={7} label={`Profile ${pct}% complete`} tone={pct === 100 ? 'green' : 'clay'} />
-                      <ul className={s.steps}>
-                        {PROFILE_STEPS.map((st) => (
-                          <li key={st.key} className={f.steps[st.key] ? s.stepDone : ''}>
-                            {f.steps[st.key] ? <Check aria-hidden /> : <Circle aria-hidden />}
-                            {st.label}
-                            <span className="sr-only">{f.steps[st.key] ? 'done' : 'to do'}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
                   </Section>
                   <Section title="Personal details" id="pd">
                     <Facts
@@ -224,25 +250,6 @@ export default function FarmerDetail() {
                         ...(f.onboardedBy ? [{ label: 'Onboarded by', value: f.onboardedBy }] : onboardedBy ? [{ label: 'Onboarded by', value: `${onboardedBy.name} (${onboardedBy.id})` }] : []),
                       ]}
                     />
-                  </Section>
-                  <Section title="Active crops" id="ac">
-                    {crops.length ? (
-                      <ul className={s.crops}>
-                        {crops.map((c) => (
-                          <li key={c.land}>
-                            <Sprout aria-hidden />
-                            <span>
-                              <strong>{c.name}</strong>
-                              <small>
-                                {c.season} · {c.land}, {c.acres} acres · sown {formatDate(c.sown, 'short')}
-                              </small>
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <EmptyState animation="sprout" title="No active crops" body="Crops are added from the farmer’s land records." compact />
-                    )}
                   </Section>
                   {bookings.length > 0 && (
                     <Section title="Bookings" id="bk">
@@ -276,7 +283,7 @@ export default function FarmerDetail() {
                   ) : shownLands.length ? (
                     <div className={s.landList}>
                       {shownLands.map((l) => (
-                        <LandCard key={l.id} land={l} farmerId={f.id} />
+                        <LandCard key={l.id} land={l} farmerId={f.id} village={f.village} />
                       ))}
                     </div>
                   ) : (
@@ -296,7 +303,7 @@ export default function FarmerDetail() {
                           ))}
                         </FilterGroup>
                         <FilterGroup label="Crop" block>
-                          <MultiPickField label="Crop" hideLabel noun="crops" allLabel="All crops" value={d.crops} onChange={(v) => set({ ...d, crops: v })} options={landCrops.map((c) => ({ value: c, label: c === NO_CROP ? 'No crop recorded' : c, meta: `${lands.filter((l) => (l.crop?.name ?? NO_CROP) === c).length} land` }))} emptyText="No crop found" />
+                          <MultiPickField label="Crop" hideLabel noun="crops" allLabel="All crops" value={d.crops} onChange={(v) => set({ ...d, crops: v })} options={landCrops.map((c) => ({ value: c, label: c === NO_CROP ? 'No crop recorded' : c, meta: `${filterLands(lands, { status: 'all', crops: [c] }).length} land` }))} emptyText="No crop found" />
                         </FilterGroup>
                       </>
                     )}
@@ -317,15 +324,11 @@ export default function FarmerDetail() {
                     ]}
                   />
                 </Section>
-                <Section title="Location" id="lc">
-                  {tagged.length ? (
-                    <Facts
-                      items={tagged.map((l) => ({ label: l.name, value: <span className="didi-num">{l.geo!.lat.toFixed(4)}° N, {l.geo!.lng.toFixed(4)}° E</span> }))}
-                    />
-                  ) : (
-                    <EmptyState animation="pin" title="No geo-tagged land" body="Geo-tag the farmer’s land on your next visit to record its location." compact />
-                  )}
-                </Section>
+                <div className={s.addressMap}>
+                  <Button size="sm" variant="secondary" icon={<MapPin aria-hidden />} href={mapsUrl(`${f.address}, ${f.district}, ${f.state} ${f.pincode}`)}>
+                    View on Map
+                  </Button>
+                </div>
                 </>
               )}
             </motion.div>

@@ -250,9 +250,6 @@ export default function Profile() {
             onChange={(t: TextSize) => didi.setText(t)}
             options={TEXT_SIZES}
           />
-          <p className={s.preview}>
-            Tasks, farmers and attendance will use this size.
-          </p>
           <Button block onClick={() => setTextOpen(false)}>
             Done
           </Button>

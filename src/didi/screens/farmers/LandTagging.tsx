@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Crosshair, LocateFixed, MapPin, Minus, Navigation, PenLine, Plus, Save, Sprout, Trash2, Undo2, X } from 'lucide-react';
+import { AlertTriangle, Crosshair, LocateFixed, MapPin, Minus, Navigation, Plus, Save, Sprout, Trash2, Undo2, X } from 'lucide-react';
 import { BackButton } from '@/d3/ui/BackButton';
 import { useToast } from '@/d3/ui/Toast';
 import { useStatusTone } from '@/lib/statusTone';
 import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, StatusTag } from '../../ui/Blocks';
-import { didi, useLands } from '../../store';
+import { didi, useAccount, useLands } from '../../store';
 import { farmerById, type FarmerLand } from '../../data/farmers';
 import { LAND_STATUS_LABEL, LAND_STATUS_TONE, landStatus, polygonAcres } from '../../data/lands';
 import { useNav } from '../../nav';
@@ -31,14 +31,15 @@ function tween(from: Cam, to: Cam, set: (c: Cam) => void, ms = 650) {
 
 /**
  * Land geo-tagging, as in the Kisani Urjaa design: an aerial map with the
- * farmer's lands, GPS accuracy, Go to land, and a card per land. Tag location
- * pins the land where you stand; Draw land boundary lets you tap its corners.
- * Both need you within 10 m of the land.
+ * farmer's lands, GPS accuracy and one card per land (swipe for the next). Its
+ * single action opens Draw land boundary, where you tap the land's corners.
+ * You must be within 10 m of the land.
  */
 export default function LandTagging() {
   const { id = '' } = useParams();
   const [params] = useSearchParams();
   const f = farmerById(id);
+  const fm = useAccount() === 'farm-manager';
   const lands = useLands(f);
   const nav = useNav();
   const navigate = useNavigate();
@@ -85,13 +86,13 @@ export default function LandTagging() {
 
   if (!f)
     return (
-      <Screen title="Land geo tagging" backTo="/farmers">
+      <Screen title="Land geo-fencing" backTo="/farmers">
         <EmptyState animation="search" title="Farmer not found" action={<Button to="/farmers">Back to farmers</Button>} />
       </Screen>
     );
   if (!lands.length)
     return (
-      <Screen title="Land geo tagging" backTo={`/farmers/${f.id}`}>
+      <Screen title="Land geo-fencing" backTo={`/farmers/${f.id}`}>
         <EmptyState animation="pin" title="No land registered" body="Add the farmer’s land first, then come back to tag it." action={<Button to={`/farmers/${f.id}`}>Back to farmer</Button>} />
       </Screen>
     );
@@ -122,11 +123,6 @@ export default function LandTagging() {
     if (near) return true;
     setFar(distance);
     return false;
-  };
-  const tagLocation = () => {
-    if (!needNear()) return;
-    didi.tagLand(f.id, land.id, { ...toLatLng(me, base), shape: [] });
-    toast({ message: `${land.name} geo-tagged`, tone: 'success' });
   };
   const startDraw = () => {
     if (!needNear()) return;
@@ -257,7 +253,7 @@ export default function LandTagging() {
         <div className={s.bar}>
           <BackButton tone="surface" className={s.back} onClick={() => (draw ? setDraw(null) : goBack())} close={!!draw} />
           <span className={s.titles}>
-            <strong>{draw ? 'Draw land boundary' : 'Land geo tagging'}</strong>
+            <strong>{draw ? 'Draw land boundary' : 'Land geo-fencing'}</strong>
             <small>{draw ? `${land.name} · tap each corner in order` : f.name}</small>
           </span>
         </div>
@@ -323,12 +319,9 @@ export default function LandTagging() {
           </motion.div>
         ) : (
           <>
-            <button type="button" className={s.goTo} onClick={goToLand}>
-              <MapPin aria-hidden /> Go to land
-            </button>
             <div ref={rail} className={s.rail} onScroll={onRail}>
               {lands.map((l, i) => (
-                <LandSlide key={l.id} l={l} on={i === sel} village={f.village} onPick={() => (choose(i), showCard(i))} onDraw={startDraw} onTag={tagLocation} distance={i === sel ? distance : undefined} />
+                <LandSlide key={l.id} l={l} on={i === sel} village={f.village} onPick={() => (choose(i), showCard(i))} onDraw={startDraw} canRedraw={fm} distance={i === sel ? distance : undefined} />
               ))}
             </div>
           </>
@@ -340,7 +333,7 @@ export default function LandTagging() {
 
 const clamp = (n: number) => Math.min(WORLD, Math.max(0, n));
 
-function LandSlide({ l, on, village, onPick, onDraw, onTag, distance }: { l: FarmerLand; on: boolean; village: string; onPick: () => void; onDraw: () => void; onTag: () => void; distance?: number }) {
+function LandSlide({ l, on, village, onPick, onDraw, canRedraw, distance }: { l: FarmerLand; on: boolean; village: string; onPick: () => void; onDraw: () => void; canRedraw: boolean; distance?: number }) {
   const st = landStatus(l);
   return (
     <article className={`${s.slide} ${on ? s.slideOn : ''}`} onClick={onPick} aria-current={on}>
@@ -358,15 +351,11 @@ function LandSlide({ l, on, village, onPick, onDraw, onTag, distance }: { l: Far
         <MapPin aria-hidden /> {village} · {l.crop ? l.crop.name : 'No crop'}
       </p>
       <p className={s.slideMeta}>Entered by farmer: {l.areaAcres} acres{distance !== undefined ? ` · ${distance.toLocaleString('en-IN')} m from you` : ''}</p>
-      {on && (
+      {/* One action. Once land is geo-fenced a Kisani Didi can't redraw it; the Farm Manager still can. */}
+      {on && (st !== 'fenced' || canRedraw) && (
         <div className={s.slideActions} onClick={(e) => e.stopPropagation()}>
-          {st === 'none' && (
-            <Button size="sm" variant="secondary" onClick={onTag} aria-label="Geo-tag the location where you stand">
-              Geo-tag
-            </Button>
-          )}
-          <Button size="sm" block icon={<PenLine aria-hidden />} onClick={onDraw}>
-            {st === 'fenced' ? 'Redraw boundary' : st === 'none' ? 'Draw boundary' : 'Draw land boundary'}
+          <Button size="sm" block onClick={onDraw}>
+            {st === 'fenced' ? 'Redraw boundary' : 'Geo-Tag/Geo - Fence Land'}
           </Button>
         </div>
       )}

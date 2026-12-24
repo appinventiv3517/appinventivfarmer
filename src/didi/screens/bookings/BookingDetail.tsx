@@ -56,7 +56,7 @@ export default function BookingDetail() {
 
   return (
     <Screen title="Booking details" backTo="/bookings">
-      <PageTitle kicker={b.service} title="Booking details" />
+      <PageTitle title="Booking details" />
       {load.status === 'loading' ? (
         <div className={s.detail} aria-busy="true" aria-label="Loading booking">
           <Skel h={260} r="var(--r-xl)" />

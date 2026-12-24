@@ -8,21 +8,19 @@ import { Note } from '../../ui/Blocks';
 import { Facts, Section } from '../../ui/Kit';
 import { TRANSACTIONS } from '../../data/money';
 import { to } from '../../paths';
-import { useDidi } from '../../store';
 import s from './Transactions.module.css';
 
 export default function TransactionDetail() {
   const { id = '' } = useParams();
   const toast = useToast();
   const t = TRANSACTIONS.find((x) => x.id === id);
-  const task = useDidi((st) => st.tasks.find((k) => k.id === t?.relatedTask));
   if (!t) return <Navigate to={to('/transactions')} replace />;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(t.reference);
-      toast({ message: 'Reference copied', tone: 'success' });
+      toast({ message: 'Transaction ID copied', tone: 'success' });
     } catch {
-      toast({ message: `Reference: ${t.reference}`, tone: 'info' });
+      toast({ message: `Transaction ID: ${t.reference}`, tone: 'info' });
     }
   };
   return (
@@ -41,9 +39,8 @@ export default function TransactionDetail() {
           <Facts
             items={[
               { label: 'Date', value: formatDateTime(t.date) },
-              { label: 'Transaction ID', value: t.id },
               {
-                label: 'Reference',
+                label: 'Transaction ID',
                 value: (
                   <button type="button" className={s.copy} onClick={copy}>
                     {t.reference} <Copy aria-hidden />
@@ -52,7 +49,6 @@ export default function TransactionDetail() {
               },
               { label: 'Paid by', value: t.method },
               { label: 'To', value: t.account },
-              ...(task ? [{ label: 'Related task', value: task.title }] : []),
             ]}
           />
         </Section>
