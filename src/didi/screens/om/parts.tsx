@@ -2,7 +2,10 @@ import { Link } from 'react-router-dom';
 import { CalendarClock, CalendarDays, ChevronRight, MapPin, UserRound } from 'lucide-react';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { StatusTag } from '../../ui/Blocks';
+import { Button } from '../../ui/Button';
+import { dueLabel } from '../tasks/TaskCard';
 import { TICKET_LABEL, TICKET_TONE, assignedAt, ticketDue, ticketStatus, type Ticket } from '../../data/complaints';
+import { dayDiff } from '../../data/dates';
 import { to } from '../../paths';
 import o from '../operator/Operator.module.css';
 import s from './Om.module.css';
@@ -10,6 +13,40 @@ import s from './Om.module.css';
 export function TicketTag({ t }: { t: Ticket }) {
   const st = ticketStatus(t);
   return <StatusTag tone={TICKET_TONE[st]}>{TICKET_LABEL[st]}</StatusTag>;
+}
+
+/** The card over the Home photo: the open ticket that is due first. */
+export function NextTicket({ t }: { t?: Ticket }) {
+  if (!t)
+    return (
+      <div className={s.next}>
+        <span className={s.kicker}>Next ticket</span>
+        <strong>No open tickets</strong>
+        <small>New tickets assigned to you appear here.</small>
+      </div>
+    );
+  return (
+    <div className={s.next}>
+      <span className={s.nextTop}>
+        <span className={s.kicker}>Next ticket</span>
+        <TicketTag t={t} />
+      </span>
+      <strong>{t.type}</strong>
+      <span className={s.nextFacts}>
+        <small className={dayDiff(ticketDue(t)) < 0 ? s.late : undefined}>
+          <CalendarClock aria-hidden /> {dueLabel(ticketDue(t))}
+        </small>
+        {t.location && (
+          <small>
+            <MapPin aria-hidden /> {t.location}
+          </small>
+        )}
+      </span>
+      <Button block to={`/tickets/${t.id}`}>
+        Open ticket
+      </Button>
+    </div>
+  );
 }
 
 /** A ticket on Home: the issue, when it is due and where. */

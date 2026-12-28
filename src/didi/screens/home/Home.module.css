@@ -7,6 +7,8 @@
 }
 .hello {
   font-size: 2.5rem;
+  /* Fill the first line, so the greeting stays together and the name wraps. */
+  text-wrap: wrap;
 }
 .role {
   margin-top: 10px;
@@ -34,6 +36,10 @@
 }
 .section {
   margin-top: 40px;
+}
+/* O&M and MTCC: short pages, so the sections sit closer. */
+.tight {
+  margin-top: 28px;
 }
 .card {
   display: grid;

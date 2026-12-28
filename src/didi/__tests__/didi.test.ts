@@ -563,7 +563,7 @@ describe('O&M tickets', () => {
 
 describe('MTCC attendance', () => {
   it('counts this month, with days nobody marked', async () => {
-    const { monthSummary, mtccAttendance, dayStatus } = await import('../data/mtcc');
+    const { monthCells, monthSummary, mtccAttendance, dayStatus } = await import('../data/mtcc');
     const now = new Date(2026, 11, 28, 12);
     const days = mtccAttendance(now);
     const s = monthSummary(days, now);
@@ -572,6 +572,10 @@ describe('MTCC attendance', () => {
     expect(Math.min(s.present, s.absent, s.pending, s.notMarked)).toBeGreaterThan(0);
     expect(days.every((d) => (dayStatus(d) === 'absent') === !d.in)).toBe(true);
     expect(days.filter((d) => d.km !== undefined).every((d) => d.kmOut! > d.km! && d.workType === 'Designated location')).toBe(true);
+    // The calendar shows the same counts; 1 December 2026 is a Tuesday.
+    const { lead, cells } = monthCells(days, now);
+    const n = (st: string) => cells.filter((c) => c.state === st).length;
+    expect([lead, cells.length, n('present'), n('absent'), n('pending'), n('unmarked'), n('off'), n('future')]).toEqual([1, 31, s.present, s.absent, s.pending, s.notMarked, 4, 3]);
     expect(monthSummary([], new Date(2026, 11, 7, 12))).toEqual({ present: 0, absent: 0, pending: 0, notMarked: 6 });
   });
 

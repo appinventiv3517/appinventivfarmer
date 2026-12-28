@@ -22,3 +22,53 @@
   font-weight: 500;
   color: var(--fj3-fg-2);
 }
+/* Over the Home photo. */
+.next {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-2);
+}
+.next > strong {
+  font: var(--fj3-sub);
+}
+.next small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.next small svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.next > a,
+.next > button {
+  min-height: 48px;
+}
+.nextTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.nextFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+.next .late {
+  color: var(--fj3-danger-fg);
+}
+.kicker {
+  font: var(--fj3-kicker);
+  letter-spacing: var(--fj3-track-kicker);
+  text-transform: uppercase;
+  color: var(--fj3-fg-3);
+}

@@ -57,6 +57,19 @@ export function monthSummary(days: AttendanceDay[], now = new Date()) {
   return { present: count('present'), absent: count('absent'), pending: count('pending'), notMarked };
 }
 
+/** Every date of this month, for the Home calendar. `lead`: empty cells before the 1st (weeks start on Monday). */
+export type MonthCell = { date: string; day: number; state: DayStatus | 'unmarked' | 'off' | 'future' };
+export function monthCells(days: AttendanceDay[], now = new Date()): { lead: number; cells: MonthCell[] } {
+  const today = isoDay(now);
+  const cells: MonthCell[] = [];
+  for (const d = new Date(now.getFullYear(), now.getMonth(), 1); d.getMonth() === now.getMonth(); d.setDate(d.getDate() + 1)) {
+    const date = isoDay(d);
+    const rec = days.find((x) => x.date === date);
+    cells.push({ date, day: d.getDate(), state: rec ? dayStatus(rec) : d.getDay() === 0 ? 'off' : date > today ? 'future' : 'unmarked' });
+  }
+  return { lead: (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7, cells };
+}
+
 export type DayFilter = { status: DayStatus | 'all'; from?: string; to?: string };
 export const NO_DAY_FILTER: DayFilter = { status: 'all' };
 export const filterDays = (days: AttendanceDay[], f: DayFilter) => days.filter((d) => (f.status === 'all' || dayStatus(d) === f.status) && (!f.from || d.date >= f.from) && (!f.to || d.date <= f.to));

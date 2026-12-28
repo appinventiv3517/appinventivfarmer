@@ -140,8 +140,10 @@ Built from the live-app video. The O&M person is Vinod Tayade (`ONM00001`). Onbo
 
 Built from the client's design PDF. MTCC people only mark attendance. The demo person is Sanjay Reddy (`MTCC00001`). Onboarding, profile and delete account (Profile → Privacy policy) are the same as the other roles. No complaints or feedback.
 
-- **Tabs:** Home, Attendance, Profile. **Home:** this month's Present, Absent, Pending and Not marked, and the latest days.
+- **Tabs:** Home, Attendance, Profile. **Home:** today's check-in card over the photo, this month as a calendar with the Present, Pending, Absent and Not marked counts, and the latest days.
 - **Attendance:** the form is on the page: work type, location on a map, selfie, Check in; then a check-out selfie and Check out. A designated location also needs the fuel meter photo and KM reading at check-in, and the KM reading at check-out.
 - **Attendance history (`/attendance/history`):** filter by status and date. **Attendance details (`/attendance/:date`):** selfie, place, time and KM reading of each check.
 - A day is Pending until Kisani Urjaa approves it. Not marked counts Monday to Saturday.
 - **To confirm:** the work type options and which of them need the KM reading (the design shows the form both ways), and that Sunday is off.
+
+O&M Home has the open ticket that is due first over the photo, so both Homes match the other roles.

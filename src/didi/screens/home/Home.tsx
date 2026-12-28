@@ -103,6 +103,8 @@ export function AttendanceCard() {
   const today = useToday();
   const [sheet, setSheet] = useState<'in' | 'out' | null>(null);
   const nav = useNav();
+  // MTCC marks attendance on the Attendance page, and each day waits for approval.
+  const mtcc = account === 'mtcc';
   const state = !today?.in ? 'none' : today.out ? 'done' : 'working';
   return (
     <div className={s.attend}>
@@ -111,21 +113,21 @@ export function AttendanceCard() {
         <span className={s.attendText}>
           <span className={s.kicker}>Attendance</span>
           <strong>{state === 'none' ? 'Not checked in yet' : state === 'working' ? `Checked in at ${formatTime(today!.in!)}` : 'Day complete'}</strong>
-          <small>{state === 'none' ? { 'kisani-didi': 'Take a selfie and share your location to check in.', 'farm-manager': 'Add your work type, a selfie, the fuel meter photo and KM reading to check in.', 'farm-operator': 'Add your work type, a selfie and your location to check in.', om: '', mtcc: '' }[account] : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
+          <small>{state === 'none' ? { 'kisani-didi': 'Take a selfie and share your location to check in.', 'farm-manager': 'Add your work type, a selfie, the fuel meter photo and KM reading to check in.', 'farm-operator': 'Add your work type, a selfie and your location to check in.', om: '', mtcc: 'Add your work type, a selfie and your location to check in.' }[account] : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
         </span>
         <ChevronRight aria-hidden className={s.attendArrow} />
       </button>
       {state === 'none' && (
-        <Button className={s.attendBtn} icon={<LogIn aria-hidden />} onClick={() => setSheet('in')}>
+        <Button className={s.attendBtn} icon={<LogIn aria-hidden />} onClick={() => (mtcc ? nav('/attendance') : setSheet('in'))}>
           Check in
         </Button>
       )}
       {state === 'working' && (
-        <Button className={s.attendBtn} variant="secondary" icon={<LogOut aria-hidden />} onClick={() => setSheet('out')}>
+        <Button className={s.attendBtn} variant="secondary" icon={<LogOut aria-hidden />} onClick={() => (mtcc ? nav('/attendance') : setSheet('out'))}>
           Check out
         </Button>
       )}
-      {state === 'done' && <StatusTag tone="success">Present</StatusTag>}
+      {state === 'done' && (mtcc ? <StatusTag tone="info">Pending</StatusTag> : <StatusTag tone="success">Present</StatusTag>)}
       <CheckSheet kind={sheet ?? 'in'} open={!!sheet} onClose={() => setSheet(null)} />
     </div>
   );
