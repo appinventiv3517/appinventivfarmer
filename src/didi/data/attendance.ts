@@ -1,6 +1,7 @@
 import { isoDay, startOfDay } from './dates';
 import { workPlace, type WorkType } from './fm';
 import type { Account } from './accounts';
+import type { DayStatus, MtccWork } from './mtcc';
 
 export interface AttendanceDay {
   date: string;
@@ -11,10 +12,14 @@ export interface AttendanceDay {
   out?: string;
   place?: string;
   /** Farm Manager and Farm Operator: the work type for the day, and the mandal when on deputation. */
-  workType?: WorkType;
+  workType?: WorkType | MtccWork;
   mandal?: string;
-  /** Farm Manager: the KM reading at check-in. */
+  /** Farm Manager and MTCC: the KM reading at check-in. */
   km?: number;
+  /** MTCC: the KM reading at check-out. */
+  kmOut?: number;
+  /** MTCC: whether Kisani Urjaa has approved the day. */
+  status?: DayStatus;
   /** Selfie and location captured with the check-in and check-out (small JPEG data URLs). */
   inProof?: CheckProof;
   outProof?: CheckProof;

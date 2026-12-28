@@ -477,8 +477,8 @@ describe('Farm Operator', () => {
     const s = getDidi();
     expect(s.attendance.map((d) => [d.account, !!d.out, d.workType])).toEqual([['kisani-didi', false, undefined], ['farm-operator', true, 'On designated']]);
     expect([s.opProfile.email, s.profile.email === 'new@example.com', passwordHashOf('kisani-didi'), passwordHashOf('farm-operator')]).toEqual(['new@example.com', false, null, 'h']);
-    expect([accountForRole(undefined), accountForRole('farm-operator'), accountForRole('mtcc')]).toEqual(['kisani-didi', 'farm-operator', null]);
-    expect(new Set(Object.values(DEMO_LOGIN).map((l) => l.phone)).size).toBe(4);
+    expect([accountForRole(undefined), accountForRole('farm-operator'), accountForRole('unknown')]).toEqual(['kisani-didi', 'farm-operator', null]);
+    expect(new Set(Object.values(DEMO_LOGIN).map((l) => l.phone)).size).toBe(5);
     didi.resetAll();
   });
 });
@@ -557,6 +557,35 @@ describe('O&M tickets', () => {
     expect([ticketStatus(mine()[0]), getDidi().complaints[0].status, getDidi().complaints[0].resolution?.notes]).toEqual(['resolved', 'resolved', 'Fixed']);
     didi.resolveTicket(id, { notes: 'Again', files: [] });
     expect(getDidi().complaints[0].resolution?.notes).toBe('Fixed');
+    didi.resetAll();
+  });
+});
+
+describe('MTCC attendance', () => {
+  it('counts this month, with days nobody marked', async () => {
+    const { monthSummary, mtccAttendance, dayStatus } = await import('../data/mtcc');
+    const now = new Date(2026, 11, 28, 12);
+    const days = mtccAttendance(now);
+    const s = monthSummary(days, now);
+    // 1 to 28 December 2026 has 24 working days.
+    expect(s.present + s.absent + s.pending + s.notMarked).toBe(24);
+    expect(Math.min(s.present, s.absent, s.pending, s.notMarked)).toBeGreaterThan(0);
+    expect(days.every((d) => (dayStatus(d) === 'absent') === !d.in)).toBe(true);
+    expect(days.filter((d) => d.km !== undefined).every((d) => d.kmOut! > d.km! && d.workType === 'Designated location')).toBe(true);
+    expect(monthSummary([], new Date(2026, 11, 7, 12))).toEqual({ present: 0, absent: 0, pending: 0, notMarked: 6 });
+  });
+
+  it('is pending after check-in, with KM readings only when travelling', async () => {
+    const { dayStatus, filterDays, needsKm, validKm } = await import('../data/mtcc');
+    didi.resetAll();
+    didi.signIn('mtcc');
+    const proof = { selfie: 's', lat: 17.2, lng: 78.4 };
+    didi.checkInMtcc('Designated location', { ...proof, km: 122622.1, fuelPhoto: 'f' });
+    didi.checkOut({ ...proof, km: 122640.1 });
+    const d = getDidi().attendance[0];
+    expect(d).toMatchObject({ account: 'mtcc', workType: 'Designated location', km: 122622.1, kmOut: 122640.1, status: 'pending' });
+    expect([dayStatus(d), filterDays([d], { status: 'present' }).length, filterDays([d], { status: 'all', from: d.date }).length]).toEqual(['pending', 0, 1]);
+    expect([needsKm('At main office'), validKm('122622.1'), validKm('12.34'), validKm('')]).toEqual([false, true, false, false]);
     didi.resetAll();
   });
 });

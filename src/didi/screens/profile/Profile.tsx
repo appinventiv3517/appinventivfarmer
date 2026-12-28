@@ -121,7 +121,7 @@ export default function Profile() {
           <Row
             icon={<BellRing aria-hidden />}
             title="Notifications"
-            subtitle={notify ? { "kisani-didi": "Tasks, bookings, payments", "farm-manager": "Tasks, bookings, farmers", "farm-operator": "Bookings, attendance", om: "Tickets" }[account] : "Off"}
+            subtitle={notify ? { "kisani-didi": "Tasks, bookings, payments", "farm-manager": "Tasks, bookings, farmers", "farm-operator": "Bookings, attendance", om: "Tickets", mtcc: "Attendance" }[account] : "Off"}
             trailing={
               <Switch
                 checked={notify}
@@ -195,8 +195,8 @@ export default function Profile() {
             title="FAQs"
             to="/profile/faqs"
           />
-          {/* O&M resolves complaints, so it doesn’t raise them here. */}
-          {staff && account !== "om" && (
+          {/* O&M resolves complaints and MTCC only marks attendance, so neither raises them. */}
+          {(account === "farm-manager" || account === "farm-operator") && (
             <>
               <Row
                 icon={<MessageSquareWarning aria-hidden />}

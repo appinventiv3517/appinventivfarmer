@@ -26,7 +26,8 @@ type Mode = 'password' | 'otp';
  * signed up on this device carries on with profile setup (or sees its review).
  * The account must match the role chosen before the language: the demo Farm
  * Manager (FM00001) logs in under Farm Manager, and the demo Farm Operator
- * (OP00001) under Farm Operator, and the demo O&M person (ONM00001) under O&M.
+ * (OP00001) under Farm Operator, the demo O&M person (ONM00001) under O&M,
+ * and the demo MTCC person (MTCC00001) under MTCC.
  */
 export default function Login() {
   const nav = useNav();
@@ -39,7 +40,7 @@ export default function Login() {
   const [errors, setErrors] = useState<{ id?: string | null; pw?: string | null; phone?: string | null }>({});
   const [busy, setBusy] = useState(false);
   const digits = phone.replace(/\D/g, '');
-  /** The account for the chosen role; MTCC has none yet. */
+  /** The account for the chosen role. */
   const account = accountForRole(getDidi().session.role);
   const demo = account && DEMO_LOGIN[account];
   const didiRole = account === 'kisani-didi';

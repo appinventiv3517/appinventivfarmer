@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Navigate, Route, Routes, type Location } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, type Location } from 'react-router-dom';
 import { useAccount, useDidi, type Account } from './store';
 import Home from './screens/home/Home';
 import { to } from './paths';
@@ -50,6 +50,9 @@ const Feedback = page(() => import('./screens/complaints/Feedback'));
 const Tickets = page(() => import('./screens/om/Tickets'));
 const TicketDetail = page(() => import('./screens/om/TicketDetail'));
 const ResolveTicket = page(() => import('./screens/om/ResolveTicket'));
+const MarkAttendance = page(() => import('./screens/mtcc/MarkAttendance'));
+const AttendanceHistory = page(() => import('./screens/mtcc/AttendanceHistory'));
+const AttendanceDetails = page(() => import('./screens/mtcc/AttendanceDetails'));
 const Farmers = page(() => import('./screens/farmers/Farmers'));
 const FarmerDetail = page(() => import('./screens/farmers/FarmerDetail'));
 const Attendance = page(() => import('./screens/attendance/Attendance'));
@@ -86,8 +89,15 @@ function RootRedirect() {
 
 function RequireAuth({ children }: { children: JSX.Element }) {
   const signedIn = useDidi((s) => s.session.signedIn);
-  return signedIn ? children : <Navigate to={to('/')} replace />;
+  const mtcc = useAccount() === 'mtcc';
+  const path = useLocation().pathname;
+  if (!signedIn) return <Navigate to={to('/')} replace />;
+  // MTCC only marks attendance: every other screen goes to Home.
+  if (mtcc && !['/home', '/attendance', '/profile', '/notifications'].some((p) => path === to(p) || path.startsWith(`${to(p)}/`))) return <Navigate to={to('/home')} replace />;
+  return children;
 }
+/** Attendance is the same path for every role; MTCC marks it on its own page. */
+const AttendanceFor = () => (useAccount() === 'mtcc' ? <MarkAttendance /> : <Attendance />);
 /** Bookings are the same paths for every role; the Farm Operator sees the ones assigned to him. */
 function ForOperator({ screen, others }: { screen: JSX.Element; others: JSX.Element }) {
   return useAccount() === 'farm-operator' ? screen : others;
@@ -98,6 +108,7 @@ function Only({ roles, children }: { roles: Account[]; children: JSX.Element }) 
 }
 /** Complaints are raised by the Farm Operator and Farm Manager, and handled by O&M. */
 const staffOnly = (el: JSX.Element) => authed(<Only roles={['farm-operator', 'farm-manager']}>{el}</Only>);
+const mtccOnly = (el: JSX.Element) => authed(<Only roles={['mtcc']}>{el}</Only>);
 const omOnly = (el: JSX.Element) => authed(<Only roles={['om']}>{el}</Only>);
 const authed = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
 
@@ -152,7 +163,9 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="tickets" element={omOnly(<Tickets />)} />
         <Route path="tickets/:id" element={omOnly(<TicketDetail />)} />
         <Route path="tickets/:id/resolve" element={omOnly(<ResolveTicket />)} />
-        <Route path="attendance" element={authed(<Attendance />)} />
+        <Route path="attendance" element={authed(<AttendanceFor />)} />
+        <Route path="attendance/history" element={mtccOnly(<AttendanceHistory />)} />
+        <Route path="attendance/:date" element={mtccOnly(<AttendanceDetails />)} />
         <Route path="qr" element={authed(<MyQr />)} />
         <Route path="transactions" element={authed(<Transactions />)} />
         <Route path="transactions/accounts/new" element={authed(<AddBankAccount />)} />

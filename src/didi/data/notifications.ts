@@ -69,4 +69,10 @@ export const OM_NOTIFICATIONS: DidiNotification[] = [
   { id: 'k4', category: 'complaint', title: 'Ticket TKT0072 resolved', body: 'Your resolution was sent to the admin.', at: daysFromNow(-10, 9, 10), link: '/tickets/TKT0072' },
 ];
 
-export const INITIALLY_UNREAD = ['b1', 'b2', 'b3', 'n1', 'n2', 'n3', 'n4', 'n5', 'm-b1', 'm-b2', 'm1', 'm2', 'm3', 'm6', 'o1', 'o2', 'o3', 'k1', 'k2'];
+/** MTCC notifications: attendance only. */
+export const MTCC_NOTIFICATIONS: DidiNotification[] = [
+  { id: 't1', category: 'attendance', title: 'Mark your attendance', body: 'Check in with your work type, location and a selfie when you reach your site.', at: daysFromNow(0, 8, 30), link: '/attendance' },
+  { id: 't2', category: 'attendance', title: 'Your attendance was approved', body: 'Last week’s days are marked Present.', at: daysFromNow(-3, 18, 0), link: '/attendance/history' },
+];
+
+export const INITIALLY_UNREAD = ['b1', 'b2', 'b3', 'n1', 'n2', 'n3', 'n4', 'n5', 'm-b1', 'm-b2', 'm1', 'm2', 'm3', 'm6', 'o1', 'o2', 'o3', 'k1', 'k2', 't1'];

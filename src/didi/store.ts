@@ -6,13 +6,14 @@ import { FARMERS as BASE_FARMERS, TEAM_FARMERS, type Farmer, type FarmerLand, ty
 import { SAMPLE_ACCOUNTS, type BankAccount, type BankDraft } from './data/bank';
 import { withTag, type LandTag } from './data/lands';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
-import { FM_NOTIFICATIONS, INITIALLY_UNREAD, NOTIFICATIONS, OM_NOTIFICATIONS, OP_NOTIFICATIONS } from './data/notifications';
+import { FM_NOTIFICATIONS, INITIALLY_UNREAD, MTCC_NOTIFICATIONS, NOTIFICATIONS, OM_NOTIFICATIONS, OP_NOTIFICATIONS } from './data/notifications';
 import { BOOKINGS, newBooking, type BookingDraft, type DidiBooking } from './data/bookings';
 import { FM_ACCOUNT, MANAGED_DIDIS, workPlace, type WorkType } from './data/fm';
 import { OP_ACCOUNT, SAMPLE_JOBS, openVisit, type OperatorJob, type Visit } from './data/operator';
 import type { Account } from './data/accounts';
 import { FM_COMPLAINTS, OM_TICKETS, SAMPLE_COMPLAINTS, newComplaint, ticketsFor, type Complaint, type ComplaintDraft, type Resolution, type Ticket } from './data/complaints';
 import { OM_ACCOUNT } from './data/om';
+import { MTCC_ACCOUNT, type MtccWork } from './data/mtcc';
 import { SAMPLE_EVENTS, type DidiEvent } from './data/events';
 import { isoDay } from './data/dates';
 import type { AttendanceDay, CheckProof } from './data/attendance';
@@ -67,6 +68,8 @@ export interface DidiState {
   opProfile: DidiProfile;
   /** The O&M person's profile (same shape). */
   omProfile: DidiProfile;
+  /** The MTCC person's profile (same shape). */
+  mtccProfile: DidiProfile;
   passwordHash: string | null;
   /** Passwords changed on this phone for the other roles. */
   rolePasswords: Partial<Record<Account, string>>;
@@ -117,6 +120,7 @@ function initial(): DidiState {
     fmProfile: FM_ACCOUNT,
     opProfile: OP_ACCOUNT,
     omProfile: OM_ACCOUNT,
+    mtccProfile: MTCC_ACCOUNT,
     passwordHash: null,
     rolePasswords: {},
     jobs: SAMPLE_JOBS,
@@ -152,7 +156,7 @@ function load(): DidiState {
     delete saved.farmerVerify;
     saved.dataVersion = DATA_VERSION;
   }
-  return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, fmProfile: { ...base.fmProfile, ...saved.fmProfile }, opProfile: { ...base.opProfile, ...saved.opProfile }, omProfile: { ...base.omProfile, ...saved.omProfile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
+  return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, fmProfile: { ...base.fmProfile, ...saved.fmProfile }, opProfile: { ...base.opProfile, ...saved.opProfile }, omProfile: { ...base.omProfile, ...saved.omProfile }, mtccProfile: { ...base.mtccProfile, ...saved.mtccProfile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
 }
 
 let state: DidiState = typeof window === 'undefined' ? initial() : load();
@@ -178,7 +182,7 @@ export const getDidi = () => state;
 /** The signed-in account (Kisani Didi unless another role signed in). */
 export const accountOf = (s: DidiState): Account => s.session.account ?? 'kisani-didi';
 /** The key each account's profile is kept under. */
-const PROFILE_KEY = { 'kisani-didi': 'profile', 'farm-manager': 'fmProfile', 'farm-operator': 'opProfile', om: 'omProfile' } as const;
+const PROFILE_KEY = { 'kisani-didi': 'profile', 'farm-manager': 'fmProfile', 'farm-operator': 'opProfile', om: 'omProfile', mtcc: 'mtccProfile' } as const;
 const profileOf = (s: DidiState): DidiProfile => s[PROFILE_KEY[accountOf(s)]];
 /** The account's changed password, or null while it still has its first one. */
 export const passwordHashOf = (a: Account): string | null => (a === 'kisani-didi' ? state.passwordHash : state.rolePasswords[a] ?? null);
@@ -237,11 +241,11 @@ export const useJobs = (): OperatorJob[] => useDidi((st) => st.jobs);
 export function useNotifications() {
   const account = useAccount();
   const all = useDidi((st) => st.unread);
-  const list = { 'kisani-didi': NOTIFICATIONS, 'farm-manager': FM_NOTIFICATIONS, 'farm-operator': OP_NOTIFICATIONS, om: OM_NOTIFICATIONS }[account];
+  const list = { 'kisani-didi': NOTIFICATIONS, 'farm-manager': FM_NOTIFICATIONS, 'farm-operator': OP_NOTIFICATIONS, om: OM_NOTIFICATIONS, mtcc: MTCC_NOTIFICATIONS }[account];
   return { list, unread: useMemo(() => all.filter((id) => list.some((n) => n.id === id)), [all, list]) };
 }
 /** "Sumita Kumari (KD)" or "Rahul Deshmukh (FM)", for records of who did something. */
-const actor = (s: DidiState) => `${profileOf(s).name} (${{ 'kisani-didi': 'KD', 'farm-manager': 'FM', 'farm-operator': 'OP', om: 'O&M' }[accountOf(s)]})`;
+const actor = (s: DidiState) => `${profileOf(s).name} (${{ 'kisani-didi': 'KD', 'farm-manager': 'FM', 'farm-operator': 'OP', om: 'O&M', mtcc: 'MTCC' }[accountOf(s)]})`;
 /** The signed-in role's attendance record for a day. Records saved before roles had their own have no account. */
 const isMine = (s: DidiState, d: AttendanceDay) => !d.account || d.account === accountOf(s);
 
@@ -413,6 +417,12 @@ export const didi = {
     didi.checkIn(workPlace(workType, mandal), proof);
     set((s) => ({ ...s, attendance: s.attendance.map((d) => (d.date === date && !d.out && isMine(s, d) ? { ...d, workType, mandal, km: proof.km } : d)) }));
   },
+  /** MTCC check-in. The day waits for Kisani Urjaa's approval. */
+  checkInMtcc: (workType: MtccWork, proof: CheckProof) => {
+    const date = isoDay(new Date());
+    didi.checkIn(workType, proof);
+    set((s) => ({ ...s, attendance: s.attendance.map((d) => (d.date === date && !d.out && isMine(s, d) ? { ...d, workType, km: proof.km, status: 'pending' } : d)) }));
+  },
   checkIn: (place: string, proof: CheckProof) =>
     set((s) => {
       const date = isoDay(new Date());
@@ -422,7 +432,7 @@ export const didi = {
   checkOut: (proof: CheckProof) =>
     set((s) => {
       const date = isoDay(new Date());
-      return { ...s, attendance: s.attendance.map((d) => (d.date === date && d.in && !d.out && isMine(s, d) ? { ...d, out: new Date().toISOString(), outProof: proof } : d)) };
+      return { ...s, attendance: s.attendance.map((d) => (d.date === date && d.in && !d.out && isMine(s, d) ? { ...d, out: new Date().toISOString(), outProof: proof, ...(proof.km !== undefined ? { kmOut: proof.km } : {}) } : d)) };
     }),
 
   /* ---------- Notifications ---------- */

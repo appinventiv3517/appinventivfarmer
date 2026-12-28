@@ -49,6 +49,15 @@ const OM_FAQS = [
   { q: 'How long do I have to resolve a ticket?', a: 'Resolve it within 24 hours of getting it. The due date is on the ticket.' },
 ];
 
+/** MTCC only marks attendance. */
+const MTCC_FAQS = [
+  ...general('attendance', '').slice(0, 4).map((f, i) => (i === 1 ? { ...f, a: 'You mark your attendance from your site, and see which days are approved.' } : f)),
+  { q: 'How do I mark attendance?', a: 'Open Attendance, choose your work type, share your location and take a selfie, then tap Check in. For a designated location, also add the fuel meter photo and KM reading. Check out the same way when you finish.' },
+  { q: 'Why is my attendance Pending?', a: 'Kisani Urjaa checks each day. It shows Pending until it is approved, then Present.' },
+  { q: 'What does Not marked mean?', a: 'It counts the working days this month with no attendance.' },
+  ...from(/^I forgot/),
+];
+
 /** The Farm Manager has tasks, bookings and Kisani Didis, but no events, payouts or leaderboard. */
 const FM_FAQS = [
   ...general('farmers, Kisani Didis, bookings and tasks', 'You follow your farmers and Kisani Didis, create bookings, record progress on your tasks'),
@@ -60,7 +69,7 @@ const FM_FAQS = [
 ];
 
 export default function Faqs() {
-  const faqs = { 'kisani-didi': FAQS, 'farm-manager': FM_FAQS, 'farm-operator': OP_FAQS, om: OM_FAQS }[useAccount()];
+  const faqs = { 'kisani-didi': FAQS, 'farm-manager': FM_FAQS, 'farm-operator': OP_FAQS, om: OM_FAQS, mtcc: MTCC_FAQS }[useAccount()];
   const [q, setQ] = useState('');
   const list = faqs.filter((f) => `${f.q} ${f.a}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (

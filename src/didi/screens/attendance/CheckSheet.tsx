@@ -15,11 +15,10 @@ import { isoDay } from '../../data/dates';
 import { PinMap } from '../events/PinMap';
 import s from './Attendance.module.css';
 
-/** Prototype only: stands in when the browser can't share a location (e.g. inside a preview frame). Buldhana district. */
-
 type Loc = { state: 'finding' } | { state: 'found'; lat: number; lng: number; sample?: boolean } | { state: 'none'; reason: string };
 
-function useLocation(active: boolean) {
+/** The phone's location, asked for while `active`. */
+export function useLocation(active: boolean) {
   const [loc, setLoc] = useState<Loc>({ state: 'finding' });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -51,7 +50,7 @@ function useLocation(active: boolean) {
 }
 
 /** Square-crops and shrinks a camera photo to a small JPEG, so it fits in the record on this device. */
-async function shrinkSelfie(file: File, px = 320): Promise<string> {
+export async function shrinkSelfie(file: File, px = 320): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
