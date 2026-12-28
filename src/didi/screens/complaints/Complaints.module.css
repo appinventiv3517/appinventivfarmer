@@ -20,8 +20,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font: var(--fj3-caption);
+  margin-bottom: 4px;
+}
+.tools p {
+  font: var(--fj3-small);
   color: var(--fj3-fg-2);
+}
+.tools button {
+  min-height: 44px;
 }
 .list {
   display: grid;
@@ -77,9 +83,9 @@
 }
 .om {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 44px 44px;
+  grid-template-columns: 36px minmax(0, 1fr) 44px 44px;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px 8px;
   padding: 12px;
   border-radius: var(--r-md);
   background: var(--fj3-surface-2);
@@ -114,8 +120,8 @@
 .avatar {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--fj3-apricot);
   color: var(--fj3-espresso);

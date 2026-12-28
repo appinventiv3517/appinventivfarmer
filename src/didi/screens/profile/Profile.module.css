@@ -9,6 +9,10 @@
 .gutter {
   padding-inline: var(--fj3-gutter);
 }
+.faqs {
+  display: grid;
+  gap: 12px;
+}
 .sub {
   display: grid;
   gap: var(--fj3-group);

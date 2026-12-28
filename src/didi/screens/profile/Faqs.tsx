@@ -46,7 +46,7 @@ export default function Faqs() {
         <div className={s.gutter}>
           <SearchBox value={q} onChange={setQ} placeholder="Search questions" />
         </div>
-        <div className={s.gutter}>
+        <div className={`${s.gutter} ${s.faqs}`}>
           {list.length ? list.map((f, i) => (
             <Accordion key={f.q} title={f.q} defaultOpen={i === 0 && !q}>
               <p className={s.answer}>{f.a}</p>
