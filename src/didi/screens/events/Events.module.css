@@ -77,6 +77,9 @@
   font: var(--fj3-small);
   color: var(--fj3-warning-fg);
 }
+.typed {
+  margin-top: 16px;
+}
 
 /* Details */
 .card {

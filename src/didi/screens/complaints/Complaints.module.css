@@ -1,0 +1,204 @@
+.page {
+  display: grid;
+  gap: 12px;
+  padding: 0 var(--fj3-gutter) 32px;
+}
+.detail {
+  gap: 16px;
+  padding-top: 12px;
+}
+.detail section {
+  padding-inline: 0;
+}
+.form {
+  display: grid;
+  gap: var(--fj3-field-gap);
+  padding: 0 var(--fj3-gutter) 32px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: var(--fj3-caption);
+  color: var(--fj3-fg-2);
+}
+.list {
+  display: grid;
+  gap: 12px;
+}
+.card {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--fj3-surface);
+  box-shadow: var(--fj3-shadow-1), inset 0 0 0 1px var(--fj3-line);
+}
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--fj3-line);
+}
+.top > :first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.top > :last-child {
+  flex: none;
+}
+.top h2,
+.link {
+  font: var(--fj3-sub);
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole card opens the complaint; WhatsApp and call sit above it. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-xl);
+}
+.top small {
+  font: var(--fj3-caption);
+  font-weight: 600;
+  color: var(--fj3-clay-700);
+}
+.when {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.om {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 44px 44px;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--fj3-surface-2);
+}
+.om small {
+  grid-column: 1 / -1;
+  font: var(--fj3-caption);
+  font-weight: 600;
+  color: var(--fj3-fg-2);
+}
+.om strong {
+  font: var(--fj3-label);
+}
+.om a {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fj3-surface);
+  color: var(--fj3-clay-700);
+}
+.om .wa {
+  color: #1f8f4e;
+}
+.om a svg {
+  width: 20px;
+  height: 20px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--fj3-apricot);
+  color: var(--fj3-espresso);
+  font: 760 0.875rem/1 var(--font);
+}
+.where {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px 12px;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: var(--fj3-surface);
+  box-shadow: inset 0 0 0 1px var(--fj3-line);
+}
+.where > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--fj3-surface-2);
+  color: var(--fj3-primary);
+}
+.where > span:first-child svg {
+  width: 20px;
+  height: 20px;
+}
+.where > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+}
+.where small {
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
+.where strong {
+  font: var(--fj3-label);
+}
+.where a {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font: var(--fj3-label);
+  color: var(--fj3-link);
+}
+.where a svg {
+  width: 16px;
+  height: 16px;
+}
+.hint {
+  margin-top: 8px;
+  font: var(--fj3-small);
+  color: var(--fj3-warning-fg);
+}
+.rate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.rate p {
+  flex: 0 0 100%;
+  margin-bottom: 4px;
+  text-align: center;
+  font: var(--fj3-label);
+}
+.rate button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--fj3-line-strong);
+}
+.rate svg {
+  width: 32px;
+  height: 32px;
+}
+.rate .starOn {
+  color: var(--fj3-primary);
+}
+.starOn svg {
+  fill: currentColor;
+}

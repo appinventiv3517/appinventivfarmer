@@ -7,6 +7,8 @@ import {
   FileText,
   Info,
   KeyRound,
+  MessageSquareWarning,
+  ThumbsUp,
   LogOut,
   Phone,
   Trophy,
@@ -193,6 +195,20 @@ export default function Profile() {
             title="FAQs"
             to="/profile/faqs"
           />
+          {account === "farm-operator" && (
+            <>
+              <Row
+                icon={<MessageSquareWarning aria-hidden />}
+                title="My complaints"
+                to="/complaints"
+              />
+              <Row
+                icon={<ThumbsUp aria-hidden />}
+                title="Feedback"
+                to="/feedback"
+              />
+            </>
+          )}
           <Row
             icon={<Phone aria-hidden />}
             title="Contact us"

@@ -120,5 +120,7 @@ Built from the live-app video. The operator is Arpit Verma (`OP00001`), who is a
 - **Check in and out (`/bookings/:id/visit`):** check-out records process type, Already completed, hours, acres, fuel, notes, tractor or vehicle number, equipment number and up to 5 photos.
 - **Status comes from the visits:** a process is complete when its acres reach the booked land; a booking is complete when all its processes are. Kisani Didi and Farm Manager booking details show the operator's progress.
 - **Attendance:** work type (mandal on deputation), selfie, location with a map. No fuel photo or KM reading.
+- **My complaints (Profile, 28 Dec 2026, from the second video):** tickets with issue type, Open or Resolved, the O&M person with WhatsApp and call, and date; filter by status, issue type and date. Raise a complaint (`/complaints/new`): issue type is required; machinery also needs the mandal and location and offers the mandal's O&M people; Other needs a description. If the phone can't share its location, the place can be typed. Rules: `src/didi/data/complaints.ts`.
+- **Feedback (Profile):** comments, star rating, photos and videos.
 - Attendance and changed passwords are now kept per role.
 - **To confirm (not in the video):** the check-in screen before a visit, the work type options, bales for baling and tons for trolley, what Already completed does, and when a booking completes.

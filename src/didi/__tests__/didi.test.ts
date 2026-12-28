@@ -482,3 +482,29 @@ describe('Farm Operator', () => {
     didi.resetAll();
   });
 });
+
+describe('Farm Operator complaints', () => {
+  it('ask for what each issue type needs', async () => {
+    const { EMPTY_COMPLAINT: e, MACHINERY, OTHER_ISSUE, canRaise } = await import('../data/complaints');
+    expect(canRaise(e)).toBe(false);
+    expect(canRaise({ ...e, type: 'Manpower' })).toBe(true);
+    expect(canRaise({ ...e, type: OTHER_ISSUE, description: '  ' })).toBe(false);
+    expect(canRaise({ ...e, type: OTHER_ISSUE, description: 'x' })).toBe(true);
+    expect(canRaise({ ...e, type: MACHINERY, mandal: 'Chikhli' })).toBe(false);
+    expect(canRaise({ ...e, type: MACHINERY, mandal: 'Shegaon', location: 'Shegaon' })).toBe(true);
+  });
+
+  it('are numbered, listed first, and filtered', async () => {
+    const { EMPTY_COMPLAINT, NO_COMPLAINT_FILTER, filterComplaints, omIn } = await import('../data/complaints');
+    didi.resetAll();
+    // Mandal and O&M were picked for machinery before the type was changed.
+    const id = didi.raiseComplaint({ ...EMPTY_COMPLAINT, type: 'Manpower', mandal: 'Chikhli', omId: 'OM00003' });
+    expect(id).toBe('TKT0088');
+    const all = getDidi().complaints;
+    expect(filterComplaints(all, NO_COMPLAINT_FILTER)[0]).toMatchObject({ id, status: 'open', omId: undefined, mandal: undefined });
+    expect(filterComplaints(all, { status: 'resolved', type: '' }).map((c) => c.id)).toEqual(['TKT0051', 'TKT0042']);
+    expect(filterComplaints(all, { status: 'all', type: 'Manpower' })).toHaveLength(2);
+    expect([omIn('Chikhli').length, omIn('Shegaon').length, omIn('').length]).toEqual([2, 0, 0]);
+    didi.resetAll();
+  });
+});

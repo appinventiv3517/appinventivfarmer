@@ -43,6 +43,10 @@ const NewBooking = page(() => import('./screens/bookings/NewBooking'));
 const OpBookings = page(() => import('./screens/operator/OpBookings'));
 const OpBookingDetail = page(() => import('./screens/operator/OpBookingDetail'));
 const JobVisit = page(() => import('./screens/operator/JobVisit'));
+const Complaints = page(() => import('./screens/complaints/Complaints'));
+const ComplaintDetail = page(() => import('./screens/complaints/ComplaintDetail'));
+const NewComplaint = page(() => import('./screens/complaints/NewComplaint'));
+const Feedback = page(() => import('./screens/complaints/Feedback'));
 const Farmers = page(() => import('./screens/farmers/Farmers'));
 const FarmerDetail = page(() => import('./screens/farmers/FarmerDetail'));
 const Attendance = page(() => import('./screens/attendance/Attendance'));
@@ -85,6 +89,8 @@ function RequireAuth({ children }: { children: JSX.Element }) {
 function ForOperator({ screen, others }: { screen: JSX.Element; others: JSX.Element }) {
   return useAccount() === 'farm-operator' ? screen : others;
 }
+/** A screen only the Farm Operator has. */
+const operatorOnly = (el: JSX.Element) => authed(<ForOperator screen={el} others={<Navigate to={to('/profile')} replace />} />);
 const authed = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
 
 export function DidiRoutes({ location }: { location: Location }) {
@@ -131,6 +137,10 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="bookings/new" element={authed(<NewBooking />)} />
         <Route path="bookings/:id" element={authed(<ForOperator screen={<OpBookingDetail />} others={<BookingDetail />} />)} />
         <Route path="bookings/:id/visit" element={authed(<ForOperator screen={<JobVisit />} others={<Navigate to={to('/bookings')} replace />} />)} />
+        <Route path="complaints" element={operatorOnly(<Complaints />)} />
+        <Route path="complaints/new" element={operatorOnly(<NewComplaint />)} />
+        <Route path="complaints/:id" element={operatorOnly(<ComplaintDetail />)} />
+        <Route path="feedback" element={operatorOnly(<Feedback />)} />
         <Route path="attendance" element={authed(<Attendance />)} />
         <Route path="qr" element={authed(<MyQr />)} />
         <Route path="transactions" element={authed(<Transactions />)} />

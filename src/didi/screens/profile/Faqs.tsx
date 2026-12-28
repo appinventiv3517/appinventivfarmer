@@ -3,6 +3,7 @@ import { SearchBox } from '@/d3/ui/SearchBox';
 import { Screen, PageTitle } from '../../layout/Screen';
 import { Accordion, EmptyState } from '../../ui/Blocks';
 import { Button } from '../../ui/Button';
+import { LANGUAGE_CATALOG } from '@/services/store';
 import { useAccount } from '../../store';
 import s from './Profile.module.css';
 
@@ -22,6 +23,11 @@ const FAQS = [
 
 /** The Farm Operator works on bookings, not on tasks, farmers or payouts. */
 const OP_FAQS = [
+  { q: 'What is the purpose of Kisani Partner?', a: 'Kisani Partner is the app for Kisani Urjaa’s field partners. It keeps your bookings, field work and attendance in one place.' },
+  { q: 'How does Kisani Partner support field staff?', a: 'You see the bookings assigned to you, check in and out at the field, record the work you did, and raise a complaint when something goes wrong.' },
+  { q: 'Do I need to pay to use the app?', a: 'No. Kisani Urjaa’s field partners use the app free of charge.' },
+  { q: 'What languages are supported?', a: `You can choose ${LANGUAGE_CATALOG.map((l) => l.english).join(', ')} in Profile → Change language. Screens not yet translated stay in English.` },
+  { q: 'How do I report a problem?', a: 'Go to Profile → My complaints and tap Raise a complaint. Choose the issue type, add the details and photos, then follow its status there.' },
   { q: 'How do I start work on a booking?', a: 'Open the booking from Home or Bookings and tap Proceed to check-in. When you’re at the field, tap Check in. The booking moves to In progress.' },
   { q: 'How do I record the work I did?', a: 'Open the booking and tap Proceed to check-out. Choose the process, enter the hours, acres and fuel, add photos if you have them, then tap Save progress & check out.' },
   { q: 'I couldn’t finish the field in one day.', a: 'Enter the acres you worked and check out. The rest stays open. Check in again on your next visit.' },
