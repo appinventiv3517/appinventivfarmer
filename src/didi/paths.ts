@@ -22,7 +22,9 @@ export const FM_TAB_ROOTS = ['/home', '/bookings', '/attendance', '/tasks', '/pr
 
 /** Farm Operator tabs: Home, Bookings, Attendance, Profile. */
 export const OP_TAB_ROOTS = ['/home', '/bookings', '/attendance', '/profile'].map(to);
+/** O&M tabs: Home, My Tickets, Profile. */
+export const OM_TAB_ROOTS = ['/home', '/tickets', '/profile'].map(to);
 
 export function isTabRoot(pathname: string): boolean {
-  return { 'kisani-didi': TAB_ROOTS, 'farm-manager': FM_TAB_ROOTS, 'farm-operator': OP_TAB_ROOTS }[accountOf(getDidi())].includes(pathname);
+  return { 'kisani-didi': TAB_ROOTS, 'farm-manager': FM_TAB_ROOTS, 'farm-operator': OP_TAB_ROOTS, om: OM_TAB_ROOTS }[accountOf(getDidi())].includes(pathname);
 }

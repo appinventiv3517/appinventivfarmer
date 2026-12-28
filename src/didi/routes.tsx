@@ -1,6 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { Navigate, Route, Routes, type Location } from 'react-router-dom';
-import { useAccount, useDidi } from './store';
+import { useAccount, useDidi, type Account } from './store';
 import Home from './screens/home/Home';
 import { to } from './paths';
 
@@ -47,6 +47,9 @@ const Complaints = page(() => import('./screens/complaints/Complaints'));
 const ComplaintDetail = page(() => import('./screens/complaints/ComplaintDetail'));
 const NewComplaint = page(() => import('./screens/complaints/NewComplaint'));
 const Feedback = page(() => import('./screens/complaints/Feedback'));
+const Tickets = page(() => import('./screens/om/Tickets'));
+const TicketDetail = page(() => import('./screens/om/TicketDetail'));
+const ResolveTicket = page(() => import('./screens/om/ResolveTicket'));
 const Farmers = page(() => import('./screens/farmers/Farmers'));
 const FarmerDetail = page(() => import('./screens/farmers/FarmerDetail'));
 const Attendance = page(() => import('./screens/attendance/Attendance'));
@@ -89,11 +92,13 @@ function RequireAuth({ children }: { children: JSX.Element }) {
 function ForOperator({ screen, others }: { screen: JSX.Element; others: JSX.Element }) {
   return useAccount() === 'farm-operator' ? screen : others;
 }
-/** Screens the Farm Operator and Farm Manager have, but not the Kisani Didi. */
-function NotForDidi({ children }: { children: JSX.Element }) {
-  return useAccount() === 'kisani-didi' ? <Navigate to={to('/profile')} replace /> : children;
+/** A screen only some roles have; anyone else goes to their Home. */
+function Only({ roles, children }: { roles: Account[]; children: JSX.Element }) {
+  return roles.includes(useAccount()) ? children : <Navigate to={to('/home')} replace />;
 }
-const staffOnly = (el: JSX.Element) => authed(<NotForDidi>{el}</NotForDidi>);
+/** Complaints are raised by the Farm Operator and Farm Manager, and handled by O&M. */
+const staffOnly = (el: JSX.Element) => authed(<Only roles={['farm-operator', 'farm-manager']}>{el}</Only>);
+const omOnly = (el: JSX.Element) => authed(<Only roles={['om']}>{el}</Only>);
 const authed = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
 
 export function DidiRoutes({ location }: { location: Location }) {
@@ -144,6 +149,9 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="complaints/new" element={staffOnly(<NewComplaint />)} />
         <Route path="complaints/:id" element={staffOnly(<ComplaintDetail />)} />
         <Route path="feedback" element={staffOnly(<Feedback />)} />
+        <Route path="tickets" element={omOnly(<Tickets />)} />
+        <Route path="tickets/:id" element={omOnly(<TicketDetail />)} />
+        <Route path="tickets/:id/resolve" element={omOnly(<ResolveTicket />)} />
         <Route path="attendance" element={authed(<Attendance />)} />
         <Route path="qr" element={authed(<MyQr />)} />
         <Route path="transactions" element={authed(<Transactions />)} />

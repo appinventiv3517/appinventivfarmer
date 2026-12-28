@@ -61,4 +61,12 @@ export const OP_NOTIFICATIONS: DidiNotification[] = [
   { id: 'o5', category: 'attendance', title: 'You didn’t check out yesterday', body: 'Your day was closed at 7:00 PM. Contact support if this is wrong.', at: daysFromNow(-4, 19, 0), link: '/attendance' },
 ];
 
-export const INITIALLY_UNREAD = ['b1', 'b2', 'b3', 'n1', 'n2', 'n3', 'n4', 'n5', 'm-b1', 'm-b2', 'm1', 'm2', 'm3', 'm6', 'o1', 'o2', 'o3'];
+/** The O&M person's notifications: his tickets. */
+export const OM_NOTIFICATIONS: DidiNotification[] = [
+  { id: 'k1', category: 'complaint', title: 'New ticket assigned: TKT0085', body: 'Machinery issue in Lonar, raised by Santosh Jadhav. Resolve it within 24 hours.', at: daysFromNow(0, 7, 5), link: '/tickets/TKT0085' },
+  { id: 'k2', category: 'complaint', title: 'New ticket assigned: TKT0086', body: 'App issue in Mehkar, raised by Rahul Deshmukh. Resolve it within 24 hours.', at: daysFromNow(-1, 15, 10), link: '/tickets/TKT0086' },
+  { id: 'k3', category: 'complaint', title: 'Ticket TKT0076 is past its due date', body: 'Machinery issue in Mehkar. Mark it as resolved when the work is done.', at: daysFromNow(-6, 9, 0), link: '/tickets/TKT0076' },
+  { id: 'k4', category: 'complaint', title: 'Ticket TKT0072 resolved', body: 'Your resolution was sent to the admin.', at: daysFromNow(-10, 9, 10), link: '/tickets/TKT0072' },
+];
+
+export const INITIALLY_UNREAD = ['b1', 'b2', 'b3', 'n1', 'n2', 'n3', 'n4', 'n5', 'm-b1', 'm-b2', 'm1', 'm2', 'm3', 'm6', 'o1', 'o2', 'o3', 'k1', 'k2'];

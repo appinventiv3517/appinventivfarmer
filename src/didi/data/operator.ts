@@ -30,7 +30,7 @@ export const OP_ACCOUNT: DidiProfile = {
   relation: 'father',
   relativeName: 'Suresh Verma',
   altPhone: '9000000033',
-  education: 'Higher secondary',
+  education: 'High school',
 };
 
 /** One visit to the field: check-in, then the work recorded at check-out. */

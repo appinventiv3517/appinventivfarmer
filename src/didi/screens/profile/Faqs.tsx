@@ -41,6 +41,14 @@ const OP_FAQS = [
   ...from(/^(I forgot|My QR|How do I mark)/),
 ];
 
+/** O&M handles tickets: the same general questions, without raising complaints. */
+const OM_FAQS = [
+  ...general('tickets', '').slice(0, 4).map((f, i) => (i === 1 ? { ...f, a: 'You see the tickets assigned to you, contact the person who raised each one, find the place on a map, and record how you fixed it.' } : f)),
+  { q: 'How do I work on a ticket?', a: 'Open the ticket from Home or My Tickets and tap Start working. It moves to In progress.' },
+  { q: 'How do I close a ticket?', a: 'When the work is done, open the ticket and tap Mark as resolved. Write what you did, add photos or videos if you have them, and tap Submit. The admin is notified.' },
+  { q: 'How long do I have to resolve a ticket?', a: 'Resolve it within 24 hours of getting it. The due date is on the ticket.' },
+];
+
 /** The Farm Manager has tasks, bookings and Kisani Didis, but no events, payouts or leaderboard. */
 const FM_FAQS = [
   ...general('farmers, Kisani Didis, bookings and tasks', 'You follow your farmers and Kisani Didis, create bookings, record progress on your tasks'),
@@ -52,7 +60,7 @@ const FM_FAQS = [
 ];
 
 export default function Faqs() {
-  const faqs = { 'kisani-didi': FAQS, 'farm-manager': FM_FAQS, 'farm-operator': OP_FAQS }[useAccount()];
+  const faqs = { 'kisani-didi': FAQS, 'farm-manager': FM_FAQS, 'farm-operator': OP_FAQS, om: OM_FAQS }[useAccount()];
   const [q, setQ] = useState('');
   const list = faqs.filter((f) => `${f.q} ${f.a}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (

@@ -478,7 +478,7 @@ describe('Farm Operator', () => {
     expect(s.attendance.map((d) => [d.account, !!d.out, d.workType])).toEqual([['kisani-didi', false, undefined], ['farm-operator', true, 'On designated']]);
     expect([s.opProfile.email, s.profile.email === 'new@example.com', passwordHashOf('kisani-didi'), passwordHashOf('farm-operator')]).toEqual(['new@example.com', false, null, 'h']);
     expect([accountForRole(undefined), accountForRole('farm-operator'), accountForRole('mtcc')]).toEqual(['kisani-didi', 'farm-operator', null]);
-    expect(new Set(Object.values(DEMO_LOGIN).map((l) => l.phone)).size).toBe(3);
+    expect(new Set(Object.values(DEMO_LOGIN).map((l) => l.phone)).size).toBe(4);
     didi.resetAll();
   });
 });
@@ -499,7 +499,7 @@ describe('Farm Operator complaints', () => {
     didi.resetAll();
     didi.signIn('farm-operator');
     // Mandal and O&M were picked for machinery before the type was changed.
-    const id = didi.raiseComplaint({ ...EMPTY_COMPLAINT, type: 'Manpower', mandal: 'Chikhli', omId: 'OM00003' });
+    const id = didi.raiseComplaint({ ...EMPTY_COMPLAINT, type: 'Manpower', mandal: 'Chikhli', omId: 'ONM00002' });
     expect(id).toBe('TKT0088');
     const all = getDidi().complaints;
     expect(filterComplaints(all, NO_COMPLAINT_FILTER)[0]).toMatchObject({ id, status: 'open', omId: undefined, mandal: undefined });
@@ -528,6 +528,35 @@ describe('Farm Manager complaints', () => {
     const n = FM_NOTIFICATIONS.find((x) => x.category === 'complaint')!;
     const c = s.fmComplaints.find((x) => n.link === `/complaints/${x.id}`)!;
     expect(n.body).toContain(omById(c.omId)!.name);
+    didi.resetAll();
+  });
+});
+
+describe('O&M tickets', () => {
+  it('are the complaints assigned to him, with who raised them', async () => {
+    const { EMPTY_COMPLAINT, MACHINERY, OM_PEOPLE, omById, ticketStatus, ticketsFor, ticketDue, assignedAt } = await import('../data/complaints');
+    const { OM_ACCOUNT, OM_DEMO } = await import('../data/om');
+    didi.resetAll();
+    const mine = () => ticketsFor(OM_DEMO.id, getDidi().complaints, getDidi().fmComplaints, getDidi().omTickets);
+    expect(OM_PEOPLE.find((o) => o.id === OM_DEMO.id)).toMatchObject({ name: OM_ACCOUNT.name, phone: OM_ACCOUNT.phone });
+    const count = (st: string) => mine().filter((x) => ticketStatus(x) === st).length;
+    expect([mine().length, count('pending'), count('in_progress'), count('resolved')]).toEqual([7, 2, 1, 4]);
+    expect(mine().every((x) => x.raisedBy.name && x.raisedBy.phone && (x.status === 'resolved') === !!x.resolution)).toBe(true);
+    expect(new Date(ticketDue(mine()[0])).getTime() - new Date(assignedAt(mine()[0])).getTime()).toBe(86_400_000);
+    // Complaints saved before the role existed still find their O&M person.
+    expect(omById('OM00006')?.id).toBe(OM_DEMO.id);
+
+    didi.signIn('farm-operator');
+    const id = didi.raiseComplaint({ ...EMPTY_COMPLAINT, type: MACHINERY, mandal: 'Mehkar', omId: OM_DEMO.id, location: 'Mehkar' });
+    expect(id).toBe('TKT0088');
+    expect(mine()[0]).toMatchObject({ id, raisedBy: { name: 'Arpit Verma' } });
+    didi.signIn('om');
+    didi.startTicket(id);
+    expect([ticketStatus(mine()[0]), getDidi().complaints[0].status]).toEqual(['in_progress', 'open']);
+    didi.resolveTicket(id, { notes: 'Fixed', files: [] });
+    expect([ticketStatus(mine()[0]), getDidi().complaints[0].status, getDidi().complaints[0].resolution?.notes]).toEqual(['resolved', 'resolved', 'Fixed']);
+    didi.resolveTicket(id, { notes: 'Again', files: [] });
+    expect(getDidi().complaints[0].resolution?.notes).toBe('Fixed');
     didi.resetAll();
   });
 });

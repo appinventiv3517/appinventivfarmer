@@ -79,6 +79,13 @@ const FM_TABS: { path: string; label: string; glyph: GlyphName }[] = [
   { path: '/profile', label: 'Profile', glyph: 'profile' },
 ];
 
+/** O&M tabs. */
+const OM_TABS: typeof TABS = [
+  { path: '/home', label: 'Home', glyph: 'home' },
+  { path: '/tickets', label: 'My Tickets', glyph: 'tasks' },
+  { path: '/profile', label: 'Profile', glyph: 'profile' },
+];
+
 /** Farm Operator tabs: the Farm Manager's without tasks. */
 const OP_TABS = FM_TABS.filter((t) => t.path !== '/tasks');
 
@@ -91,7 +98,7 @@ export function Dock() {
   const { pathname } = useLocation();
   const pendingReview = useTasks().filter((t) => t.status === 'rejected').length;
   const account = useAccount();
-  const tabs = account === 'farm-manager' ? FM_TABS : account === 'farm-operator' ? OP_TABS : TABS;
+  const tabs = { 'kisani-didi': TABS, 'farm-manager': FM_TABS, 'farm-operator': OP_TABS, om: OM_TABS }[account];
   const visible = isTabRoot(pathname);
   return (
     <AnimatePresence initial={false}>

@@ -125,3 +125,13 @@ Built from the live-app video. The operator is Arpit Verma (`OP00001`), who is a
 - **Farm Manager too (28 Dec 2026):** My complaints and Feedback are the same screens, with the Farm Manager's own tickets and a Complaint assigned notification. The Kisani Didi has neither.
 - Attendance and changed passwords are now kept per role.
 - **To confirm (not in the video):** the check-in screen before a visit, the work type options, bales for baling and tons for trolley, what Already completed does, and when a booking completes.
+
+## O&M role (28 Dec 2026)
+
+Built from the live-app video. The O&M person is Vinod Tayade (`ONM00001`). Onboarding and profile are the same screens as the other roles; Profile has no My complaints or Feedback.
+
+- **Tabs:** Home, My Tickets, Profile. **Home:** Tickets overview (all, pending, in progress, resolved) and the latest four tickets.
+- **My Tickets:** Open (pending and in progress) and Resolved. Resolved cards show the resolution notes.
+- **Ticket details:** who raised it (WhatsApp, call), the 24-hour note, complaint details with Open in maps and attachments. Start working moves it to In progress; Mark as resolved opens Resolution details (notes required, photos and videos).
+- **One record:** a ticket is the Farm Operator's or Farm Manager's own complaint, so resolving it shows as Resolved for them too. They see Open until then.
+- **To confirm:** the due date is 24 hours after assignment, as the note on the ticket says. The live app's sample tickets had other due dates.

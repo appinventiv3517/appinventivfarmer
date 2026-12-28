@@ -21,6 +21,7 @@ import { SectionHead, StatusTag } from '../../ui/Blocks';
 import { Bar } from '../../ui/Kit';
 import { didi, useAccount, useBookings, useDidi, useNotifications, useTasks, useToday } from '../../store';
 import FmHome from './FmHome';
+import OmHome from './OmHome';
 import OpHome from './OpHome';
 import { LanguageList } from '../profile/LanguageList';
 import { FARMERS, completion } from '../../data/farmers';
@@ -109,7 +110,7 @@ export function AttendanceCard() {
         <span className={s.attendText}>
           <span className={s.kicker}>Attendance</span>
           <strong>{state === 'none' ? 'Not checked in yet' : state === 'working' ? `Checked in at ${formatTime(today!.in!)}` : 'Day complete'}</strong>
-          <small>{state === 'none' ? { 'kisani-didi': 'Take a selfie and share your location to check in.', 'farm-manager': 'Add your work type, a selfie, the fuel meter photo and KM reading to check in.', 'farm-operator': 'Add your work type, a selfie and your location to check in.' }[account] : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
+          <small>{state === 'none' ? { 'kisani-didi': 'Take a selfie and share your location to check in.', 'farm-manager': 'Add your work type, a selfie, the fuel meter photo and KM reading to check in.', 'farm-operator': 'Add your work type, a selfie and your location to check in.', om: '' }[account] : state === 'working' ? `${hoursLabel(workedMinutes(today!))} so far · ${today!.place}` : `${formatTime(today!.in!)} – ${formatTime(today!.out!)} · ${hoursLabel(workedMinutes(today!))}`}</small>
         </span>
         <ChevronRight aria-hidden className={s.attendArrow} />
       </button>
@@ -187,7 +188,7 @@ function LeaderCard() {
 /** Home for the signed-in role. */
 export default function Home() {
   const account = useAccount();
-  return account === 'farm-manager' ? <FmHome /> : account === 'farm-operator' ? <OpHome /> : <DidiHome />;
+  return { 'kisani-didi': <DidiHome />, 'farm-manager': <FmHome />, 'farm-operator': <OpHome />, om: <OmHome /> }[account];
 }
 
 function DidiHome() {

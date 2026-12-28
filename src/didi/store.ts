@@ -6,12 +6,13 @@ import { FARMERS as BASE_FARMERS, TEAM_FARMERS, type Farmer, type FarmerLand, ty
 import { SAMPLE_ACCOUNTS, type BankAccount, type BankDraft } from './data/bank';
 import { withTag, type LandTag } from './data/lands';
 import { SAMPLE_CYCLES, type Cycle, type Entry, type StepKey } from './data/collection';
-import { FM_NOTIFICATIONS, INITIALLY_UNREAD, NOTIFICATIONS, OP_NOTIFICATIONS } from './data/notifications';
+import { FM_NOTIFICATIONS, INITIALLY_UNREAD, NOTIFICATIONS, OM_NOTIFICATIONS, OP_NOTIFICATIONS } from './data/notifications';
 import { BOOKINGS, newBooking, type BookingDraft, type DidiBooking } from './data/bookings';
 import { FM_ACCOUNT, MANAGED_DIDIS, workPlace, type WorkType } from './data/fm';
 import { OP_ACCOUNT, SAMPLE_JOBS, openVisit, type OperatorJob, type Visit } from './data/operator';
 import type { Account } from './data/accounts';
-import { FM_COMPLAINTS, SAMPLE_COMPLAINTS, newComplaint, type Complaint, type ComplaintDraft } from './data/complaints';
+import { FM_COMPLAINTS, OM_TICKETS, SAMPLE_COMPLAINTS, newComplaint, ticketsFor, type Complaint, type ComplaintDraft, type Resolution, type Ticket } from './data/complaints';
+import { OM_ACCOUNT } from './data/om';
 import { SAMPLE_EVENTS, type DidiEvent } from './data/events';
 import { isoDay } from './data/dates';
 import type { AttendanceDay, CheckProof } from './data/attendance';
@@ -64,6 +65,8 @@ export interface DidiState {
   fmProfile: DidiProfile;
   /** The Farm Operator's profile (same shape). */
   opProfile: DidiProfile;
+  /** The O&M person's profile (same shape). */
+  omProfile: DidiProfile;
   passwordHash: string | null;
   /** Passwords changed on this phone for the other roles. */
   rolePasswords: Partial<Record<Account, string>>;
@@ -73,6 +76,8 @@ export interface DidiState {
   complaints: Complaint[];
   /** Complaints the Farm Manager raised. */
   fmComplaints: Complaint[];
+  /** Tickets other field staff raised, for the O&M person. */
+  omTickets: Complaint[];
   tasks: Task[];
   /** Today's attendance and the days recorded on this device. */
   attendance: AttendanceDay[];
@@ -111,11 +116,13 @@ function initial(): DidiState {
     profile: DIDI_PROFILE,
     fmProfile: FM_ACCOUNT,
     opProfile: OP_ACCOUNT,
+    omProfile: OM_ACCOUNT,
     passwordHash: null,
     rolePasswords: {},
     jobs: SAMPLE_JOBS,
     complaints: SAMPLE_COMPLAINTS,
     fmComplaints: FM_COMPLAINTS,
+    omTickets: OM_TICKETS,
     tasks: [...SAMPLE_TASKS, ...FM_TASKS],
     attendance: [],
     unread: INITIALLY_UNREAD,
@@ -145,7 +152,7 @@ function load(): DidiState {
     delete saved.farmerVerify;
     saved.dataVersion = DATA_VERSION;
   }
-  return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, fmProfile: { ...base.fmProfile, ...saved.fmProfile }, opProfile: { ...base.opProfile, ...saved.opProfile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
+  return { ...base, ...saved, session: { ...base.session, ...saved.session }, profile: { ...base.profile, ...saved.profile }, fmProfile: { ...base.fmProfile, ...saved.fmProfile }, opProfile: { ...base.opProfile, ...saved.opProfile }, omProfile: { ...base.omProfile, ...saved.omProfile }, prefs: { ...base.prefs, ...saved.prefs }, demo: { ...base.demo, ...saved.demo }, verification: { ...base.verification, ...saved.verification } };
 }
 
 let state: DidiState = typeof window === 'undefined' ? initial() : load();
@@ -171,7 +178,7 @@ export const getDidi = () => state;
 /** The signed-in account (Kisani Didi unless another role signed in). */
 export const accountOf = (s: DidiState): Account => s.session.account ?? 'kisani-didi';
 /** The key each account's profile is kept under. */
-const PROFILE_KEY = { 'kisani-didi': 'profile', 'farm-manager': 'fmProfile', 'farm-operator': 'opProfile' } as const;
+const PROFILE_KEY = { 'kisani-didi': 'profile', 'farm-manager': 'fmProfile', 'farm-operator': 'opProfile', om: 'omProfile' } as const;
 const profileOf = (s: DidiState): DidiProfile => s[PROFILE_KEY[accountOf(s)]];
 /** The account's changed password, or null while it still has its first one. */
 export const passwordHashOf = (a: Account): string | null => (a === 'kisani-didi' ? state.passwordHash : state.rolePasswords[a] ?? null);
@@ -219,21 +226,32 @@ export const useProfile = (): DidiProfile => useDidi(profileOf);
 const complaintsKey = (s: DidiState) => (accountOf(s) === 'farm-manager' ? 'fmComplaints' : 'complaints');
 /** The signed-in role's complaints. */
 export const useComplaints = (): Complaint[] => useDidi((st) => st[complaintsKey(st)]);
+/** Tickets assigned to the signed-in O&M person. */
+export function useTickets(): Ticket[] {
+  const s = useDidi((st) => st);
+  return useMemo(() => ticketsFor(OM_ACCOUNT.partnerId, s.complaints, s.fmComplaints, s.omTickets, { operator: s.opProfile, manager: s.fmProfile }), [s.complaints, s.fmComplaints, s.omTickets, s.opProfile, s.fmProfile]);
+}
 /** The Farm Operator's assigned bookings. */
 export const useJobs = (): OperatorJob[] => useDidi((st) => st.jobs);
 /** Notifications for the signed-in role, and which are unread. */
 export function useNotifications() {
   const account = useAccount();
   const all = useDidi((st) => st.unread);
-  const list = account === 'farm-manager' ? FM_NOTIFICATIONS : account === 'farm-operator' ? OP_NOTIFICATIONS : NOTIFICATIONS;
+  const list = { 'kisani-didi': NOTIFICATIONS, 'farm-manager': FM_NOTIFICATIONS, 'farm-operator': OP_NOTIFICATIONS, om: OM_NOTIFICATIONS }[account];
   return { list, unread: useMemo(() => all.filter((id) => list.some((n) => n.id === id)), [all, list]) };
 }
 /** "Sumita Kumari (KD)" or "Rahul Deshmukh (FM)", for records of who did something. */
-const actor = (s: DidiState) => `${profileOf(s).name} (${{ 'kisani-didi': 'KD', 'farm-manager': 'FM', 'farm-operator': 'OP' }[accountOf(s)]})`;
+const actor = (s: DidiState) => `${profileOf(s).name} (${{ 'kisani-didi': 'KD', 'farm-manager': 'FM', 'farm-operator': 'OP', om: 'O&M' }[accountOf(s)]})`;
 /** The signed-in role's attendance record for a day. Records saved before roles had their own have no account. */
 const isMine = (s: DidiState, d: AttendanceDay) => !d.account || d.account === accountOf(s);
 
 const updateTask = (id: string, fn: (t: Task) => Task) => set((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? fn(t) : t)) }));
+/** A ticket is the raiser's own complaint, so a change shows for both. */
+const updateTicket = (id: string, fn: (c: Complaint) => Complaint) =>
+  set((s) => {
+    const each = (list: Complaint[]) => list.map((c) => (c.id === id && c.status === 'open' ? fn(c) : c));
+    return { ...s, complaints: each(s.complaints), fmComplaints: each(s.fmComplaints), omTickets: each(s.omTickets) };
+  });
 const stamp = () => Math.random().toString(36).slice(2, 8);
 
 /** Adding progress starts a pending task, and opens a lapsed one again. */
@@ -378,11 +396,16 @@ export const didi = {
 
   /** Raises a complaint for the signed-in Farm Operator or Farm Manager. Returns its ticket number. */
   raiseComplaint: (d: ComplaintDraft): string => {
-    const c = newComplaint(d, [...state.complaints, ...state.fmComplaints]);
+    const c = newComplaint(d, [...state.complaints, ...state.fmComplaints, ...state.omTickets]);
     const key = complaintsKey(state);
     set((s) => ({ ...s, [key]: [c, ...s[key]] }));
     return c.id;
   },
+
+  /** O&M: starts working on a ticket. */
+  startTicket: (id: string) => updateTicket(id, (c) => (c.startedAt ? c : { ...c, startedAt: new Date().toISOString() })),
+  /** O&M: resolves a ticket, which also resolves it for the person who raised it. */
+  resolveTicket: (id: string, r: Omit<Resolution, 'at'>) => updateTicket(id, (c) => ({ ...c, status: 'resolved', resolution: { ...r, at: new Date().toISOString() } })),
 
   /** Farm Manager and Farm Operator check-in: the work type (and mandal on deputation) stands in for the place. */
   checkInFm: (workType: WorkType, mandal: string | undefined, proof: CheckProof) => {

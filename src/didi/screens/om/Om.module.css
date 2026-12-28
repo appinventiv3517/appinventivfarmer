@@ -1,0 +1,24 @@
+.statAll {
+  background: var(--fj3-surface-2);
+}
+.statAll svg {
+  color: var(--fj3-primary);
+}
+.statProgress {
+  background: var(--fj3-info-bg);
+}
+.statProgress svg {
+  color: var(--fj3-info-fg);
+}
+/* What was done, on a resolved ticket's card. */
+.done {
+  padding-top: 14px;
+  border-top: 1px solid var(--fj3-line);
+  font: var(--fj3-small);
+}
+.filesLabel {
+  margin-bottom: 8px;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}

@@ -99,6 +99,12 @@
 .om strong {
   font: var(--fj3-label);
 }
+.om strong span {
+  display: block;
+  font: var(--fj3-caption);
+  font-weight: 500;
+  color: var(--fj3-fg-2);
+}
 .om a {
   position: relative;
   z-index: 1;
