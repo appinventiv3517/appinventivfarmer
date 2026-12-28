@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, CalendarClock, CheckCheck, ClipboardCheck, ClipboardPlus, Megaphone, UserRoundPlus, Wallet, CalendarCheck, Circle, CircleDot, Tractor } from 'lucide-react';
+import { Bell, CalendarClock, CheckCheck, ClipboardCheck, ClipboardPlus, Megaphone, UserRoundPlus, Wallet, CalendarCheck, Circle, CircleDot, MessageSquareWarning, Tractor } from 'lucide-react';
 import { formatRelative } from '@/lib/format';
 import { Chip, ChipRow } from '@/d3/ui/Controls';
 import { useToast } from '@/d3/ui/Toast';
@@ -12,9 +12,9 @@ import { dayDiff } from '../../data/dates';
 import { useNav } from '../../nav';
 import s from './Notifications.module.css';
 
-const ICON: Record<NoteCategory, typeof Bell> = { task: ClipboardPlus, deadline: CalendarClock, review: ClipboardCheck, farmer: UserRoundPlus, booking: Tractor, attendance: CalendarCheck, payment: Wallet, announcement: Megaphone };
+const ICON: Record<NoteCategory, typeof Bell> = { task: ClipboardPlus, deadline: CalendarClock, review: ClipboardCheck, farmer: UserRoundPlus, booking: Tractor, attendance: CalendarCheck, payment: Wallet, complaint: MessageSquareWarning, announcement: Megaphone };
 type Filter = 'all' | 'unread' | 'tasks' | 'bookings' | 'farmers' | 'payments' | 'other';
-const GROUP: Record<Filter, NoteCategory[] | null> = { all: null, unread: null, tasks: ['task', 'deadline', 'review'], bookings: ['booking'], farmers: ['farmer'], payments: ['payment'], other: ['attendance', 'announcement'] };
+const GROUP: Record<Filter, NoteCategory[] | null> = { all: null, unread: null, tasks: ['task', 'deadline', 'review'], bookings: ['booking'], farmers: ['farmer'], payments: ['payment'], other: ['attendance', 'complaint', 'announcement'] };
 
 export default function Notifications() {
   const nav = useNav();

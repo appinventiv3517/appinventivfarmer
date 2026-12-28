@@ -4,7 +4,7 @@ import { Screen } from '../../layout/Screen';
 import { Button } from '../../ui/Button';
 import { EmptyState, Note } from '../../ui/Blocks';
 import { Section } from '../../ui/Kit';
-import { useDidi } from '../../store';
+import { useComplaints } from '../../store';
 import { mapsUrl } from '../../data/lands';
 import { ProofTile } from '../tasks/ProofPicker';
 import t from '../tasks/Tasks.module.css';
@@ -14,7 +14,7 @@ import s from './Complaints.module.css';
 /** Complaint details: what was reported, who is handling it, where, and the photos and videos. */
 export default function ComplaintDetail() {
   const { id = '' } = useParams();
-  const c = useDidi((st) => st.complaints.find((x) => x.id === id));
+  const c = useComplaints().find((x) => x.id === id);
   if (!c)
     return (
       <Screen title="Complaint details" backTo="/complaints">

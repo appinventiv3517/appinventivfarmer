@@ -497,6 +497,7 @@ describe('Farm Operator complaints', () => {
   it('are numbered, listed first, and filtered', async () => {
     const { EMPTY_COMPLAINT, NO_COMPLAINT_FILTER, filterComplaints, omIn } = await import('../data/complaints');
     didi.resetAll();
+    didi.signIn('farm-operator');
     // Mandal and O&M were picked for machinery before the type was changed.
     const id = didi.raiseComplaint({ ...EMPTY_COMPLAINT, type: 'Manpower', mandal: 'Chikhli', omId: 'OM00003' });
     expect(id).toBe('TKT0088');
@@ -505,6 +506,28 @@ describe('Farm Operator complaints', () => {
     expect(filterComplaints(all, { status: 'resolved', type: '' }).map((c) => c.id)).toEqual(['TKT0051', 'TKT0042']);
     expect(filterComplaints(all, { status: 'all', type: 'Manpower' })).toHaveLength(2);
     expect([omIn('Chikhli').length, omIn('Shegaon').length, omIn('').length]).toEqual([2, 0, 0]);
+    didi.resetAll();
+  });
+});
+
+describe('Farm Manager complaints', () => {
+  it('are kept apart from the Farm Operator’s, with ticket numbers never repeated', async () => {
+    const { EMPTY_COMPLAINT, omById } = await import('../data/complaints');
+    const { FM_NOTIFICATIONS } = await import('../data/notifications');
+    didi.resetAll();
+    const s = getDidi();
+    const ids = [...s.complaints, ...s.fmComplaints].map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    didi.signIn('farm-manager');
+    const a = didi.raiseComplaint({ ...EMPTY_COMPLAINT, type: 'Manpower' });
+    didi.signIn('farm-operator');
+    const b = didi.raiseComplaint({ ...EMPTY_COMPLAINT, type: 'Manpower' });
+    expect([a, b]).toEqual(['TKT0088', 'TKT0089']);
+    expect([getDidi().fmComplaints[0].id, getDidi().complaints[0].id]).toEqual([a, b]);
+    // The assigned notification names the person on that complaint.
+    const n = FM_NOTIFICATIONS.find((x) => x.category === 'complaint')!;
+    const c = s.fmComplaints.find((x) => n.link === `/complaints/${x.id}`)!;
+    expect(n.body).toContain(omById(c.omId)!.name);
     didi.resetAll();
   });
 });

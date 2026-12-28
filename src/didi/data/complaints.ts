@@ -2,8 +2,8 @@ import { daysFromNow, isoDay } from './dates';
 import type { Proof } from './tasks';
 
 /*
- * Complaints (tickets) the Farm Operator raises with Kisani Urjaa. An O&M
- * person handles each one. Sample data; phone numbers are placeholders.
+ * Complaints (tickets) the Farm Operator and the Farm Manager raise with
+ * Kisani Urjaa. An O&M person handles each one. Sample data; phone numbers are placeholders.
  */
 export type ComplaintStatus = 'open' | 'resolved';
 export const COMPLAINT_LABEL: Record<ComplaintStatus, string> = { open: 'Open', resolved: 'Resolved' };
@@ -94,4 +94,13 @@ export const SAMPLE_COMPLAINTS: Complaint[] = [
   { id: 'TKT0064', type: 'App related (operational issues)', status: 'open', at: daysFromNow(-13, 17, 37), description: 'Photos took very long to upload at check-out.', files: [] },
   { id: 'TKT0051', type: OTHER_ISSUE, status: 'resolved', at: daysFromNow(-24, 16, 20), description: 'The field road at Amdapur was blocked by a fallen tree.', omId: 'OM00006', location: 'Amdapur, Chikhli, Buldhana', files: [] },
   { id: 'TKT0042', type: MACHINERY, status: 'resolved', at: daysFromNow(-38, 15, 30), description: 'Hydraulic oil was leaking from the slasher.', mandal: 'Mehkar', omId: 'OM00006', location: 'Mehkar, Buldhana', files: [] },
+];
+
+/** The Farm Manager's own complaints. */
+export const FM_COMPLAINTS: Complaint[] = [
+  { id: 'TKT0086', type: 'App related (operational issues)', status: 'open', at: daysFromNow(-1, 12, 35), description: 'A farmer’s new land doesn’t show in the New booking list.', omId: 'OM00006', files: [] },
+  { id: 'TKT0083', type: 'Manpower', status: 'open', at: daysFromNow(-3, 13, 39), description: 'Two operators are on leave this week. Chikhli needs one more for the booked fields.', location: 'Chikhli, Buldhana', files: [] },
+  { id: 'TKT0076', type: MACHINERY, status: 'open', at: daysFromNow(-8, 10, 27), description: 'The rake at Mehkar has three broken tines.', mandal: 'Mehkar', omId: 'OM00006', location: 'Mehkar, Buldhana', files: [photo('kisani-straw-field', 'Field waiting for raking')] },
+  { id: 'TKT0058', type: 'App related (operational issues)', status: 'resolved', at: daysFromNow(-19, 16, 42), description: 'The attendance page stayed on loading after check-in.', omId: 'OM00003', files: [] },
+  { id: 'TKT0047', type: MACHINERY, status: 'resolved', at: daysFromNow(-33, 12, 50), description: 'The trolley tyre burst on the way to Dhad.', mandal: 'Buldhana', omId: 'OM00003', location: 'Dhad, Buldhana', files: [] },
 ];

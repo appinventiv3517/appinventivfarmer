@@ -195,7 +195,7 @@ export default function Profile() {
             title="FAQs"
             to="/profile/faqs"
           />
-          {account === "farm-operator" && (
+          {staff && (
             <>
               <Row
                 icon={<MessageSquareWarning aria-hidden />}

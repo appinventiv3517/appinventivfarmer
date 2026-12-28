@@ -21,22 +21,38 @@ const FAQS = [
   { q: 'How is the leaderboard decided?', a: 'Kisani Urjaa sets points from reviewed tasks. The app shows the ranks it receives.' },
 ];
 
-/** The Farm Operator works on bookings, not on tasks, farmers or payouts. */
-const OP_FAQS = [
-  { q: 'What is the purpose of Kisani Partner?', a: 'Kisani Partner is the app for Kisani Urjaa’s field partners. It keeps your bookings, field work and attendance in one place.' },
-  { q: 'How does Kisani Partner support field staff?', a: 'You see the bookings assigned to you, check in and out at the field, record the work you did, and raise a complaint when something goes wrong.' },
+/** The general questions from the live app, for the Farm Operator and Farm Manager. */
+const general = (work: string, support: string) => [
+  { q: 'What is the purpose of Kisani Partner?', a: `Kisani Partner is the app for Kisani Urjaa’s field partners. It keeps your ${work} in one place.` },
+  { q: 'How does Kisani Partner support field staff?', a: `${support}, and raise a complaint when something goes wrong.` },
   { q: 'Do I need to pay to use the app?', a: 'No. Kisani Urjaa’s field partners use the app free of charge.' },
   { q: 'What languages are supported?', a: `You can choose ${LANGUAGE_CATALOG.map((l) => l.english).join(', ')} in Profile → Change language. Screens not yet translated stay in English.` },
   { q: 'How do I report a problem?', a: 'Go to Profile → My complaints and tap Raise a complaint. Choose the issue type, add the details and photos, then follow its status there.' },
+];
+const from = (re: RegExp) => FAQS.filter((f) => re.test(f.q));
+
+/** The Farm Operator works on bookings, not on tasks, farmers or payouts. */
+const OP_FAQS = [
+  ...general('bookings, field work and attendance', 'You see the bookings assigned to you, check in and out at the field, record the work you did'),
   { q: 'How do I start work on a booking?', a: 'Open the booking from Home or Bookings and tap Proceed to check-in. When you’re at the field, tap Check in. The booking moves to In progress.' },
   { q: 'How do I record the work I did?', a: 'Open the booking and tap Proceed to check-out. Choose the process, enter the hours, acres and fuel, add photos if you have them, then tap Save progress & check out.' },
   { q: 'I couldn’t finish the field in one day.', a: 'Enter the acres you worked and check out. The rest stays open. Check in again on your next visit.' },
   { q: 'When is a booking completed?', a: 'When every process assigned to you covers all of the booked land.' },
-  ...FAQS.filter((f) => /^(I forgot|My QR|How do I mark)/.test(f.q)),
+  ...from(/^(I forgot|My QR|How do I mark)/),
+];
+
+/** The Farm Manager has tasks, bookings and Kisani Didis, but no events, payouts or leaderboard. */
+const FM_FAQS = [
+  ...general('farmers, Kisani Didis, bookings and tasks', 'You follow your farmers and Kisani Didis, create bookings, record progress on your tasks'),
+  { q: 'How do I add progress to a task?', a: 'Open My Tasks, choose the task and tap Add progress. You can change what you saved until you submit it for approval.' },
+  { q: 'My task lapsed. Can I still finish it?', a: 'Yes, for 7 days after the due date. Open the task and tap Reopen and add progress. After that it is closed.' },
+  { q: 'How do I create a booking?', a: 'Open Bookings and tap New booking. Select the Kisani Didi and farmer, then the land, crop, area, date and slot. Kisani Urjaa approves it.' },
+  { q: 'How do I mark attendance?', a: 'Tap Check in on Home or Attendance. Choose your work type, take a selfie, share your location, and add the fuel meter photo and KM reading. Tap Check out when you finish.' },
+  ...from(/^(A task was|What counts|I forgot)/),
 ];
 
 export default function Faqs() {
-  const faqs = useAccount() === 'farm-operator' ? OP_FAQS : FAQS;
+  const faqs = { 'kisani-didi': FAQS, 'farm-manager': FM_FAQS, 'farm-operator': OP_FAQS }[useAccount()];
   const [q, setQ] = useState('');
   const list = faqs.filter((f) => `${f.q} ${f.a}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (

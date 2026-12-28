@@ -89,6 +89,10 @@
   background: var(--fj3-warning-bg);
   color: var(--fj3-warning-fg);
 }
+.c_complaint {
+  background: var(--fj3-warning-bg);
+  color: var(--fj3-warning-fg);
+}
 .c_attendance,
 .c_announcement {
   background: var(--fj3-info-bg);

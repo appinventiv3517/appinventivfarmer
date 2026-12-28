@@ -122,5 +122,6 @@ Built from the live-app video. The operator is Arpit Verma (`OP00001`), who is a
 - **Attendance:** work type (mandal on deputation), selfie, location with a map. No fuel photo or KM reading.
 - **My complaints (Profile, 28 Dec 2026, from the second video):** tickets with issue type, Open or Resolved, the O&M person with WhatsApp and call, and date; filter by status, issue type and date. Raise a complaint (`/complaints/new`): issue type is required; machinery also needs the mandal and location and offers the mandal's O&M people; Other needs a description. If the phone can't share its location, the place can be typed. Rules: `src/didi/data/complaints.ts`.
 - **Feedback (Profile):** comments, star rating, photos and videos.
+- **Farm Manager too (28 Dec 2026):** My complaints and Feedback are the same screens, with the Farm Manager's own tickets and a Complaint assigned notification. The Kisani Didi has neither.
 - Attendance and changed passwords are now kept per role.
 - **To confirm (not in the video):** the check-in screen before a visit, the work type options, bales for baling and tons for trolley, what Already completed does, and when a booking completes.

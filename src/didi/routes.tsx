@@ -89,8 +89,11 @@ function RequireAuth({ children }: { children: JSX.Element }) {
 function ForOperator({ screen, others }: { screen: JSX.Element; others: JSX.Element }) {
   return useAccount() === 'farm-operator' ? screen : others;
 }
-/** A screen only the Farm Operator has. */
-const operatorOnly = (el: JSX.Element) => authed(<ForOperator screen={el} others={<Navigate to={to('/profile')} replace />} />);
+/** Screens the Farm Operator and Farm Manager have, but not the Kisani Didi. */
+function NotForDidi({ children }: { children: JSX.Element }) {
+  return useAccount() === 'kisani-didi' ? <Navigate to={to('/profile')} replace /> : children;
+}
+const staffOnly = (el: JSX.Element) => authed(<NotForDidi>{el}</NotForDidi>);
 const authed = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
 
 export function DidiRoutes({ location }: { location: Location }) {
@@ -137,10 +140,10 @@ export function DidiRoutes({ location }: { location: Location }) {
         <Route path="bookings/new" element={authed(<NewBooking />)} />
         <Route path="bookings/:id" element={authed(<ForOperator screen={<OpBookingDetail />} others={<BookingDetail />} />)} />
         <Route path="bookings/:id/visit" element={authed(<ForOperator screen={<JobVisit />} others={<Navigate to={to('/bookings')} replace />} />)} />
-        <Route path="complaints" element={operatorOnly(<Complaints />)} />
-        <Route path="complaints/new" element={operatorOnly(<NewComplaint />)} />
-        <Route path="complaints/:id" element={operatorOnly(<ComplaintDetail />)} />
-        <Route path="feedback" element={operatorOnly(<Feedback />)} />
+        <Route path="complaints" element={staffOnly(<Complaints />)} />
+        <Route path="complaints/new" element={staffOnly(<NewComplaint />)} />
+        <Route path="complaints/:id" element={staffOnly(<ComplaintDetail />)} />
+        <Route path="feedback" element={staffOnly(<Feedback />)} />
         <Route path="attendance" element={authed(<Attendance />)} />
         <Route path="qr" element={authed(<MyQr />)} />
         <Route path="transactions" element={authed(<Transactions />)} />

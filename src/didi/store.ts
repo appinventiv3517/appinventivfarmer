@@ -11,7 +11,7 @@ import { BOOKINGS, newBooking, type BookingDraft, type DidiBooking } from './dat
 import { FM_ACCOUNT, MANAGED_DIDIS, workPlace, type WorkType } from './data/fm';
 import { OP_ACCOUNT, SAMPLE_JOBS, openVisit, type OperatorJob, type Visit } from './data/operator';
 import type { Account } from './data/accounts';
-import { SAMPLE_COMPLAINTS, newComplaint, type Complaint, type ComplaintDraft } from './data/complaints';
+import { FM_COMPLAINTS, SAMPLE_COMPLAINTS, newComplaint, type Complaint, type ComplaintDraft } from './data/complaints';
 import { SAMPLE_EVENTS, type DidiEvent } from './data/events';
 import { isoDay } from './data/dates';
 import type { AttendanceDay, CheckProof } from './data/attendance';
@@ -71,6 +71,8 @@ export interface DidiState {
   jobs: OperatorJob[];
   /** Complaints the Farm Operator raised. */
   complaints: Complaint[];
+  /** Complaints the Farm Manager raised. */
+  fmComplaints: Complaint[];
   tasks: Task[];
   /** Today's attendance and the days recorded on this device. */
   attendance: AttendanceDay[];
@@ -113,6 +115,7 @@ function initial(): DidiState {
     rolePasswords: {},
     jobs: SAMPLE_JOBS,
     complaints: SAMPLE_COMPLAINTS,
+    fmComplaints: FM_COMPLAINTS,
     tasks: [...SAMPLE_TASKS, ...FM_TASKS],
     attendance: [],
     unread: INITIALLY_UNREAD,
@@ -212,6 +215,10 @@ export const useEventsOf = (didiId: string): DidiEvent[] => {
 };
 /** The signed-in person's profile. */
 export const useProfile = (): DidiProfile => useDidi(profileOf);
+/** Each role keeps its own complaints. */
+const complaintsKey = (s: DidiState) => (accountOf(s) === 'farm-manager' ? 'fmComplaints' : 'complaints');
+/** The signed-in role's complaints. */
+export const useComplaints = (): Complaint[] => useDidi((st) => st[complaintsKey(st)]);
 /** The Farm Operator's assigned bookings. */
 export const useJobs = (): OperatorJob[] => useDidi((st) => st.jobs);
 /** Notifications for the signed-in role, and which are unread. */
@@ -369,10 +376,11 @@ export const didi = {
   checkOutJob: (id: string, work: Omit<Visit, 'id' | 'in' | 'out'>) =>
     set((s) => ({ ...s, jobs: s.jobs.map((j) => (j.id === id ? { ...j, visits: j.visits.map((v) => (v.out ? v : { ...v, ...work, out: new Date().toISOString() })) } : j)) })),
 
-  /** Farm Operator: raises a complaint. Returns its ticket number. */
+  /** Raises a complaint for the signed-in Farm Operator or Farm Manager. Returns its ticket number. */
   raiseComplaint: (d: ComplaintDraft): string => {
-    const c = newComplaint(d, state.complaints);
-    set((s) => ({ ...s, complaints: [c, ...s.complaints] }));
+    const c = newComplaint(d, [...state.complaints, ...state.fmComplaints]);
+    const key = complaintsKey(state);
+    set((s) => ({ ...s, [key]: [c, ...s[key]] }));
     return c.id;
   },
 

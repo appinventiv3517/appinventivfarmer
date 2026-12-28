@@ -7,15 +7,16 @@ import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, SkelList } from '../../ui/Blocks';
 import { useLoad } from '../../ui/Kit';
 import { DateRangeGroup, FilterButton, FilterChip, FilterGroup, FilterSheet } from '../../ui/Filters';
-import { useDidi } from '../../store';
+import { useComplaints, useDidi } from '../../store';
 import { COMPLAINT_LABEL, ISSUE_TYPES, NO_COMPLAINT_FILTER, filterComplaints, type ComplaintFilter } from '../../data/complaints';
 import { to } from '../../paths';
 import { ComplaintCard } from './ComplaintCard';
 import s from './Complaints.module.css';
 
-/** My complaints: every ticket the Farm Operator raised, latest first. */
+/** My complaints: every ticket the Farm Operator or Farm Manager raised, latest first. */
 export default function Complaints() {
-  const all = useDidi((st) => (st.demo.empty ? NONE : st.complaints));
+  const mine = useComplaints();
+  const all = useDidi((st) => st.demo.empty) ? [] : mine;
   const load = useLoad('complaints');
   const [filter, setFilter] = useState<ComplaintFilter>(NO_COMPLAINT_FILTER);
   const [open, setOpen] = useState(false);
@@ -86,4 +87,3 @@ export default function Complaints() {
     </Screen>
   );
 }
-const NONE: never[] = [];
