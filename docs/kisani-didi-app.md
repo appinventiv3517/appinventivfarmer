@@ -147,3 +147,11 @@ Built from the client's design PDF. MTCC people only mark attendance. The demo p
 - **To confirm:** the work type options and which of them need the KM reading (the design shows the form both ways), and that Sunday is off.
 
 O&M Home has the open ticket that is due first over the photo, so both Homes match the other roles.
+
+## Farm Manager in Figma (31 Dec 2026)
+
+All 246 Farm Manager screens and states are on the "Farm Manager" page of the "Kisani Partners (KD)" Figma file, in 17 numbered sections. To rebuild them, or to do the same for another role:
+
+1. `node scripts/figma/capture-fm.cjs` captures the prototype (dev server on port 5199; form photos go in `dist-figma/photos`).
+2. `node scripts/figma/pack-figma.cjs dist-figma/farm-manager.figma.json dist-figma/packed` packs the data into SVG files, with `figma-builder.js`.
+3. The Figma MCP server uploads those files to the page, runs the builder section by section, and then removes them.
